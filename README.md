@@ -4,6 +4,12 @@ FAULTMINE is a standalone Windows x64 glitch-art synthesis instrument built arou
 
 The core interaction is evolutionary exploration: generate related specimens, retain interesting results, lock desirable genes, mutate the rest, breed compatible genomes, navigate durable lineage and reduce mutation radius to excavate a visual neighbourhood.
 
+## Renaissance research branch — Draft/HOLD
+
+`FAULT-RENAISSANCE-001` adds twelve CPU fault operators, finite temporal histories, streamed sequence replay, spatial masks, transparent phenotype exploration, family-specific excavation/crossover, compatible genome morphs, deterministic source generation and an offline owner review foundry. This is second-generation research built on the accepted v1 engine, not an approved v2 release. Existing v1 identities, topology-mutation choices and golden outputs remain protected. No automatic mainline merge or artwork admission is authorized.
+
+Start with [`docs/RAG_FAULT_RENAISSANCE.md`](docs/RAG_FAULT_RENAISSANCE.md) for the complete research contract and [`docs/RAG_RENAISSANCE_REVIEW.md`](docs/RAG_RENAISSANCE_REVIEW.md) for the owner workflow, CLI, curation and qualification boundaries. The Windows research package includes `START-REVIEW.cmd`, an offline phenotype map, canonical projects, explicit recipes/receipts and `VERIFY-REVIEW.cmd`. Physical Windows visual acceptance remains pending.
+
 ## v1.0.0 status
 
 FM-001 through FM-015 form the v1 release campaign and all intended v1 subsystems are included:

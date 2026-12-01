@@ -1,0 +1,143 @@
+{
+  "compiler": "g++ 14.2.0",
+  "flags": [
+    "-std=c++20",
+    "-O0",
+    "-g1",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-Werror",
+    "-fsanitize=address,undefined",
+    "-fno-omit-frame-pointer",
+    "-Iinclude",
+    "-Isrc",
+    "-pthread"
+  ],
+  "source_digest": "cb90ee9db67b5c8d2727896ccd16a50c206b732d742dccd9f288d34f2256c1e1",
+  "environment": {
+    "ASAN_OPTIONS": "detect_leaks=0",
+    "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+  },
+  "tests": [
+    {
+      "suite": "core_smoke",
+      "returncode": 0,
+      "elapsed_seconds": 0.017,
+      "output": "FAULTMINE deterministic core contracts passed.\n",
+      "errors": ""
+    },
+    {
+      "suite": "session_model",
+      "returncode": 0,
+      "elapsed_seconds": 0.034,
+      "output": "FAULTMINE session/proxy contracts passed.\n",
+      "errors": ""
+    },
+    {
+      "suite": "memory_addressing",
+      "returncode": 0,
+      "elapsed_seconds": 0.119,
+      "output": "FAULTMINE memory/addressing contracts passed.\n",
+      "errors": ""
+    },
+    {
+      "suite": "representation_bit",
+      "returncode": 0,
+      "elapsed_seconds": 0.054,
+      "output": "FAULTMINE representation/bit contracts passed.\n",
+      "errors": ""
+    },
+    {
+      "suite": "colour",
+      "returncode": 0,
+      "elapsed_seconds": 0.033,
+      "output": "FAULTMINE colour/LUT contracts passed.\n",
+      "errors": ""
+    },
+    {
+      "suite": "editor_project",
+      "returncode": 0,
+      "elapsed_seconds": 0.042,
+      "output": "FAULTMINE editor/project contracts passed.\n",
+      "errors": ""
+    },
+    {
+      "suite": "mutation",
+      "returncode": 0,
+      "elapsed_seconds": 0.48,
+      "output": "FM-009 deterministic mutation/tray contracts passed\n",
+      "errors": ""
+    },
+    {
+      "suite": "lineage_crossover",
+      "returncode": 0,
+      "elapsed_seconds": 0.067,
+      "output": "FAULTMINE FM-010 crossover/lineage contracts passed.\n",
+      "errors": ""
+    },
+    {
+      "suite": "temporal",
+      "returncode": 0,
+      "elapsed_seconds": 0.158,
+      "output": "FAULTMINE FM-011 temporal contracts passed\n",
+      "errors": ""
+    },
+    {
+      "suite": "batch",
+      "returncode": 0,
+      "elapsed_seconds": 0.285,
+      "output": "FM-014 deterministic batch mining contracts passed.\n",
+      "errors": ""
+    },
+    {
+      "suite": "renaissance_integration",
+      "returncode": 0,
+      "elapsed_seconds": 0.252,
+      "output": "Renaissance source and v1 catalogue compatibility contracts passed\n",
+      "errors": ""
+    },
+    {
+      "suite": "renaissance_structural",
+      "returncode": 0,
+      "elapsed_seconds": 1.199,
+      "output": "Renaissance structural contracts passed\n",
+      "errors": ""
+    },
+    {
+      "suite": "renaissance_temporal",
+      "returncode": 0,
+      "elapsed_seconds": 0.29,
+      "output": "FAULTMINE renaissance temporal contracts passed\n",
+      "errors": ""
+    },
+    {
+      "suite": "renaissance_exploration",
+      "returncode": 0,
+      "elapsed_seconds": 0.413,
+      "output": "renaissance exploration contracts: PASS\n",
+      "errors": ""
+    },
+    {
+      "suite": "renaissance_end_to_end",
+      "returncode": 0,
+      "elapsed_seconds": null,
+      "output": "Renaissance end-to-end editor/project/batch/exploration contracts: PASS\n",
+      "errors": "",
+      "test_harness_debug_info": "-g0; core and session remain -O0 -g1 fully instrumented"
+    }
+  ],
+  "elapsed_seconds": 137.461,
+  "complete": true,
+  "passed_suites": 15,
+  "failed_suites": 0,
+  "qualification_scope": "Linux CPU/core/session only; no Win32/WIC/D3D owner acceptance",
+  "infrastructure_notes": [
+    "Initial CMake sanitizer build interrupted by disk exhaustion and executor reset.",
+    "Recovered build serial, direct GCC, source list from CMake.",
+    "Extra end-to-end harness compiler was killed once; retry with -g0 passed against the same instrumented core/session archive.",
+    "LeakSanitizer disabled because hosted tracing blocks leak checks; ASan and UBSan enabled."
+  ],
+  "source_digest_rechecked_after_run": "cb90ee9db67b5c8d2727896ccd16a50c206b732d742dccd9f288d34f2256c1e1",
+  "source_digest_matches": true
+}

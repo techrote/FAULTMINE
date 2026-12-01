@@ -11,24 +11,27 @@
 #include <vector>
 namespace faultmine::foundry {
 namespace fs=std::filesystem;
+inline std::string display_path(const fs::path& path) {
+    const auto utf8=path.u8string();return std::string(utf8.begin(),utf8.end());
+}
 inline std::string read(const fs::path& path,std::size_t maximum=32U*1024U*1024U) {
-    const auto size=fs::file_size(path);if(size>maximum) throw std::runtime_error("foundry input exceeds byte ceiling: "+path.string());
-    std::ifstream f(path,std::ios::binary);if(!f) throw std::runtime_error("cannot read "+path.string());
+    const auto size=fs::file_size(path);if(size>maximum) throw std::runtime_error("foundry input exceeds byte ceiling: "+display_path(path));
+    std::ifstream f(path,std::ios::binary);if(!f) throw std::runtime_error("cannot read "+display_path(path));
     std::string bytes(static_cast<std::size_t>(size),'\0');f.read(bytes.data(),static_cast<std::streamsize>(size));
-    if(!f) throw std::runtime_error("short read: "+path.string());
+    if(!f) throw std::runtime_error("short read: "+display_path(path));
     return bytes;
 }
 inline void save(const fs::path& path,const std::string& bytes,bool resume,bool verify) {
     if(fs::exists(path)) {
-        if(!resume&&!verify) throw std::runtime_error("refusing to overwrite "+path.string());
-        if(read(path)!=bytes) throw std::runtime_error("existing output differs: "+path.string());
+        if(!resume&&!verify) throw std::runtime_error("refusing to overwrite "+display_path(path));
+        if(read(path)!=bytes) throw std::runtime_error("existing output differs: "+display_path(path));
         return;
     }
-    if(verify) throw std::runtime_error("missing verification file: "+path.string());
-    fs::create_directories(path.parent_path());const fs::path temporary=path.string()+".tmp";
-    if(fs::exists(temporary)) throw std::runtime_error("incomplete temporary file; inspect before removing: "+temporary.string());
+    if(verify) throw std::runtime_error("missing verification file: "+display_path(path));
+    fs::create_directories(path.parent_path());fs::path temporary=path;temporary+=fs::path{".tmp"};
+    if(fs::exists(temporary)) throw std::runtime_error("incomplete temporary file; inspect before removing: "+display_path(temporary));
     std::ofstream f(temporary,std::ios::binary);f.write(bytes.data(),static_cast<std::streamsize>(bytes.size()));f.close();
-    if(!f) throw std::runtime_error("write failed: "+temporary.string());
+    if(!f) throw std::runtime_error("write failed: "+display_path(temporary));
     fs::rename(temporary,path);
 }
 inline void u32(std::string& out,std::uint32_t v) {for(unsigned i=0;i<4;++i) out.push_back(static_cast<char>((v>>(i*8))&255U));}

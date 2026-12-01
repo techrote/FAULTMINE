@@ -28,6 +28,19 @@ This is the retrieval entry point for agents and maintainers. Read the documents
 
 ## Authority and conflict resolution
 
+### Additive Renaissance research
+
+- [`RAG_FAULT_RENAISSANCE.md`](RAG_FAULT_RENAISSANCE.md) — mission scope, v1 compatibility and deterministic procedural/source transforms.
+- [`RAG_RENAISSANCE_STRUCTURAL.md`](RAG_RENAISSANCE_STRUCTURAL.md) — seven bounded address, geometry, representation and reconstruction operators, shared masks and visual dispositions.
+- [`RAG_RENAISSANCE_TEMPORAL.md`](RAG_RENAISSANCE_TEMPORAL.md) — five finite-history, raster, motion and synthetic-codec operators; streamed CPU replay and resource budgets.
+- [`RAG_RENAISSANCE_EXPLORATION.md`](RAG_RENAISSANCE_EXPLORATION.md) — transparent descriptors, novelty, named map axes, family excavation/crossover, morphs and strict provenance replay.
+- [`RAG_RENAISSANCE_REVIEW.md`](RAG_RENAISSANCE_REVIEW.md) — native/offline owner workflow, bounded foundry, curation, exact review receipts and remaining acceptance.
+- [`audits/fault-renaissance-001/cloud-qualification.md`](audits/fault-renaissance-001/cloud-qualification.md) — actual cloud execution and browser/sanitizer evidence; native and owner acceptance remain separate.
+
+The research branch is Draft/HOLD. Its additive contracts do not alter the authority of the accepted v1 documents or imply mainline adoption.
+
+### Existing authority order
+
 1. Current accepted code/tests on `main` define implemented reality.
 2. Explicit contracts in `AGENTS.md` and these RAG documents define intended architecture.
 3. A specific issue defines the scope of its change.

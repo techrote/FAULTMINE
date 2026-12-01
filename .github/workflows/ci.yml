@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   windows-msvc-x64:
-    name: Windows x64 MSVC — v1 release gate
+    name: Windows x64 MSVC — compatibility and research gate
     runs-on: windows-latest
     timeout-minutes: 30
 
@@ -90,16 +90,53 @@ jobs:
         shell: pwsh
         run: .\scripts\package.ps1 -Configuration Release -OutputDir artifacts
 
+      - name: Test independent Renaissance evidence validator
+        shell: pwsh
+        run: |
+          $env:FAULTMINE_FOUNDRY = (Resolve-Path .\build\Release\FAULTMINE-foundry.exe).Path
+          $env:FAULTMINE_RENDER = (Resolve-Path .\build\Release\FAULTMINE-render.exe).Path
+          python tests/test_renaissance_foundry.py -v
+          if ($LASTEXITCODE -ne 0) { throw 'Renaissance validator regression failed' }
+
+      - name: Generate resume and replay canonical Renaissance review
+        shell: pwsh
+        run: |
+          & .\build\Release\FAULTMINE-foundry.exe --out artifacts/renaissance-review --count 48 --frames 16 | Tee-Object -FilePath artifacts/renaissance-generation.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Renaissance generation failed' }
+          & .\build\Release\FAULTMINE-foundry.exe --out artifacts/renaissance-review --count 48 --frames 16 --resume | Tee-Object -FilePath artifacts/renaissance-resume.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Renaissance resume failed' }
+          & .\build\Release\FAULTMINE-foundry.exe --out artifacts/renaissance-review --count 48 --frames 16 --verify | Tee-Object -FilePath artifacts/renaissance-replay.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Renaissance fresh replay failed' }
+          python scripts/verify-renaissance-foundry.py artifacts/renaissance-review --native-renderer build/Release/FAULTMINE-render.exe | Tee-Object -FilePath artifacts/renaissance-verification.json
+          if ($LASTEXITCODE -ne 0) { throw 'Renaissance independent/WIC replay verification failed' }
+
       - name: Verify clean extracted package
         shell: pwsh
         run: .\scripts\verify-package.ps1 -ArchivePath .\artifacts\FAULTMINE-1.0.0-win64.zip
 
-      - name: Upload v1 release-candidate evidence
+      - name: Build Renaissance owner review package
+        shell: pwsh
+        run: .\scripts\package-renaissance-review.ps1
+
+      - name: Upload v1 compatibility evidence
         uses: actions/upload-artifact@v4
         with:
-          name: FAULTMINE-1.0.0-win64-release-candidate
+          name: FAULTMINE-win64-compatibility-evidence
           path: |
             artifacts/FAULTMINE-1.0.0-win64.zip
             artifacts/performance.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Renaissance draft owner review
+        uses: actions/upload-artifact@v4
+        with:
+          name: FAULTMINE-FAULT-RENAISSANCE-001-win64-review
+          path: |
+            artifacts/FAULTMINE-FAULT-RENAISSANCE-001-win64-review.zip
+            artifacts/renaissance-generation.txt
+            artifacts/renaissance-resume.txt
+            artifacts/renaissance-replay.txt
+            artifacts/renaissance-verification.json
           if-no-files-found: error
           retention-days: 30

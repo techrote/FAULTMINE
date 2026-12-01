@@ -13,23 +13,40 @@
 #include <iostream>
 #include <locale>
 #include <sstream>
+#include <string_view>
 #include <vector>
 namespace {
 using namespace faultmine;using namespace core;namespace fs=std::filesystem;
+#ifdef _WIN32
+using ArgumentChar = wchar_t;
+#else
+using ArgumentChar = char;
+#endif
+// Option names and non-path values have an ASCII grammar. Paths retain the
+// platform-native argument representation, including Windows UTF-16.
+std::string ascii_argument(std::basic_string_view<ArgumentChar> value) {
+    std::string result;result.reserve(value.size());
+    for(const auto character:value) {
+        if(static_cast<std::uint32_t>(character)>127U) throw std::runtime_error("option names and non-path values must be ASCII");
+        result.push_back(static_cast<char>(character));
+    }
+    return result;
+}
 std::string quote(std::string_view text) {return "\""+json::escape_string(text)+"\"";}
 std::string number(std::size_t n) {auto s=std::to_string(n);return std::string(s.size()<4?4-s.size():0,'0')+s;}
 struct Options {fs::path out;std::string pattern{"relay-garden"},macro{"broken-decoder"};RootSeed seed{0xf001cafe12345678ULL};std::uint32_t count{48},frames{16};GeneFamily family{GeneFamily::structure};bool resume{},verify{};};
 std::uint32_t integer(std::string_view text) {std::uint32_t n{};const auto r=std::from_chars(text.data(),text.data()+text.size(),n);if(r.ec!=std::errc{}||r.ptr!=text.data()+text.size())throw std::runtime_error("invalid unsigned decimal argument");return n;}
-Options options(int argc,char** argv) {
+Options options(int argc,ArgumentChar** argv) {
     Options o;
     for(int i=1;i<argc;++i) {
-        const std::string arg=argv[i];
+        const std::string arg=ascii_argument(argv[i]);
         if(arg=="--resume") {o.resume=true;continue;}
         if(arg=="--verify") {o.verify=true;continue;}
         if(i+1==argc) throw std::runtime_error("missing value for "+arg);
-        const std::string value=argv[++i];
-        if(arg=="--out") o.out=fs::path(std::u8string(value.begin(),value.end()));
-        else if(arg=="--pattern") o.pattern=value;
+        ++i;
+        if(arg=="--out") {o.out=fs::path(argv[i]);continue;}
+        const std::string value=ascii_argument(argv[i]);
+        if(arg=="--pattern") o.pattern=value;
         else if(arg=="--macro") o.macro=value;
         else if(arg=="--count") o.count=integer(value);
         else if(arg=="--frames") o.frames=integer(value);
@@ -155,9 +172,18 @@ void Foundry::run() {
     std::cout<<"foundry_complete=true\nsource_identity="<<source_id<<"\nitems="<<items.size()<<"\nrendered="<<rendered<<"\nreused="<<reused<<"\nelapsed_ms="<<ms<<"\n";
 }
 }
-int main(int argc,char** argv) {
-    if(argc==1||(argc==2&&std::string_view(argv[1])=="--help")) {
+namespace {
+int run_foundry(int argc,ArgumentChar** argv) {
+    try {
+    if(argc==1||(argc==2&&ascii_argument(argv[1])=="--help")) {
         std::cout<<"FAULTMINE research foundry (CPU canonical, Draft/HOLD)\n--out DIR [--pattern relay-garden|test-chart|contour-field|glyph-grid|noise] [--macro NAME] [--seed HEX16] [--count 1..256] [--frames 2..32] [--family all|structure|representation|colour|temporal|mask] [--resume|--verify]\n";return argc==1?2:0;
     }
-    try {Foundry f(options(argc,argv));f.run();return 0;}catch(const std::exception& e){std::cerr<<"foundry_error="<<e.what()<<"\n";return 1;}
+    Foundry f(options(argc,argv));f.run();return 0;
+    }catch(const std::exception& e){std::cerr<<"foundry_error="<<e.what()<<"\n";return 1;}
 }
+}
+#ifdef _WIN32
+int wmain(int argc,wchar_t** argv) {return run_foundry(argc,argv);}
+#else
+int main(int argc,char** argv) {return run_foundry(argc,argv);}
+#endif

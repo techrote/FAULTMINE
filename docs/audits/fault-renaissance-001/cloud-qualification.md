@@ -31,7 +31,27 @@ Before the complete suite could run, the executor disconnected with `exec-server
 
 An earlier isolated sanitizer invocation hit LeakSanitizer's documented ptrace limitation. Leak checking must be disabled in this hosted environment using `ASAN_OPTIONS=detect_leaks=0`; this does not disable AddressSanitizer or UndefinedBehaviorSanitizer. The intended integrated invocation also uses `UBSAN_OPTIONS=halt_on_error=1`.
 
-**No complete sanitizer-suite pass is claimed by this checkpoint.** The serial low-memory recovery run is a separate gate; record its actual result below when executed. Do not relabel partial compilation as a test pass.
+**At the interrupted checkpoint no complete sanitizer-suite pass was claimed.** The separate serial recovery run below subsequently completed the full CPU/model qualification. Partial compilation was never relabeled as a pass.
+
+## Completed serial sanitizer recovery
+
+**PASS: all fifteen CPU/core/session suites**, including the added end-to-end research test. The complete executed result list is retained in `asan-ubsan-results.json`.
+
+The recovered environment built all 34 core/session implementation files serially with GCC 14.2.0, C++20, `-O0 -g1 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-omit-frame-pointer`. All fourteen pre-existing integrated suites then compiled and ran successfully. `ASAN_OPTIONS=detect_leaks=0` handles the hosted ptrace limitation; `UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1` makes an undefined-behaviour finding fail the run. There were no ASan or UBSan diagnostics.
+
+The new end-to-end harness's compiler was killed once by shared resource pressure before execution. Retrying **only that harness** with `-g0` reduced debug-info resource use; it passed against the same fully instrumented `-O0 -g1` core/session archive. No sanitizer was disabled and no failed assertion was waived. The fourteen earlier results were retained, not fabricated from the successful retry.
+
+The 15 passing suites are core smoke, session model, memory addressing, representation/bit faults, colour, editor/project, mutation, lineage/crossover, legacy temporal, batch, Renaissance integration, Renaissance structural, Renaissance temporal, Renaissance exploration, and Renaissance end-to-end. The recorded digest of the 34 compiled implementation sources was independently recomputed after the run and matched, binding the retained evidence to unchanged implementation source content across this qualification.
+
+This is host CPU/model qualification. Native Windows builds, WIC/export/package behaviour and owner physical visual acceptance remain separate gates.
+
+## Actual-gallery path regression
+
+The first viewer allowlist rejected dots inside filename components, which unintentionally hid all twelve actual `plates/<type_id>` operator specimens. The corrected rule permits embedded dots while rejecting `.` and `..` components, empty components, backslashes, URL/drive separators, whitespace and encoded traversal characters. It continues to use safe DOM text insertion and relative file links.
+
+A fresh foundry containing **38 actual CPU-rendered specimens** (eight excavations, two frames per sequence) was tested through the corrected header. All **12 operator plates** appeared and loaded at 384×256; every plate's image/genome/project download path existed. The default gallery contained the expected 28 still specimens. Thirteen adversarial paths were rejected without any outside or network request. Desktop 1440×1100 and mobile 390×844 checks found no horizontal overflow or JavaScript errors. Evidence is retained in `viewer-regression.json`, including the exact input manifest/header hashes and all twelve accepted dotted plate paths.
+
+An initial browser process crashed while navigating to the adversarial fixture under shared resource pressure after the real-gallery checks. A fresh low-resource browser run omitted full-page screenshot capture and repeated the complete check successfully. This is functional presentation qualification, not owner artistic acceptance.
 
 ## Remaining acceptance boundaries
 
