@@ -28,6 +28,8 @@ Browser favourites use local browser storage and can be exported as a JSON list 
 
 `SOURCE-PROVENANCE.json` records the package's actual source commit/tree, workflow run, accepted base and unresolved owner acceptance. Binary version resources retain the v1.0.0 baseline. The research outer package identifies this build; it is neither an untouched v1.0.0 release nor an approved v2 release.
 
+The research package additionally retains the inspected contact sheets, machine-readable audit records and temporal example evidence referenced by these documents. Its packaging gate extracts the completed ZIP into an unrelated temporary directory, checks provenance and required assets, and freshly verifies all 148 specimens using the extracted standalone executable.
+
 ## Curatorial disposition
 
 These are principal research recommendations from actual CPU images, not owner artwork admission. A technically promoted operator can still make a weak image. A rejected preset is not a reason to erase a useful operator.
