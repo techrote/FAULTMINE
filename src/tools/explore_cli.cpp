@@ -325,12 +325,18 @@ void execute(const Options& options) {
         write_specimen(options.out,*held,genome,evaluated,registry,WriteMode::create);
         write_file(options.out/"campaign.checkpoint.json",held->serialize_checkpoint(),WriteMode::create);
     } else {
-        source=load_bmp(options.out/"source.bmp");
-        write_file(options.out/"source.provenance.json",campaign_source_provenance(options.out,source),WriteMode::verify);
+        const auto source_path=options.out/"source.bmp";
+        if(fs::symlink_status(source_path).type()==fs::file_type::not_found)
+            throw std::runtime_error("retained campaign source.bmp is missing");
+        source=load_bmp(source_path);
         auto resumed=resume_exploration_campaign(read_file(options.out/"campaign.checkpoint.json",kMaximumCampaignCheckpointBytes),registry.schema_registry());
         if(!resumed.ok()) throw std::runtime_error(resumed.error);
         held=std::move(resumed.campaign);
+        // The immutable campaign request owns the source identity. Distinguish
+        // changed normalized pixels from a damaged ancillary provenance record.
+        // Both gates are mandatory and precede replay or persistent writes.
         if(source_identity_hex(source)!=held->request().source_identity) throw std::runtime_error("retained source identity changed");
+        write_file(options.out/"source.provenance.json",campaign_source_provenance(options.out,source),WriteMode::verify);
         admit(source,held->anchor().genome,held->request(),options,registry);
         const auto initial=start_exploration_campaign(held->request(),held->anchor(),registry.schema_registry());
         if(!initial.ok()) throw std::runtime_error(initial.error);
