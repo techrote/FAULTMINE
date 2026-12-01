@@ -68,6 +68,10 @@ add_library(faultmine_core STATIC
     src/core/mutation.cpp
     src/core/pipeline.cpp
     src/core/proxy.cpp
+    src/core/renaissance_structural.cpp
+    src/core/renaissance_temporal.cpp
+    src/core/renaissance.cpp
+    src/core/exploration.cpp
     src/core/representation_bit_operators.cpp
     src/core/source_lab.cpp
     src/core/sha256.cpp
@@ -112,6 +116,21 @@ if(BUILD_TESTING)
     faultmine_project_defaults(faultmine_renaissance_integration_tests)
     add_test(NAME renaissance_integration_contracts COMMAND faultmine_renaissance_integration_tests)
 endif()
+
+if(BUILD_TESTING)
+    foreach(suite IN ITEMS structural temporal exploration end_to_end)
+        add_executable(faultmine_renaissance_${suite}_tests tests/renaissance_${suite}_tests.cpp)
+        target_link_libraries(faultmine_renaissance_${suite}_tests PRIVATE faultmine_core faultmine_session)
+        faultmine_project_defaults(faultmine_renaissance_${suite}_tests)
+        add_test(NAME renaissance_${suite}_contracts COMMAND faultmine_renaissance_${suite}_tests)
+    endforeach()
+endif()
+
+add_executable(faultmine_foundry src/tools/foundry_cli.cpp)
+set_target_properties(faultmine_foundry PROPERTIES OUTPUT_NAME "FAULTMINE-foundry")
+target_include_directories(faultmine_foundry PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(faultmine_foundry PRIVATE faultmine_core faultmine_session)
+faultmine_project_defaults(faultmine_foundry)
 
 # The supported application remains Windows/MSVC. This explicit target executes
 # the identical CPU core and model tests in cloud Linux without replacing WIC.
@@ -334,6 +353,7 @@ install(TARGETS
     faultmine_batch
     faultmine_lab
     faultmine_lab_worker
+    faultmine_foundry
     RUNTIME DESTINATION .
 )
 install(FILES README.md DESTINATION .)

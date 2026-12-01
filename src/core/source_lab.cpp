@@ -98,7 +98,7 @@ ImageCreateResult transform_source(const ImageBuffer& source,const SourceTransfo
 }
 std::string serialize_source_transform(std::string_view original,std::string_view transformed,const SourceTransformSpec& s) {
     const auto id=[](std::string_view v){return v.size()==64&&std::all_of(v.begin(),v.end(),[](char c){return (c>='0'&&c<='9')||(c>='a'&&c<='f');});};
-    if(!id(original)||!id(transformed)||!channels_ok(s.channels)) return {};
+    if(!id(original)||!id(transformed)||!channels_ok(s.channels)||!size_ok(s.output_width,s.output_height)||s.tiles_x<1||s.tiles_x>64||s.tiles_y<1||s.tiles_y>64) return {};
     std::ostringstream o;o.imbue(std::locale::classic());
     o<<"{\"source_transform_version\":1,\"original_identity\":\""<<original<<"\",\"transformed_identity\":\""<<transformed<<"\",\"crop_x\":"<<s.crop_x<<",\"crop_y\":"<<s.crop_y<<",\"crop_width\":"<<s.crop_width<<",\"crop_height\":"<<s.crop_height<<",\"output_width\":"<<s.output_width<<",\"output_height\":"<<s.output_height<<",\"tiles_x\":"<<s.tiles_x<<",\"tiles_y\":"<<s.tiles_y<<",\"mirror_alternate\":"<<(s.mirror_alternate?"true":"false")<<",\"channels\":\""<<s.channels<<"\"}\n";
     return o.str();

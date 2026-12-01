@@ -26,6 +26,7 @@ try {
         'FAULTMINE-batch.exe',
         'FAULTMINE-lab.exe',
         'FAULTMINE-lab-worker.exe',
+        'FAULTMINE-foundry.exe',
         'Run FAULTMINE.cmd',
         'PORTABLE.txt',
         'README.md',
@@ -64,7 +65,7 @@ try {
     if (-not $dumpbin) {
         throw 'Unable to locate x64 dumpbin.exe.'
     }
-    foreach ($exe in @('FAULTMINE.exe', 'FAULTMINE-render.exe', 'FAULTMINE-batch.exe', 'FAULTMINE-lab.exe', 'FAULTMINE-lab-worker.exe')) {
+    foreach ($exe in @('FAULTMINE.exe', 'FAULTMINE-render.exe', 'FAULTMINE-batch.exe', 'FAULTMINE-lab.exe', 'FAULTMINE-lab-worker.exe', 'FAULTMINE-foundry.exe')) {
         $dependencies = (& $dumpbin /dependents (Join-Path $root $exe)) -join "`n"
         if ($dependencies -match '(?im)^\s*(VCRUNTIME|MSVCP|CONCRT)[^\s]*\.dll\s*$') {
             throw "$exe unexpectedly depends on the dynamic MSVC runtime; v1 portable builds must use /MT."

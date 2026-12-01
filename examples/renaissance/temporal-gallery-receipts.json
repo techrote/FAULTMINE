@@ -1,0 +1,70 @@
+{
+  "receipt_contract": "FAULT-RENAISSANCE-001-temporal-review-v1",
+  "disposition": "Draft/HOLD; not owner visual acceptance",
+  "execution": "Linux x64 C++ authoritative CPU core; native Windows equivalence pending",
+  "source": {
+    "path": "temporal-test-pattern.bmp",
+    "width": 384,
+    "height": 240,
+    "identity": "d094c4368140920331f5bf92fdef45b64f45507ac7140d0638c387c5260d6e6a",
+    "file_sha256": "4370eac46cddb0e480243c602839cc4a3289c303c581dd13df0a70c10fb8e2df"
+  },
+  "root_seed": "0123456789abcdef",
+  "selected_frame": 20,
+  "contact_frames": [
+    0,
+    4,
+    8,
+    12,
+    16,
+    20
+  ],
+  "contact_is_presentation": true,
+  "specimens": [
+    {
+      "operator": "temporal.channel-time",
+      "genome": "temporal-channel-time.genome.json",
+      "genome_identity": "ad289326ac72f890e69518e726835c18eaa4ed3bbf97578847f4449c4c353fb8",
+      "frame": 20,
+      "output": "temporal-channel-time-frame-20.png",
+      "output_identity": "1b88cd6f367c1f63d8a7d2357969e1b23961eeb030d6f7427efa4bb7d871dccc",
+      "file_sha256": "c12b4d6194ab1a80f9f52cda5e8003a65564a7431c173be44c5b00cda84a7acf"
+    },
+    {
+      "operator": "temporal.history-combine",
+      "genome": "temporal-history-combine.genome.json",
+      "genome_identity": "087cd3d954f57281e3185372ced534a51cd15653189038f7f62291b049495dd2",
+      "frame": 20,
+      "output": "temporal-history-combine-frame-20.png",
+      "output_identity": "6b9089b1315d21c0894ed7f4857429427675e85ee9f038eade16b0be7742a798",
+      "file_sha256": "b4b9b322ef813cd3610cdb3e34760ed2079ada8686f44267e937a713257b5af0"
+    },
+    {
+      "operator": "temporal.codec-prediction",
+      "genome": "temporal-codec-prediction.genome.json",
+      "genome_identity": "d0db56c1d7c3443faa4702f81e92d0eb7516ae40fcdca51d7bd5cc9358386121",
+      "frame": 20,
+      "output": "temporal-codec-prediction-frame-20.png",
+      "output_identity": "892fbd3ee1b70872af823c13503b081bd5e7ef6bc0929e22846bfb0c8d3c7c2f",
+      "file_sha256": "05f32ba83b357049faaf192ae0435ffdf086b3a9000e3e39ad87a7bf54a74743"
+    },
+    {
+      "operator": "temporal.raster-sync",
+      "genome": "temporal-raster-sync.genome.json",
+      "genome_identity": "8e383c118cdd607379c9eb9a5222342a1b8c9254d8917a4f759e3ae97af8180b",
+      "frame": 20,
+      "output": "temporal-raster-sync-frame-20.png",
+      "output_identity": "e393d881e838c453234b04cdf29300190f36496fc25bc83f89ee8fe750146934",
+      "file_sha256": "3b0fbfb8484076f6472ea4c8a511e6a270e405079df76a69044e66e20e6ff05a"
+    },
+    {
+      "operator": "temporal.motion-lattice",
+      "genome": "temporal-motion-lattice.genome.json",
+      "genome_identity": "747e84adea96e126201b6aeb416cf97140325186e90eeb9d9c3ae79308b98ae7",
+      "frame": 20,
+      "output": "temporal-motion-lattice-frame-20.png",
+      "output_identity": "326986ee9c8e30cb4ada346e40d209aa974009874567f2accf3b6ef7764df69a",
+      "file_sha256": "df91c356aeb136227a0ba9371517f957783bacde82296261bcc19ba8640b46f7"
+    }
+  ]
+}

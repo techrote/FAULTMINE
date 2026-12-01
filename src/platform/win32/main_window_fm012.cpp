@@ -13,6 +13,7 @@ LRESULT temporal_call_window_proc(WNDPROC previous, HWND window, UINT message, W
 #undef CallWindowProcW
 
 #include "faultmine/export.hpp"
+#include "faultmine/renaissance.hpp"
 
 #include <algorithm>
 #include <array>
@@ -46,6 +47,7 @@ constexpr int kHotkeyTemporalSeekBackward = 1706;
 constexpr int kHotkeyTemporalRateUp = 1707;
 constexpr int kHotkeyTemporalRateDown = 1708;
 
+constexpr UINT kCommandResearchFirst = 2101U;
 constexpr UINT kCommandExportStill = 1801U;
 constexpr UINT kCommandExportContact = 1802U;
 constexpr UINT kCommandExportSequence = 1803U;
@@ -252,6 +254,14 @@ void sync_export_menu_checks() {
 void install_temporal_ui(MainWindow& owner) {
     if (g_temporal_ui.installed && g_temporal_ui.window == owner.hwnd_) return;
     g_temporal_ui = TemporalUiState{owner.hwnd_, true, false};
+
+    const HMENU research = CreatePopupMenu();
+    const auto macros = core::fault_macro_names();
+    for (std::size_t index = 0; index < macros.size(); ++index) {
+        const std::wstring label = utf8_to_wide(std::string(macros[index])) + L" (replace stack)";
+        AppendMenuW(research, MF_STRING, kCommandResearchFirst + static_cast<UINT>(index), label.c_str());
+    }
+    AppendMenuW(owner.menu_, MF_POPUP, reinterpret_cast<UINT_PTR>(research), L"&Renaissance [candidate]");
 
     HMENU timeline = CreatePopupMenu();
     AppendMenuW(timeline, MF_STRING, kCommandTemporalPlay, L"&Play / pause\tCtrl+Alt+Space");
@@ -544,6 +554,27 @@ void export_sequence_ui(MainWindow& owner) {
     }
 }
 
+[[nodiscard]] bool handle_research_command(MainWindow& owner, const UINT command) {
+    const auto macros = core::fault_macro_names();
+    if (command < kCommandResearchFirst || command >= kCommandResearchFirst + macros.size()) return false;
+    if (!owner.session_.has_source()) {
+        show_error_box(owner.hwnd_, L"Load an image before choosing a fault macro.");
+        return true;
+    }
+    const auto genome = core::expand_fault_macro(macros[command - kCommandResearchFirst], owner.session_.genome().root_seed);
+    std::string error;
+    if (!genome || !owner.session_.promote_exploration_genome(*genome, &error)) {
+        show_error_box(owner.hwnd_, L"Macro could not be applied: " + utf8_to_wide(error));
+        return true;
+    }
+    g_temporal_ui.playing = false;
+    update_timer(owner);
+    owner.session_.reset_timeline();
+    owner.refresh_editor_controls();
+    schedule_frame(owner);
+    return true;
+}
+
 [[nodiscard]] bool handle_temporal_command(MainWindow& owner, const UINT command) {
     switch (command) {
         case kCommandTemporalPlay: toggle_play(owner); return true;
@@ -597,7 +628,7 @@ LRESULT temporal_call_window_proc(
         install_temporal_ui(*owner);
         if (message == WM_COMMAND) {
             const UINT command = static_cast<UINT>(LOWORD(w_param));
-            if (handle_export_command(*owner, command) || handle_temporal_command(*owner, command)) return 0;
+            if (handle_export_command(*owner, command) || handle_research_command(*owner, command) || handle_temporal_command(*owner, command)) return 0;
         }
         if (message == WM_KEYDOWN &&
             (GetKeyState(VK_CONTROL) & 0x8000) != 0 &&
