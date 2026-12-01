@@ -53,6 +53,16 @@ A fresh foundry containing **38 actual CPU-rendered specimens** (eight excavatio
 
 An initial browser process crashed while navigating to the adversarial fixture under shared resource pressure after the real-gallery checks. A fresh low-resource browser run omitted full-page screenshot capture and repeated the complete check successfully. This is functional presentation qualification, not owner artistic acceptance.
 
+## Final bounded foundry CLI qualification
+
+**PASS: seventeen CLI scenarios** using the final rebuilt portable Release foundry and one task-owned fixture: `--count 2 --frames 2`, producing **32 canonical CPU specimens**. The exact executable and CLI/IO/HTML source hashes, commands, exit codes, diagnostics and output identities are retained in `foundry-cli-regression.json`.
+
+Fresh generation rendered all 32 specimens. A complete `--resume` reused 24 validated cached images and regenerated the eight sequence frames, comparing their existing bytes without rewriting them. This sequence replay is intentional in the current streaming implementation; resume is not claimed to avoid every render. Fresh `--verify` rendered all 32 specimens and compared the complete output set read-only. Both operations left every file's bytes and modification timestamp unchanged.
+
+The interruption test deleted four specimen/cache outputs plus the final manifest and review HTML from the owned fixture. Resume restored every original byte, completed the same manifest, and left all surviving files untouched (11 renders, 21 reused images). Changed plan bytes, source recipe bytes, source pixels, cached pixels and requested generation parameters were rejected without rewriting any file. Fresh verification also rejected a changed cached image without modifying it.
+
+Seven resource/argument cases were rejected before creating an output directory: count zero, count above 256, frames below 2, frames above 32, unsigned overflow, a negative frame count and a fractional count. The corrected dotted-component viewer path rule was confirmed in the generated HTML, and all 32 manifest entries had their image, genome, project and cache receipt files present. This check did not touch the principal's review galleries.
+
 ## Remaining acceptance boundaries
 
 - Native Windows Debug/Release CI, WIC/file packaging and final artifact qualification must refer to the published integrated head.

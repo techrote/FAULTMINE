@@ -1,0 +1,380 @@
+{
+  "qualification_contract": 1,
+  "status": "PASS",
+  "scope": "Portable Release CPU foundry; owned bounded fixture; no native Windows or physical-owner acceptance claim",
+  "binary_sha256": "abeea1e395edf8a0e0d679af504dbdb287f454f1d5b1ae3d6de87bb6b0d7a770",
+  "source_files_sha256": {
+    "src/tools/foundry_cli.cpp": "7a0a379288f4b2bb50fe92e9169837a8578f02b04ceabbcbdc8abdb99d5b1ef2",
+    "src/tools/foundry_io.hpp": "4e1d0e11f4675062fa87e8454f2ac5f036cbfc31e01ba1e50db930e9794f961f",
+    "src/tools/foundry_html.hpp": "3e01cdf657499438cbbeaf5894385f6763fabe242c703dc97cbfe9f68cef3275"
+  },
+  "fixture": {
+    "count": 2,
+    "frames": 2,
+    "items": 32,
+    "files": 142,
+    "source_identity": "9280583ee00fa5db362280d4cc432e8c7d9d58acb08b8d8bbaa5c4ca3af0398c",
+    "manifest_sha256": "7d682c684904ba37b8a03ed93f57947c62a24616aba264e38f76d65b67438544",
+    "total_bytes": 13185710
+  },
+  "checks": [
+    {
+      "name": "fresh_generation",
+      "arguments": [
+        "--out",
+        "/tmp/faultmine-c-cli-qualification/run-3gwfp7v0/gallery",
+        "--count",
+        "2",
+        "--frames",
+        "2"
+      ],
+      "exit_code": 0,
+      "stdout": "foundry_complete=true\nsource_identity=9280583ee00fa5db362280d4cc432e8c7d9d58acb08b8d8bbaa5c4ca3af0398c\nitems=32\nrendered=32\nreused=0\nelapsed_ms=757\n",
+      "stderr": "",
+      "wall_seconds": 0.761,
+      "reported": {
+        "foundry_complete": "true",
+        "source_identity": "9280583ee00fa5db362280d4cc432e8c7d9d58acb08b8d8bbaa5c4ca3af0398c",
+        "items": "32",
+        "rendered": "32",
+        "reused": "0",
+        "elapsed_ms": "757"
+      },
+      "files_written": 142,
+      "all_manifest_artifacts_exist": true
+    },
+    {
+      "name": "full_resume",
+      "arguments": [
+        "--out",
+        "/tmp/faultmine-c-cli-qualification/run-3gwfp7v0/gallery",
+        "--count",
+        "2",
+        "--frames",
+        "2",
+        "--resume"
+      ],
+      "exit_code": 0,
+      "stdout": "foundry_complete=true\nsource_identity=9280583ee00fa5db362280d4cc432e8c7d9d58acb08b8d8bbaa5c4ca3af0398c\nitems=32\nrendered=8\nreused=24\nelapsed_ms=327\n",
+      "stderr": "",
+      "wall_seconds": 0.33,
+      "reported": {
+        "foundry_complete": "true",
+        "source_identity": "9280583ee00fa5db362280d4cc432e8c7d9d58acb08b8d8bbaa5c4ca3af0398c",
+        "items": "32",
+        "rendered": "8",
+        "reused": "24",
+        "elapsed_ms": "327"
+      },
+      "all_bytes_and_modification_times_unchanged": true
+    },
+    {
+      "name": "fresh_read_only_verify",
+      "arguments": [
+        "--out",
+        "/tmp/faultmine-c-cli-qualification/run-3gwfp7v0/gallery",
+        "--count",
+        "2",
+        "--frames",
+        "2",
+        "--verify"
+      ],
+      "exit_code": 0,
+      "stdout": "foundry_complete=true\nsource_identity=9280583ee00fa5db362280d4cc432e8c7d9d58acb08b8d8bbaa5c4ca3af0398c\nitems=32\nrendered=32\nreused=0\nelapsed_ms=490\n",
+      "stderr": "",
+      "wall_seconds": 0.493,
+      "reported": {
+        "foundry_complete": "true",
+        "source_identity": "9280583ee00fa5db362280d4cc432e8c7d9d58acb08b8d8bbaa5c4ca3af0398c",
+        "items": "32",
+        "rendered": "32",
+        "reused": "0",
+        "elapsed_ms": "490"
+      },
+      "all_bytes_and_modification_times_unchanged": true
+    },
+    {
+      "name": "interrupted_gallery_resume",
+      "arguments": [
+        "--out",
+        "/tmp/faultmine-c-cli-qualification/run-3gwfp7v0/gallery",
+        "--count",
+        "2",
+        "--frames",
+        "2",
+        "--resume"
+      ],
+      "exit_code": 0,
+      "stdout": "foundry_complete=true\nsource_identity=9280583ee00fa5db362280d4cc432e8c7d9d58acb08b8d8bbaa5c4ca3af0398c\nitems=32\nrendered=11\nreused=21\nelapsed_ms=395\n",
+      "stderr": "",
+      "wall_seconds": 0.398,
+      "reported": {
+        "foundry_complete": "true",
+        "source_identity": "9280583ee00fa5db362280d4cc432e8c7d9d58acb08b8d8bbaa5c4ca3af0398c",
+        "items": "32",
+        "rendered": "11",
+        "reused": "21",
+        "elapsed_ms": "395"
+      },
+      "deleted_owned_fixture_files": [
+        "macros/broken-decoder.bmp",
+        "plates/fault.hadamard-blocks.bmp",
+        "mine/0000.receipt",
+        "sequence-memory-ghost/0001.bmp",
+        "foundry.json",
+        "OPEN-REVIEW.html"
+      ],
+      "all_original_bytes_restored": true,
+      "surviving_files_not_rewritten": true
+    },
+    {
+      "name": "changed_plan_rejected",
+      "arguments": [
+        "--out",
+        "/tmp/faultmine-c-cli-qualification/run-3gwfp7v0/gallery",
+        "--count",
+        "2",
+        "--frames",
+        "2",
+        "--resume"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "foundry_error=existing output differs: /tmp/faultmine-c-cli-qualification/run-3gwfp7v0/gallery/plan.json\n",
+      "wall_seconds": 0.005,
+      "reported": {},
+      "altered_fixture_file": "plan.json",
+      "all_bytes_and_modification_times_unchanged_after_rejection": true
+    },
+    {
+      "name": "changed_source_recipe_rejected",
+      "arguments": [
+        "--out",
+        "/tmp/faultmine-c-cli-qualification/run-3gwfp7v0/gallery",
+        "--count",
+        "2",
+        "--frames",
+        "2",
+        "--resume"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "foundry_error=existing output differs: /tmp/faultmine-c-cli-qualification/run-3gwfp7v0/gallery/source-recipe.json\n",
+      "wall_seconds": 0.006,
+      "reported": {},
+      "altered_fixture_file": "source-recipe.json",
+      "all_bytes_and_modification_times_unchanged_after_rejection": true
+    },
+    {
+      "name": "changed_source_pixels_rejected",
+      "arguments": [
+        "--out",
+        "/tmp/faultmine-c-cli-qualification/run-3gwfp7v0/gallery",
+        "--count",
+        "2",
+        "--frames",
+        "2",
+        "--resume"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "foundry_error=existing output differs: /tmp/faultmine-c-cli-qualification/run-3gwfp7v0/gallery/source.bmp\n",
+      "wall_seconds": 0.008,
+      "reported": {},
+      "altered_fixture_file": "source.bmp",
+      "all_bytes_and_modification_times_unchanged_after_rejection": true
+    },
+    {
+      "name": "changed_cached_pixels_rejected",
+      "arguments": [
+        "--out",
+        "/tmp/faultmine-c-cli-qualification/run-3gwfp7v0/gallery",
+        "--count",
+        "2",
+        "--frames",
+        "2",
+        "--resume"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "foundry_error=cache identity mismatch; use a new output directory\n",
+      "wall_seconds": 0.021,
+      "reported": {},
+      "altered_fixture_file": "macros/broken-decoder.bmp",
+      "all_bytes_and_modification_times_unchanged_after_rejection": true
+    },
+    {
+      "name": "changed_cached_pixels_verify_rejected",
+      "arguments": [
+        "--out",
+        "/tmp/faultmine-c-cli-qualification/run-3gwfp7v0/gallery",
+        "--count",
+        "2",
+        "--frames",
+        "2",
+        "--verify"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "foundry_error=existing output differs: /tmp/faultmine-c-cli-qualification/run-3gwfp7v0/gallery/macros/broken-decoder.bmp\n",
+      "wall_seconds": 0.03,
+      "reported": {},
+      "altered_fixture_file": "macros/broken-decoder.bmp",
+      "all_bytes_and_modification_times_unchanged_after_rejection": true
+    },
+    {
+      "name": "changed_requested_recipe_rejected",
+      "arguments": [
+        "--out",
+        "/tmp/faultmine-c-cli-qualification/run-3gwfp7v0/gallery",
+        "--count",
+        "2",
+        "--frames",
+        "2",
+        "--resume",
+        "--count",
+        "3"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "foundry_error=existing output differs: /tmp/faultmine-c-cli-qualification/run-3gwfp7v0/gallery/plan.json\n",
+      "wall_seconds": 0.049,
+      "reported": {},
+      "all_bytes_and_modification_times_unchanged_after_rejection": true
+    },
+    {
+      "name": "count_zero",
+      "arguments": [
+        "--out",
+        "/tmp/faultmine-c-cli-qualification/run-3gwfp7v0/count_zero",
+        "--count",
+        "2",
+        "--frames",
+        "2",
+        "--count",
+        "0"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "foundry_error=--out is required; --count 1..256; --frames 2..32\n",
+      "wall_seconds": 0.006,
+      "reported": {},
+      "no_output_directory_created": true
+    },
+    {
+      "name": "count_over_budget",
+      "arguments": [
+        "--out",
+        "/tmp/faultmine-c-cli-qualification/run-3gwfp7v0/count_over_budget",
+        "--count",
+        "2",
+        "--frames",
+        "2",
+        "--count",
+        "257"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "foundry_error=--out is required; --count 1..256; --frames 2..32\n",
+      "wall_seconds": 0.002,
+      "reported": {},
+      "no_output_directory_created": true
+    },
+    {
+      "name": "frames_below_minimum",
+      "arguments": [
+        "--out",
+        "/tmp/faultmine-c-cli-qualification/run-3gwfp7v0/frames_below_minimum",
+        "--count",
+        "2",
+        "--frames",
+        "2",
+        "--frames",
+        "1"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "foundry_error=--out is required; --count 1..256; --frames 2..32\n",
+      "wall_seconds": 0.002,
+      "reported": {},
+      "no_output_directory_created": true
+    },
+    {
+      "name": "frames_over_budget",
+      "arguments": [
+        "--out",
+        "/tmp/faultmine-c-cli-qualification/run-3gwfp7v0/frames_over_budget",
+        "--count",
+        "2",
+        "--frames",
+        "2",
+        "--frames",
+        "33"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "foundry_error=--out is required; --count 1..256; --frames 2..32\n",
+      "wall_seconds": 0.003,
+      "reported": {},
+      "no_output_directory_created": true
+    },
+    {
+      "name": "count_uint32_overflow",
+      "arguments": [
+        "--out",
+        "/tmp/faultmine-c-cli-qualification/run-3gwfp7v0/count_uint32_overflow",
+        "--count",
+        "2",
+        "--frames",
+        "2",
+        "--count",
+        "4294967296"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "foundry_error=invalid unsigned decimal argument\n",
+      "wall_seconds": 0.002,
+      "reported": {},
+      "no_output_directory_created": true
+    },
+    {
+      "name": "negative_frames",
+      "arguments": [
+        "--out",
+        "/tmp/faultmine-c-cli-qualification/run-3gwfp7v0/negative_frames",
+        "--count",
+        "2",
+        "--frames",
+        "2",
+        "--frames",
+        "-1"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "foundry_error=invalid unsigned decimal argument\n",
+      "wall_seconds": 0.007,
+      "reported": {},
+      "no_output_directory_created": true
+    },
+    {
+      "name": "nonintegral_count",
+      "arguments": [
+        "--out",
+        "/tmp/faultmine-c-cli-qualification/run-3gwfp7v0/nonintegral_count",
+        "--count",
+        "2",
+        "--frames",
+        "2",
+        "--count",
+        "2.5"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "foundry_error=invalid unsigned decimal argument\n",
+      "wall_seconds": 0.003,
+      "reported": {},
+      "no_output_directory_created": true
+    }
+  ],
+  "resume_semantics": "Still/individual specimens use validated image receipts. Sequence callbacks regenerate the bounded eight sequence frames even on full resume; exact existing bytes are compared, never overwritten. This accounts for any nonzero rendered count on resume."
+}
