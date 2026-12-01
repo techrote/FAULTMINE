@@ -19,6 +19,12 @@ ScoreReviewResult export_score_review(const core::Score& score,const std::span<c
         if(request.mode==WriteMode::verify&&request.stop_after<end-begin) throw std::runtime_error("verification must replay the entire selected range");
         const auto canonical=core::serialize_canonical_score(score);
         std::uint64_t required=(end-begin)*(sources.front().bytes.size()+122U+4096U)+2ULL*canonical.size()+65536U;
+        std::string trajectory_identity="null";
+        if(request.trajectory) {
+            if(const auto error=core::validate_score_trajectory(score,*request.trajectory,registry.schema_registry())) throw std::runtime_error(error->path+": "+error->message);
+            required+=core::serialize_canonical_score_trajectory(*request.trajectory).size();
+            trajectory_identity=cli::quote(core::score_trajectory_identity_hex(*request.trajectory));
+        } else if(std::filesystem::symlink_status(request.directory/"piece.trajectory.json").type()!=std::filesystem::file_type::not_found) throw std::runtime_error("destination contains trajectory provenance absent from the requested score export");
         for(const auto& source:sources) required+=source.bytes.size()+122U;
         if(request.source_provenance) {
             std::set<std::string> bound,actual;
@@ -32,13 +38,25 @@ ScoreReviewResult export_score_review(const core::Score& score,const std::span<c
         if(required>request.maximum_output_bytes) throw std::runtime_error("declared score export exceeds its output byte ceiling before any output is written");
         const auto identity=core::score_identity_hex(score);
         const auto provenance_identity=request.source_provenance?cli::quote(core::sha256_hex(request.source_provenance->ledger_bytes())):std::string{"null"};
-        const std::string plan="{\"score_export_version\":1,\"score_identity\":"+cli::quote(identity)+",\"begin\":"+std::to_string(begin)+",\"end\":"+std::to_string(end)+",\"format\":\"rgba-bitmap-v4\",\"canonical_authority\":\"CPU\",\"source_provenance_identity\":"+provenance_identity+"}\n";
+        const std::string plan="{\"score_export_version\":1,\"score_identity\":"+cli::quote(identity)+",\"begin\":"+std::to_string(begin)+",\"end\":"+std::to_string(end)+",\"format\":\"rgba-bitmap-v4\",\"canonical_authority\":\"CPU\",\"source_provenance_identity\":"+provenance_identity+",\"trajectory_identity\":"+trajectory_identity+"}\n";
         std::unique_ptr<cli::OutputLease> lease;
         if(request.mode!=WriteMode::verify) lease=std::make_unique<cli::OutputLease>(request.directory);
         write_file(request.directory/"render.plan.json",plan,request.mode);
-        save_score_bundle(request.directory/"piece.fmscore",score,sources,registry,request.mode==WriteMode::create?WriteMode::resume:request.mode);
+        save_score_bundle(request.directory/"piece.fmscore",score,sources,registry,request.mode==WriteMode::create?WriteMode::resume:request.mode,request.trajectory);
         if(request.source_provenance) save_generated_source_provenance(request.directory,*request.source_provenance,request.mode==WriteMode::create?WriteMode::resume:request.mode);
-        std::string manifest="{\"score_export_version\":1,\"score_identity\":"+cli::quote(identity)+",\"begin\":"+std::to_string(begin)+",\"end\":"+std::to_string(end)+",\"frames\":[";
+        std::string provenance_manifest="null";
+        if(request.source_provenance) {
+            provenance_manifest="{\"identity\":"+provenance_identity+",\"ledger_file\":\"source-provenance.json\",\"origins\":[";
+            bool first=true;
+            for(const auto& origin:request.source_provenance->origins()) {
+                if(!first) provenance_manifest+=',';
+                first=false;
+                provenance_manifest+="{\"identity\":"+cli::quote(origin.identity)+",\"file\":"+cli::quote("origins/"+origin.identity+".bmp")+"}";
+            }
+            provenance_manifest+="]}";
+        }
+        const auto trajectory_manifest=request.trajectory?"{\"identity\":"+trajectory_identity+",\"file\":\"piece.trajectory.json\"}":std::string{"null"};
+        std::string manifest="{\"score_export_version\":1,\"score_identity\":"+cli::quote(identity)+",\"begin\":"+std::to_string(begin)+",\"end\":"+std::to_string(end)+",\"source_provenance\":"+provenance_manifest+",\"trajectory\":"+trajectory_manifest+",\"frames\":[";
         const auto rendered=core::render_score_sequence(score,sources,registry,begin,end,[&](const core::ScoreFrameReceipt& receipt,const core::ImageBuffer& image) {
             const auto stem="frames/frame-"+cli::padded(receipt.frame_index);
             const auto text=core::serialize_score_frame_receipt(receipt);
@@ -51,12 +69,13 @@ ScoreReviewResult export_score_review(const core::Score& score,const std::span<c
             return proceed&&result.delivered_frames<request.stop_after;
         });
         if(!rendered.ok()) throw std::runtime_error(rendered.error->path+": "+rendered.error->message);
-        result.complete=result.delivered_frames==end-begin;
-        result.cancelled=!result.complete&&rendered.cancelled;
-        if(result.complete) {
+        const bool all_frames=result.delivered_frames==end-begin;
+        result.cancelled=!all_frames&&rendered.cancelled;
+        if(all_frames) {
             manifest+="]}\n";
             write_file(request.directory/"frames.json",manifest,request.mode);
             write_file(request.directory/"OPEN-SCORE.html",score_player_html(manifest,canonical),request.mode);
+            result.complete=true;
         }
     } catch(const std::exception& error) { result.error=error.what(); }
     return result;

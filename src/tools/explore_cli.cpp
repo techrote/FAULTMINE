@@ -1,4 +1,6 @@
 #include "tools/research_cli_common.hpp"
+#include "faultmine/source_provenance.hpp"
+#include "faultmine/sha256.hpp"
 #include "tools/exploration_navigator.hpp"
 #include "faultmine/exploration_campaign.hpp"
 #include "faultmine/fault_catalogue.hpp"
@@ -263,6 +265,16 @@ std::string navigator_manifest(const ExplorationCampaign& campaign) {
     for(const auto& evaluation:campaign.evaluations()) append(evaluation,campaign.candidate(evaluation.ordinal));
     return out+"],\"checkpoint\":\"campaign.checkpoint.json\",\"complete\":"+(campaign.progress().complete?"true":"false")+"}\n";
 }
+std::string campaign_source_provenance(const fs::path& directory,const ImageBuffer& source) {
+    const auto recipe_path=directory/"source.recipe.json";
+    std::string recipe_identity="null";
+    if(fs::symlink_status(recipe_path).type()!=fs::file_type::not_found) {
+        const auto recipe=read_file(recipe_path,16U*1024U);
+        validate_generated_source_recipe(recipe,source);
+        recipe_identity=quote(sha256_hex(recipe));
+    }
+    return "{\"campaign_source_version\":1,\"source_identity\":"+quote(source_identity_hex(source))+",\"generated_recipe_identity\":"+recipe_identity+"}\n";
+}
 void write_navigation(const fs::path& directory,const ExplorationCampaign& campaign,const WriteMode mode) {
     const auto manifest=navigator_manifest(campaign);
     const auto html=explore::navigator_html(manifest);
@@ -308,11 +320,13 @@ void execute(const Options& options) {
         lease=std::make_unique<OutputLease>(options.out);
         write_file(options.out/"source.bmp",encode_bmp(source),WriteMode::create);
         if(generated_spec) write_file(options.out/"source.recipe.json",serialize_generated_source_spec(*generated_spec),WriteMode::create);
+        write_file(options.out/"source.provenance.json",campaign_source_provenance(options.out,source),WriteMode::create);
         write_file(options.out/"campaign.plan.json",held->serialize_checkpoint(),WriteMode::create);
         write_specimen(options.out,*held,genome,evaluated,registry,WriteMode::create);
         write_file(options.out/"campaign.checkpoint.json",held->serialize_checkpoint(),WriteMode::create);
     } else {
         source=load_bmp(options.out/"source.bmp");
+        write_file(options.out/"source.provenance.json",campaign_source_provenance(options.out,source),WriteMode::verify);
         auto resumed=resume_exploration_campaign(read_file(options.out/"campaign.checkpoint.json",kMaximumCampaignCheckpointBytes),registry.schema_registry());
         if(!resumed.ok()) throw std::runtime_error(resumed.error);
         held=std::move(resumed.campaign);

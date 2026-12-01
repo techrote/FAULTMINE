@@ -340,6 +340,193 @@ def score_source_at(score: dict, frame: int):
     return cue, order[selected]
 
 
+def generated_source(recipe):
+    """Source laboratory v1 reference, explicit integer and uint64 arithmetic."""
+    require(set(recipe) == {"source_lab_version", "pattern", "width", "height", "seed"},
+            "Unknown generated source recipe field")
+    integer(recipe["source_lab_version"], 1, 1)
+    width, height = integer(recipe["width"], 1, 4096), integer(recipe["height"], 1, 4096)
+    require(isinstance(recipe["seed"], str) and re.fullmatch(r"[a-fA-F0-9]{16}", recipe["seed"]),
+            "Invalid generated source seed")
+    seed, pattern = int(recipe["seed"], 16), recipe["pattern"]
+    require(pattern in ("noise", "test-chart", "contour-field", "glyph-grid", "relay-garden"),
+            "Unknown source laboratory pattern")
+    mask = (1 << 64) - 1
+
+    def mix(value):
+        value = ((value ^ (value >> 30)) * 0xBF58476D1CE4E5B9) & mask
+        value = ((value ^ (value >> 27)) * 0x94D049BB133111EB) & mask
+        return value ^ (value >> 31)
+
+    def trunc(value, divisor):
+        return value // divisor if value >= 0 else -((-value) // divisor)
+
+    bars = ((235, 235, 235), (230, 210, 40), (40, 210, 215), (40, 195, 80),
+            (220, 55, 180), (215, 55, 40), (45, 65, 210), (16, 20, 27))
+    pixels = bytearray()
+    for y in range(height):
+        for x in range(width):
+            u, v = x * 1024 // width, y * 768 // height
+            dx, dy = u - 512, v - 384
+            r2 = dx * dx + dy * dy
+            if pattern == "noise":
+                key = mix(seed ^ (x << 32) ^ y)
+                colour = (key & 255, (key >> 8) & 255, (key >> 16) & 255)
+            elif pattern == "test-chart":
+                if v < 384:
+                    colour = bars[min(7, u // 128)]
+                else:
+                    size = 2 + u // 128
+                    value = u * 255 // 1023 if v < 576 else (224 if (u // size + v // size) & 1 else 24)
+                    colour = (value, value, value)
+            elif pattern == "contour-field":
+                band = (trunc(dx * dx - dy * dy, 700) + trunc(dx * dy, 310) +
+                        u * 3 + v * 2 + 16384) % 256
+                colour = (32 + band * 3 // 4, 25 + (255 - band) // 2, 65 + band // 2)
+                if band < 7:
+                    colour = (236, 209, 138)
+                if u % 128 < 2 or v % 128 < 2:
+                    colour = (44, 182, 176)
+            elif pattern == "glyph-grid":
+                cx, cy, lx, ly = u // 128, v // 128, u % 128, v % 128
+                glyph = mix(seed ^ cx ^ (cy << 24))
+                bit = (lx // 22 + (ly // 22) * 5) % 32
+                if 16 < lx < 112 and 16 < ly < 112 and ((glyph >> bit) & 1):
+                    colour = (240 if cx & 1 else 57, 132 + cy * 15, 102 if cx & 1 else 204)
+                else:
+                    colour = (52, 64, 79) if lx < 2 or ly < 2 else (12, 18, 29)
+            else:
+                colour = (25, 38, 49) if u % 64 < 2 or v % 64 < 2 else (12, 18, 28)
+                if 174 * 174 < r2 < 185 * 185:
+                    colour = (55, 210, 198)
+                if 232 * 232 < r2 < 238 * 238:
+                    colour = (219, 160, 71)
+                if 271 * 271 < r2 < 275 * 275 and (u + v) % 51 < 34:
+                    colour = (112, 136, 170)
+                if 344 < v < 355 and 72 < u < 420:
+                    colour = (232, 174, 72)
+                if 604 < u < 614 and 80 < v < 330:
+                    colour = (208, 93, 137)
+                if 620 < u < 950 and 465 < v < 474:
+                    colour = (56, 211, 194)
+                cx, cy, lx, ly = u // 128, v // 128, u % 128, v % 128
+                if r2 > 300 * 300 and 20 < lx < 102 and 26 < ly < 96:
+                    if lx < 27 or lx > 95 or ly < 33 or ly > 89:
+                        colour = (48, 181, 180) if (cx + cy) % 2 == 0 else (221, 153, 76)
+                    if 35 < lx < 87 and 45 < ly < 76 and (cx + cy) % 3 == 0:
+                        colour = (137, 78, 125)
+                if r2 < 155 * 155:
+                    colour = (8, 13, 21)
+                if -38 < dx < 38 and -84 < dy < 84 and abs(dx) + abs(dy) < 87:
+                    colour = (226, 217, 176)
+                if v < 30 and 30 < u < 985 and (u // 11) % 3 != 0:
+                    colour = (103, 142, 157)
+            pixels.extend((*colour, 255))
+    return width, height, bytes(pixels)
+
+
+def transformed_source(origin, spec):
+    fields = {"source_transform_version", "original_identity", "transformed_identity",
+              "crop_x", "crop_y", "crop_width", "crop_height", "output_width", "output_height",
+              "tiles_x", "tiles_y", "mirror_alternate", "channels"}
+    require(set(spec) == fields, "Unknown source transform field")
+    integer(spec["source_transform_version"], 1, 1)
+    sw, sh, source = origin
+    x0, y0 = integer(spec["crop_x"], 0, sw - 1), integer(spec["crop_y"], 0, sh - 1)
+    cw = integer(spec["crop_width"], 0, sw - x0) or sw - x0
+    ch = integer(spec["crop_height"], 0, sh - y0) or sh - y0
+    width, height = integer(spec["output_width"], 1, 4096), integer(spec["output_height"], 1, 4096)
+    tx, ty = integer(spec["tiles_x"], 1, 64), integer(spec["tiles_y"], 1, 64)
+    require(type(spec["mirror_alternate"]) is bool and spec["channels"] in ("rgba", "r", "g", "b", "luminance"),
+            "Invalid source mirror or channel extraction")
+    output = bytearray()
+    for y in range(height):
+        vy = y * ty * ch // height
+        sy = ch - 1 - vy % ch if spec["mirror_alternate"] and (vy // ch) % 2 else vy % ch
+        for x in range(width):
+            vx = x * tx * cw // width
+            sx = cw - 1 - vx % cw if spec["mirror_alternate"] and (vx // cw) % 2 else vx % cw
+            at = ((y0 + sy) * sw + x0 + sx) * 4
+            colour = source[at:at + 4]
+            if spec["channels"] != "rgba":
+                value = ((54 * colour[0] + 183 * colour[1] + 19 * colour[2] + 128) >> 8
+                         if spec["channels"] == "luminance" else colour["rgb".index(spec["channels"])])
+                colour = bytes((value, value, value, colour[3]))
+            output.extend(colour)
+    return width, height, bytes(output)
+
+
+def verify_source_provenance(package, bank, expected_identity):
+    ledger_path = package.root / "source-provenance.json"
+    origins_path = package.root / "origins"
+    present = ledger_path.exists() or ledger_path.is_symlink()
+    if not present:
+        require(expected_identity is None and not origins_path.exists() and not origins_path.is_symlink(),
+                "Score plan or origins directory has no retained source ledger")
+        return {"present": False}
+    ledger_bytes = package.read("source-provenance.json", 1024 * 1024)
+    require(sha(ledger_bytes) == expected_identity, "Score plan source provenance byte identity differs")
+    ledger = parse_json(ledger_bytes)
+    require(set(ledger) == {"source_provenance_version", "origins"}, "Unknown source provenance field")
+    integer(ledger["source_provenance_version"], 1, 1)
+    origins = ledger["origins"]
+    require(isinstance(origins, list) and 1 <= len(origins) <= 64,
+            "Source provenance origin count exceeds bound")
+    expected_files, transform_count = set(), 0
+    generation_pixels = transform_pixels = 0
+    for entry in origins:
+        require(set(entry) == {"identity", "recipe", "transforms"} and
+                isinstance(entry["identity"], str) and IDENTITY.fullmatch(entry["identity"]),
+                "Invalid generated original identity or fields")
+        expected_files.add(entry["identity"] + ".bmp")
+        recipe = entry["recipe"]
+        generation_pixels += integer(recipe["width"], 1, 4096) * integer(recipe["height"], 1, 4096)
+        require(isinstance(entry["transforms"], list), "Origin transform list is missing")
+        transform_count += len(entry["transforms"])
+        for spec in entry["transforms"]:
+            require(spec["original_identity"] == entry["identity"] and
+                    spec["transformed_identity"] in bank, "Transform is not bound to its original and source bank")
+            size = (integer(spec["output_width"], 1, 4096), integer(spec["output_height"], 1, 4096))
+            target = bank[spec["transformed_identity"]]
+            require(size == (target["width"], target["height"]), "Transform and normalized source dimensions differ")
+            transform_pixels += size[0] * size[1]
+    require(transform_count <= 256 and generation_pixels <= 32 * 1024 * 1024 and
+            transform_pixels <= 128 * 1024 * 1024, "Source provenance replay exceeds declared work limits")
+    require(generation_pixels + transform_pixels <= package.max_pixels,
+            "Independent source replay exceeds --max-pixels work allowance")
+    require(origins_path.is_dir() and not origins_path.is_symlink(), "Missing portable origins directory")
+    actual_files = set()
+    for path in origins_path.iterdir():
+        require(path.name in expected_files and path.is_file() and not path.is_symlink(),
+                "Unlisted or nonportable item in origins namespace")
+        actual_files.add(path.name)
+    require(actual_files == expected_files, "Source provenance original bitmap is missing")
+    covered = set()
+    for entry in origins:
+        origin = package.image("origins/" + entry["identity"] + ".bmp")
+        require(origin[:2] == (entry["recipe"]["width"], entry["recipe"]["height"]) and
+                normalized_identity(origin) == entry["identity"], "Generated original normalized identity differs")
+        require(generated_source(entry["recipe"]) == origin, "Independent generator replay differs from retained original")
+        if entry["identity"] in bank:
+            require(package.image("sources/" + entry["identity"] + ".bmp") == origin,
+                    "Direct original source differs from its bank image")
+            covered.add(entry["identity"])
+        require(entry["transforms"] or entry["identity"] in bank,
+                "Unrelated original has no normalized source contribution")
+        for spec in entry["transforms"]:
+            transformed = transformed_source(origin, spec)
+            target_id = spec["transformed_identity"]
+            require(normalized_identity(transformed) == target_id and
+                    package.image("sources/" + target_id + ".bmp") == transformed,
+                    "Independent source transform replay differs from normalized bank")
+            covered.add(target_id)
+    require(covered == set(bank), "Generated source provenance does not cover the complete normalized bank")
+    return {"present": True, "identity": expected_identity, "origin_records": len(origins),
+            "unique_origins": len(expected_files), "transforms": transform_count,
+            "generation_pixels": generation_pixels, "transform_pixels": transform_pixels,
+            "independent_generator_and_transform_replay": True}
+
+
 def verify_score(package: Package) -> dict:
     score_bytes = package.read("piece.fmscore")
     score = parse_json(score_bytes)
@@ -370,6 +557,9 @@ def verify_score(package: Package) -> dict:
         image = package.image("sources/" + source_id + ".bmp")
         require(image[:2] == (source["width"], source["height"]) and
                 normalized_identity(image) == source_id, "Normalized source binding differs")
+    provenance = verify_source_provenance(
+        package, {source["identity"]: source for source in score["sources"]},
+        plan.get("source_provenance_identity"))
     for keyframe in score["keyframes"]:
         require(sha(canonical_genome(keyframe["genome"])) == keyframe["genome_identity"],
                 "Score keyframe genome identity differs")
@@ -405,7 +595,7 @@ def verify_score(package: Package) -> dict:
     package.path("OPEN-SCORE.html")
     return {"kind": "score", "identity": identity, "frames": end - begin,
             "source_count": len(source_ids), "first_frame": begin,
-            "end_exclusive": end, "output_identities": output_ids,
+            "end_exclusive": end, "output_identities": output_ids, "source_provenance": provenance,
             "independent_checks": ["normalized source pixels", "keyframe genome identities",
                                    "ordered source schedule", "frame pixel identities",
                                    "standalone/manifest receipts", "frame binding hashes"]}

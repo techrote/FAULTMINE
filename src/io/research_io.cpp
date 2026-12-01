@@ -129,10 +129,22 @@ void replace_checkpoint(const fs::path& path, const std::string_view bytes) {
     fs::remove(temporary);
 }
 
+fs::path score_trajectory_path(const fs::path& score_path) {
+    auto result=score_path;
+    result.replace_extension(".trajectory.json");
+    return result;
+}
+
 ScoreBundle load_score_bundle(const fs::path& score_path, const core::FaultRegistry& registry) {
     auto parsed = core::parse_score(read_file(score_path, core::kMaximumScoreJsonBytes), registry.schema_registry());
     if (!parsed.ok()) throw std::runtime_error("invalid score: " + (parsed.error ? parsed.error->path + ": " + parsed.error->message : "parse failed"));
     ScoreBundle bundle; bundle.score = std::move(*parsed.score); bundle.score_path = score_path;
+    const auto derivation_path=score_trajectory_path(score_path);
+    if(fs::symlink_status(derivation_path).type()!=fs::file_type::not_found) {
+        auto derivation=core::parse_score_trajectory(read_file(derivation_path,core::kMaximumScoreTrajectoryJsonBytes),bundle.score,registry.schema_registry());
+        if(!derivation.ok()) throw std::runtime_error("invalid score trajectory derivation: "+(derivation.error?derivation.error->path+": "+derivation.error->message:"parse failed"));
+        bundle.trajectory=std::move(*derivation.derivation);
+    }
     const auto directory = score_path.parent_path() / "sources"; reject_link(directory);
     std::size_t total = 0U;
     for (const auto& source : bundle.score.sources) {
@@ -147,12 +159,23 @@ ScoreBundle load_score_bundle(const fs::path& score_path, const core::FaultRegis
 }
 
 void save_score_bundle(const fs::path& score_path, const core::Score& score,
-    const std::span<const core::ImageBuffer> sources, const core::FaultRegistry& registry, const WriteMode mode) {
+    const std::span<const core::ImageBuffer> sources, const core::FaultRegistry& registry, const WriteMode mode,
+    const core::ScoreTrajectoryDerivation* trajectory) {
     if (const auto error = core::validate_score(score, registry.schema_registry())) throw std::runtime_error(error->path + ": " + error->message);
     if (const auto error = core::validate_score_sources(score, sources)) throw std::runtime_error(error->path + ": " + error->message);
     for (const auto& source : sources) if (source.bytes.size() > kMaximumBmpBytes) throw std::runtime_error("score source exceeds 64 MiB bundle image ceiling");
     reject_link(score_path);
     if (mode == WriteMode::create && fs::exists(score_path)) throw std::runtime_error("refusing to overwrite score: " + path_utf8(score_path));
+    const auto derivation_path=score_trajectory_path(score_path);
+    std::string derivation_bytes;
+    if(trajectory) {
+        if(const auto error=core::validate_score_trajectory(score,*trajectory,registry.schema_registry())) throw std::runtime_error(error->path+": "+error->message);
+        derivation_bytes=core::serialize_canonical_score_trajectory(*trajectory);
+        if(fs::symlink_status(derivation_path).type()!=fs::file_type::not_found) {
+            if(mode==WriteMode::create) throw std::runtime_error("refusing to overwrite score trajectory derivation");
+            if(read_file(derivation_path,core::kMaximumScoreTrajectoryJsonBytes)!=derivation_bytes) throw std::runtime_error("retained trajectory derivation differs from the requested score");
+        }
+    } else if(fs::symlink_status(derivation_path).type()!=fs::file_type::not_found) throw std::runtime_error("score output contains an unrelated trajectory derivation");
     const auto source_directory = score_path.parent_path() / "sources";
     reject_link(source_directory);
     // Persist sources first, then the score that makes the bundle discoverable.
@@ -161,6 +184,7 @@ void save_score_bundle(const fs::path& score_path, const core::Score& score,
         if (!written.insert(score.sources[i].identity).second) continue;
         write_file(source_directory / (score.sources[i].identity + ".bmp"), encode_bmp(sources[i]), mode == WriteMode::create ? WriteMode::resume : mode);
     }
+    if(trajectory) write_file(derivation_path,derivation_bytes,mode);
     write_file(score_path, core::serialize_canonical_score(score), mode);
 }
 

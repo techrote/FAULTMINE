@@ -26,6 +26,15 @@ struct Options {
     RootSeed seed{0x72656e6169737332ULL};
     ScoreSourceMode source_mode{ScoreSourceMode::loop};
     WriteMode mode{WriteMode::create};
+    std::uint32_t keys{8U};
+    std::vector<std::uint64_t> key_frames;
+    GeneFamily family{GeneFamily::structure};
+    MutationRadius radius{MutationRadius::low};
+    std::uint64_t first_ordinal{};
+    int direction{};
+    bool expanding{true};
+    MutationLocks locks;
+    ScoreTransition transition{ScoreTransition::morph};
 };
 void usage() {
     std::cout<<"FAULTMINE-score / canonical CPU authored sequences / Draft-HOLD\n"
@@ -33,6 +42,11 @@ void usage() {
       "       [--frames 48 --width 384 --height 256 --pattern relay-garden --seed DECIMAL]\n"
       "  create --out FILE.fmscore --source IMAGE [--source IMAGE...] --genome FILE\n"
       "         [--toward FILE --frames 48 --source-mode hold|loop|ping-pong --source-every 2]\n"
+      "  trajectory --out FILE.fmscore --source IMAGE [--source IMAGE...] --genome FILE\n"
+      "             [--toward FILE | --family structure --seed DECIMAL]\n"
+      "             [--frames 96 --keys 8 | --key-frames 0,12,24,48,95]\n"
+      "             [--transition morph|hold --first-ordinal N --fixed-radius --radius low --gene-direction up|down]\n"
+      "             [--lock-operator ID --lock-parameter ID:PARAMETER]\n"
       "  render --score FILE.fmscore --out DIRECTORY [--begin 0 --end EXCLUSIVE]\n"
       "         [--resume|--verify --stop-after N --max-output-mib 256]\n"
       "  inspect --score FILE.fmscore\n"
@@ -44,11 +58,17 @@ Options parse(const std::vector<fs::path>& args) {
     if(args.empty()) { usage(); return result; }
     result.command=path_utf8(args.front());
     if(result.command=="--help"||result.command=="help") { usage(); result.command.clear(); return result; }
-    if(result.command!="demo"&&result.command!="create"&&result.command!="render"&&result.command!="inspect") throw std::runtime_error("unknown score command");
+    if(result.command!="demo"&&result.command!="create"&&result.command!="trajectory"&&result.command!="render"&&result.command!="inspect") throw std::runtime_error("unknown score command");
+    if(result.command=="trajectory") result.frames=96U;
     std::set<std::string> seen;
     for(std::size_t i=1U;i<args.size();++i) {
         const auto key=path_utf8(args[i]);
-        if(key!="--source"&&!seen.insert(key).second) throw std::runtime_error("duplicate option: "+key);
+        if(key=="--lock-operator"||key=="--lock-parameter") seen.insert(key);
+        else if(key!="--source"&&!seen.insert(key).second) throw std::runtime_error("duplicate option: "+key);
+        if(key=="--fixed-radius"||key=="--expanding") {
+            if(seen.contains("--fixed-radius")&&seen.contains("--expanding")) throw std::runtime_error("choose one radius trajectory policy");
+            result.expanding=key=="--expanding"; continue;
+        }
         if(key=="--resume"||key=="--verify") {
             if(result.mode!=WriteMode::create) throw std::runtime_error("choose one of resume or verify");
             result.mode=key=="--resume"?WriteMode::resume:WriteMode::verify; continue;
@@ -71,6 +91,37 @@ Options parse(const std::vector<fs::path>& args) {
         else if(key=="--height") result.height=static_cast<std::uint32_t>(number(text,768U));
         else if(key=="--source-every") result.source_every=static_cast<std::uint32_t>(number(text,4096U));
         else if(key=="--seed") result.seed=RootSeed{number(text)};
+        else if(key=="--keys") result.keys=static_cast<std::uint32_t>(number(text,64U));
+        else if(key=="--key-frames") {
+            std::size_t begin=0U;
+            for(;;) {
+                const auto end=text.find(',',begin);
+                result.key_frames.push_back(number(std::string_view{text}.substr(begin,end==std::string::npos?end:end-begin),4095U));
+                if(result.key_frames.size()>64U) throw std::runtime_error("at most64 explicit key frames");
+                if(end==std::string::npos) break;
+                begin=end+1U;
+            }
+        } else if(key=="--family") {
+            const auto family=parse_gene_family(text); if(!family) throw std::runtime_error("unknown gene family"); result.family=*family;
+        } else if(key=="--radius") {
+            if(text=="low") result.radius=MutationRadius::low;
+            else if(text=="medium") result.radius=MutationRadius::medium;
+            else if(text=="high") result.radius=MutationRadius::high;
+            else throw std::runtime_error("unknown mutation radius");
+        } else if(key=="--first-ordinal") result.first_ordinal=number(text);
+        else if(key=="--gene-direction") {
+            if(text!="up"&&text!="down") throw std::runtime_error("gene direction must be up or down");
+            result.direction=text=="up"?1:-1;
+        } else if(key=="--transition") {
+            if(text=="morph") result.transition=ScoreTransition::morph;
+            else if(text=="hold") result.transition=ScoreTransition::hold;
+            else throw std::runtime_error("unknown key transition");
+        } else if(key=="--lock-operator") {
+            const auto id=InstanceId::parse(text); if(!id) throw std::runtime_error("invalid operator lock ID"); result.locks.operators.push_back(*id);
+        } else if(key=="--lock-parameter") {
+            const auto colon=text.find(':'); if(colon==std::string::npos) throw std::runtime_error("parameter lock is ID:PARAMETER");
+            const auto id=InstanceId::parse(text.substr(0U,colon)); if(!id) throw std::runtime_error("invalid parameter lock ID"); result.locks.parameters.push_back({*id,text.substr(colon+1U)});
+        }
         else if(key=="--source-mode") {
             if(text=="hold") result.source_mode=ScoreSourceMode::hold;
             else if(text=="loop") result.source_mode=ScoreSourceMode::loop;
@@ -81,7 +132,7 @@ Options parse(const std::vector<fs::path>& args) {
     if(result.frames==0U||result.width==0U||result.height==0U||result.source_every==0U||result.maximum_mib==0U||result.stop_after==0U) throw std::runtime_error("frame, dimension and resource counts must be positive");
     if(result.command!="inspect"&&result.out.empty()) throw std::runtime_error("--out is required");
     if((result.command=="render"||result.command=="inspect")&&result.score.empty()) throw std::runtime_error("--score is required");
-    if(result.command=="create"&&(result.genome.empty()||result.sources.empty())) throw std::runtime_error("create requires --genome and ordered --source inputs");
+    if((result.command=="create"||result.command=="trajectory")&&(result.genome.empty()||result.sources.empty())) throw std::runtime_error("create/trajectory requires --genome and ordered --source inputs");
     if(result.command!="render"&&result.mode!=WriteMode::create) throw std::runtime_error("resume/verify apply only to render");
     if(result.mode==WriteMode::verify&&seen.contains("--stop-after")) throw std::runtime_error("verify must inspect its complete declared range");
     const auto allowed=[&](const std::string& key) {
@@ -90,10 +141,21 @@ Options parse(const std::vector<fs::path>& args) {
         if(result.command=="render") return key=="--begin"||key=="--end"||key=="--stop-after"||key=="--max-output-mib"||key=="--resume"||key=="--verify";
         if(result.command=="demo") return key=="--recipe"||key=="--pattern"||key=="--frames"||key=="--width"||key=="--height"||key=="--seed";
         if(result.command=="create") return key=="--genome"||key=="--toward"||key=="--frames"||key=="--source-mode"||key=="--source-every";
+        if(result.command=="trajectory") return key=="--genome"||key=="--toward"||key=="--frames"||key=="--source-mode"||key=="--source-every"||key=="--keys"||key=="--key-frames"||key=="--family"||key=="--radius"||key=="--seed"||key=="--first-ordinal"||key=="--gene-direction"||key=="--transition"||key=="--fixed-radius"||key=="--expanding"||key=="--lock-operator"||key=="--lock-parameter";
         return false;
     };
     for(const auto& key:seen) if(!allowed(key)) throw std::runtime_error("option does not apply to this command: "+key);
-    if(result.command!="create"&&!result.sources.empty()) throw std::runtime_error("--source applies only to create");
+    if(result.command!="create"&&result.command!="trajectory"&&!result.sources.empty()) throw std::runtime_error("--source applies only to create/trajectory");
+    if(result.command=="trajectory") {
+        if(result.frames<2U||result.keys<2U) throw std::runtime_error("trajectory needs at least two frames and keys");
+        if(seen.contains("--radius")&&result.expanding) throw std::runtime_error("--radius requires --fixed-radius; expanding trajectories traverse low, medium and high");
+        if(seen.contains("--keys")&&seen.contains("--key-frames")) throw std::runtime_error("choose evenly spaced --keys or explicit --key-frames");
+        if(result.key_frames.empty()) {
+            if(result.keys>result.frames) throw std::runtime_error("key count cannot exceed frame count");
+            for(std::uint64_t key=0U;key<result.keys;++key) result.key_frames.push_back(key*(result.frames-1U)/(result.keys-1U));
+        }
+        if(!result.toward.empty()) for(const auto* key:{"--family","--radius","--seed","--first-ordinal","--gene-direction","--fixed-radius","--expanding"}) if(seen.contains(key)) throw std::runtime_error("excavation option cannot modify a two-parent morph: "+std::string{key});
+    }
     return result;
 }
 std::vector<std::uint32_t> bind_sources(Score& score,std::vector<ImageBuffer>& sources) {
@@ -125,6 +187,36 @@ void create(const Options& options,const FaultRegistry& registry) {
     cue.frames_per_source=options.source_every; cue.mode=options.source_mode;
     save_score_bundle(options.out,score,sources,registry);
     std::cout<<"score "<<score_identity_hex(score)<<" / "<<score.frame_count<<" frames / "<<sources.size()<<" normalized sources\n";
+}
+
+void trajectory(const Options& options,const FaultRegistry& registry) {
+    std::vector<ImageBuffer> sources; std::size_t bytes=0U;
+    for(const auto& path:options.sources) {
+        auto image=load_source(path);
+        if(image.bytes.size()>kMaximumScoreSourceBytes-bytes) throw std::runtime_error("source bank exceeds256 MiB");
+        bytes+=image.bytes.size(); sources.push_back(std::move(image));
+    }
+    Score bank; const auto order=bind_sources(bank,sources);
+    ScoreTrajectoryScene scene; scene.sources=std::move(bank.sources);
+    scene.source_cues.front().source_indices=order;
+    scene.source_cues.front().frames_per_source=options.source_every;
+    scene.source_cues.front().mode=options.source_mode;
+    ScoreTrajectoryLayout layout; layout.frame_count=options.frames;
+    layout.keyframe_frames=options.key_frames; layout.incoming=options.transition;
+    const auto anchor=load_genome(options.genome,registry.schema_registry());
+    ScoreTrajectoryResult result;
+    if(options.toward.empty()) {
+        ExcavationRequest request; request.seed=options.seed; request.ordinal=options.first_ordinal;
+        request.family=options.family; request.radius=options.radius; request.direction=options.direction; request.locks=options.locks;
+        result=make_excavation_score_trajectory(anchor,registry.schema_registry(),request,options.expanding,layout,scene);
+    } else {
+        const auto destination=load_genome(options.toward,registry.schema_registry());
+        result=make_morph_score_trajectory(anchor,destination,registry.schema_registry(),options.locks,layout,scene);
+    }
+    if(!result.ok()) throw std::runtime_error(result.error?result.error->path+": "+result.error->message:"trajectory derivation failed");
+    save_score_bundle(options.out,*result.score,sources,registry,WriteMode::create,&*result.derivation);
+    std::cout<<"trajectory "<<score_trajectory_identity_hex(*result.derivation)<<" / score "<<score_identity_hex(*result.score)
+      <<" / "<<result.score->frame_count<<" frames / "<<result.score->keyframes.size()<<" explicit keys\n";
 }
 
 void demo(const Options& options,const FaultRegistry& registry) {
@@ -202,6 +294,7 @@ void inspect(const Options& options,const FaultRegistry& registry) {
     std::cout<<"score "<<score_identity_hex(bundle.score)<<"\nframes "<<bundle.score.frame_count
       <<"\nsources "<<bundle.sources.size()<<"\nkeyframes "<<bundle.score.keyframes.size()
       <<"\nsource cues "<<bundle.score.source_cues.size()<<"\nreset cues "<<bundle.score.reset_cues.size()<<"\n";
+    if(bundle.trajectory) std::cout<<"trajectory "<<score_trajectory_identity_hex(*bundle.trajectory)<<" / "<<bundle.trajectory->ordered_parents.size()<<" ordered parents\n";
 }
 void render(const Options& options,const FaultRegistry& registry) {
     const auto bundle=load_score_bundle(options.score,registry);
@@ -211,6 +304,7 @@ void render(const Options& options,const FaultRegistry& registry) {
     request.mode=options.mode; request.stop_after=options.stop_after;
     request.maximum_output_bytes=options.maximum_mib*1024U*1024U;
     request.source_provenance=provenance?&*provenance:nullptr;
+    request.trajectory=bundle.trajectory?&*bundle.trajectory:nullptr;
     const auto started=std::chrono::steady_clock::now();
     const auto result=export_score_review(bundle.score,bundle.sources,registry,request);
     if(!result.ok()) throw std::runtime_error(*result.error);
@@ -223,6 +317,7 @@ int run(const std::vector<fs::path>& args) {
         const auto options=parse(args); if(options.command.empty()) return 0;
         const auto registry=make_default_fault_registry();
         if(options.command=="create") create(options,registry);
+        else if(options.command=="trajectory") trajectory(options,registry);
         else if(options.command=="demo") demo(options,registry);
         else if(options.command=="render") render(options,registry);
         else inspect(options,registry);

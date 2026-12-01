@@ -32,6 +32,15 @@ mandatory to validate: malformed metadata, missing originals, changed pixels,
 unsupported versions or incomplete bank coverage throw contextual errors.
 A dangling ledger symlink is an error, not absent provenance.
 
+For generated campaign sources, `validate_generated_source_recipe(text,
+source)` exposes the same strict generator parser and exact CPU replay without
+requiring a score ledger. The caller supplies an already normalized image and
+retains the exact recipe bytes in its own versioned receipt. Recipe text is
+limited to 16 KiB. Source dimensions outside 1..4096, noncanonical source
+storage and recipe/source dimension mismatches fail before generation. All
+five generator patterns, strict fields/versions/Unicode and every RGBA byte
+are checked; this helper does not infer a recipe for imported image inputs.
+
 The loader returns an immutable, movable snapshot. Only the validating loader
 can construct it. `ledger_bytes()` exposes the original JSON bytes,
 `origins()` exposes the unique original identities and their exact BMP bytes,

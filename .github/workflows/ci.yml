@@ -61,17 +61,19 @@ jobs:
         shell: pwsh
         run: .\scripts\build.ps1 -Configuration Release
 
-      - name: Qualify native score controls and isolated editor state
+      - name: Qualify native score and campaign controls
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force artifacts | Out-Null
           foreach ($configuration in @('Debug', 'Release')) {
-            $process = Start-Process -FilePath ".\build\$configuration\FAULTMINE.exe" -ArgumentList '--score-self-test' -Wait -PassThru
-            if (Test-Path score-ui-self-test.txt) {
-              Copy-Item score-ui-self-test.txt "artifacts/score-ui-$configuration.txt"
-              Get-Content score-ui-self-test.txt
+            foreach ($test in @('score', 'campaign')) {
+              $process = Start-Process -FilePath ".\build\$configuration\FAULTMINE.exe" -ArgumentList "--$test-self-test" -Wait -PassThru
+              if (Test-Path "$test-ui-self-test.txt") {
+                Copy-Item "$test-ui-self-test.txt" "artifacts/$test-ui-$configuration.txt"
+                Get-Content "$test-ui-self-test.txt"
+              }
+              if ($process.ExitCode -ne 0) { throw "$configuration native $test self-test failed with exit code $($process.ExitCode)." }
             }
-            if ($process.ExitCode -ne 0) { throw "$configuration native score self-test failed with exit code $($process.ExitCode)." }
           }
 
       - name: Qualify score and exploration command workflows
@@ -147,6 +149,7 @@ jobs:
             artifacts/FAULTMINE-1.0.0-win64.zip
             artifacts/performance.json
             artifacts/score-ui-*.txt
+            artifacts/campaign-ui-*.txt
             artifacts/research-tools-*.json
           if-no-files-found: error
           retention-days: 30
@@ -158,7 +161,9 @@ jobs:
           name: FAULTMINE-research-failure-diagnostics
           path: |
             score-ui-self-test.txt
+            campaign-ui-self-test.txt
             artifacts/score-ui-*.txt
+            artifacts/campaign-ui-*.txt
             artifacts/research-tools-*.json
             build/Testing/Temporary/LastTest.log
           if-no-files-found: ignore

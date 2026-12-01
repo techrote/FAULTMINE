@@ -50,12 +50,21 @@ proxy substitution and shows the complete score identity, current genome and
 frame receipt. Space plays; arrows seek one frame; Home selects frame zero; B
 toggles the exact selected normalized source. The scrollbar selects semantic
 frames. Playback rate is presentation-only. Backward seeks replay from the
-defined initial state; forward seeks evaluate only missing ticks.
+defined initial state; forward seeks evaluate only missing ticks. Long native
+seeks report progress and can stop on Escape after a complete canonical frame.
+The identity inspector and cue list are selectable, scrollable read-only controls.
 
 **Close playback / restore editor** restores the prior session, including source,
 genome, locks, project path, selected frame, view and proxy preference. Score
 pixels never become a fake v1 project lineage entry. A score frame depends on
 its complete score and source bank, not only the displayed current genome.
+
+The trajectory submenu creates a 96-frame, eight-key path through structure,
+temporal, mask or all genes. It starts with the exact current specimen and keeps
+its locks. Seven independently addressed descendants traverse low, medium and
+high radius; explicit key placements are 0,13,27,40,54,67,81,95. Its preview and
+exports retain the exact derivation sidecar, including ordered parent genomes.
+The underlying ordinary score remains sufficient to reproduce every pixel.
 
 ## Generate and render a headless score
 
@@ -94,6 +103,23 @@ bank deduplicates their normalized identity. `--toward` is optional; compatible
 morph semantics are the same as native authoring. Source modes are `hold`,
 `loop` and `ping-pong`.
 
+Create a custom trajectory with explicit duration and placement:
+
+```powershell
+.\FAULTMINE-score.exe trajectory --out path/piece.fmscore --source source.bmp --genome anchor.genome.json --family structure --frames 96 --keys 8
+.\FAULTMINE-score.exe trajectory --out morph/piece.fmscore --source source.bmp --genome anchor.genome.json --toward destination.genome.json --frames 96 --key-frames 0,24,48,72 --transition morph
+```
+
+The second command explicitly holds its final key from frame 72 through 95.
+`--keys` uses integer-floor evenly spaced positions through the last frame;
+`--key-frames` accepts 2..64 strictly increasing positions beginning at zero.
+`--transition hold` makes exact stepped changes. An excavation expands through
+low/medium/high radius unless `--fixed-radius` is set; an explicit `--radius`
+requires that flag. Typed family, ordinal, numeric direction and lock choices
+are retained in `piece.trajectory.json`. A two-parent `--toward` morph rejects
+excavation-only options. Loading or exporting a trajectory replays its derivation;
+changed or missing retained proof cannot be silently substituted on resume.
+
 The shared exporter accepts at most 512 selected frames per invocation, a default
 256 MiB output ceiling and an explicit ceiling up to 1 GiB. A nonzero `--begin`
 still reconstructs all earlier semantic history; it does not invent a new initial
@@ -104,13 +130,30 @@ byte. `--verify` performs the complete declared range and creates no files.
 The native exporter shares this service and can stop after a complete frame on
 Escape.
 
-Completed bundles contain `render-plan.json`, `piece.fmscore`, normalized sources,
+Completed bundles contain `render.plan.json`, `piece.fmscore`, normalized sources,
 BMPs and whole-score receipts under `frames/`, `frames.json` and the player. A
 partial bundle has its plan and completed frame/receipt pairs but no misleading
 complete player. The plan binds the exact optional generated-source ledger.
 Changed, missing or unrelated provenance cannot be silently attached on resume.
 
 ## Mine a territory with inspectable search intent
+
+In the native **Explore [research]** menu, **Mine around current specimen**
+captures the full normalized source, canonical genome, locks, current frame and
+an editable anchor project. Choose a family, coverage/neighbour/directional
+intent, starting radius and a 1..64 specimen budget. A previous-frame reference
+is explicit. Neighbour distance and directional measurements are displayed as
+settings; they do not express artistic quality.
+
+The native tool runs the packaged `FAULTMINE-explore.exe` directly, with quoted
+Unicode arguments and no command shell. It completes at most four new specimens
+per batch. **Finish batch, then stop** retains a clean checkpoint and navigator;
+**Resume saved campaign** continues it. Each resume verifies the existing
+observations with fresh CPU replay before deriving further candidates. The
+editor remains unchanged and its mutation shortcuts are blocked while a batch
+is active. Native capture is capped at four megapixels; the CLI has its own
+explicit limits. The snapshot, completed campaign and process logs remain in
+the chosen directory. **Verify last campaign** replays all retained results.
 
 ```powershell
 .\FAULTMINE-explore.exe start --out structure-campaign --macro wavelet-tide --count 64 --epoch 8 --family structure --radius low --workers 2

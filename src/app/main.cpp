@@ -54,6 +54,9 @@ int WINAPI wWinMain(
     if (arguments == L"--score-self-test") {
         return faultmine::platform::win32::run_score_ui_self_test(instance);
     }
+    if (arguments == L"--campaign-self-test") {
+        return faultmine::platform::win32::run_campaign_ui_self_test(instance);
+    }
 
     const bool smoke_test = arguments == L"--smoke-test";
     return faultmine::platform::win32::run_application(instance, show_command, smoke_test);

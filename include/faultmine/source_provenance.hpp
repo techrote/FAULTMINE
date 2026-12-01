@@ -19,13 +19,19 @@ inline constexpr std::size_t kMaximumSourceProvenanceOrigins = 64U;
 inline constexpr std::size_t kMaximumSourceProvenanceTransforms = 256U;
 inline constexpr std::size_t kMaximumSourceProvenanceOriginBytes = 128U * 1024U * 1024U;
 inline constexpr std::size_t kMaximumSourceProvenanceTransformBytes = 512U * 1024U * 1024U;
+inline constexpr std::size_t kMaximumGeneratedSourceRecipeBytes = 16U * 1024U;
+
+// Strictly replay a standalone source-laboratory-v1 recipe against already
+// normalized source pixels. Used by generated campaign source receipts.
+// Unsupported fields/versions, excessive input and any pixel mismatch throw.
+void validate_generated_source_recipe(std::string_view text, const core::ImageBuffer& source);
 
 struct GeneratedSourceOrigin {
     std::string identity;
     std::string bitmap_bytes;
 };
 
-// Only the validating loader can construct this immutable, movable snapshot.
+// Only the validating loader/factories construct this immutable, movable snapshot.
 // Exact JSON and canonical BITMAPV4 bytes survive export; no source recipe is
 // inferred from an image or rewritten under a different generator version.
 class GeneratedSourceProvenance {
@@ -50,6 +56,10 @@ private:
 
     friend std::optional<GeneratedSourceProvenance> load_generated_source_provenance(
         const std::filesystem::path&, std::span<const core::ImageBuffer>);
+    friend std::optional<GeneratedSourceProvenance> capture_generated_source_provenance(
+        const std::filesystem::path&, const core::ImageBuffer&);
+    friend std::optional<GeneratedSourceProvenance> combine_generated_source_provenance(
+        std::span<const GeneratedSourceProvenance* const>, std::span<const core::ImageBuffer>);
 };
 
 // An absent source-provenance.json is valid and returns nullopt. A present
@@ -57,6 +67,22 @@ private:
 // and account for the complete normalized bank. Malformed input throws.
 [[nodiscard]] std::optional<GeneratedSourceProvenance> load_generated_source_provenance(
     const std::filesystem::path& directory, std::span<const core::ImageBuffer> bank);
+
+// Capture available genesis for one already-normalized image. Recognizes
+// <image>.source.json, campaign source.bmp + source.recipe.json, and an adjacent
+// ledger (or the parent ledger of a sources/ image). Available malformed claims
+// fail; absent claims return nullopt. Selected original BMP bytes are retained.
+[[nodiscard]] std::optional<GeneratedSourceProvenance> capture_generated_source_provenance(
+    const std::filesystem::path& image_path, const core::ImageBuffer& source);
+
+// Merge/filter up to 64 captured snapshots into a complete validated bank.
+// Null pointers mean no available genesis. No original files are reopened.
+// V2 ledgers explicitly list normalized_only identities for unclaimed members;
+// no generated origin is inferred for an ordinary normalized source.
+// With no supplied provenance this returns nullopt after validating the bank.
+[[nodiscard]] std::optional<GeneratedSourceProvenance> combine_generated_source_provenance(
+    std::span<const GeneratedSourceProvenance* const> snapshots,
+    std::span<const core::ImageBuffer> bank);
 
 // WriteMode has the research_io contract: create refuses an existing ledger;
 // resume accepts only identical existing bytes; verify performs no writes.

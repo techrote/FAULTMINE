@@ -54,11 +54,17 @@ def input_bmp(path, variant):
             rgba.extend(((x * 9 + y * 3 + variant * 83) % 256,
                          (x * 2 + y * 7 + variant * 47) % 256,
                          (x * y + variant * 109) % 256, 255))
+    return write_bmp(path, (width, height, bytes(rgba)))
+
+
+def write_bmp(path, image):
+    width, height, rgba = image
     output = bytearray(REVIEW.bmp_header(width, height))
     for y in range(height - 1, -1, -1):
         for x in range(width):
             at = (y * width + x) * 4
             output.extend((rgba[at + 2], rgba[at + 1], rgba[at], rgba[at + 3]))
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(output)
     check(REVIEW.decode_bmp(bytes(output)) == (width, height, bytes(rgba)),
           "Independent input bitmap roundtrip failed")
@@ -367,7 +373,126 @@ def score_cases(harness, source_a, source_b, campaign):
                  "History carry/reset pair does not first diverge at source cut frame four") or
            {"first_pixel_difference": differences[0], "different_frames": differences,
             "only_definition_difference": "source_cues[1].reset_history"})
+    source_provenance_cases(h, authored, serial, ordered_score, ordered_render,
+                            campaign / "specimens" / "anchor.genome.json")
     return score_file, serial
+
+
+def source_provenance_cases(h, authored, rendered, plain_score, plain_rendered, genome):
+    ledger_path = rendered / "source-provenance.json"
+    h.case("source_provenance_copied_exactly", lambda:
+           check(ledger_path.read_bytes() == (authored / "source-provenance.json").read_bytes() and
+                 contents(rendered / "origins") == contents(authored / "origins"),
+                 "Generated source ledger/origins were omitted or rewritten"))
+    if not ledger_path.exists():
+        return
+    ledger = json.loads(ledger_path.read_text())
+    first_origin = ledger["origins"][0]["identity"]
+    flip = lambda data: data[:122] + bytes((data[122] ^ 1,)) + data[123:]
+
+    def altered_ledger(data, kind):
+        document = json.loads(data)
+        if kind == "recipe":
+            document["origins"][0]["recipe"]["pattern"] = "noise"
+        else:
+            document["origins"][0]["transforms"][0]["crop_x"] += 1
+        return REVIEW.compact(document) + b"\n"
+
+    for name, relative, transform in (
+        ("source_changed_original", "origins/" + first_origin + ".bmp", flip),
+        ("source_changed_recipe", "source-provenance.json", lambda data: altered_ledger(data, "recipe")),
+        ("source_changed_transform", "source-provenance.json", lambda data: altered_ledger(data, "transform")),
+        ("source_changed_ledger_bytes", "source-provenance.json", lambda data: data + b" "),
+    ):
+        destination = h.work / name
+        h.case(name, lambda name=name, relative=relative, transform=transform, destination=destination:
+               h.corrupt_case(name, rendered, relative, transform, h.score,
+                   ["render", "--score", destination / "piece.fmscore", "--out", "{out}", "--verify"]))
+    for kind in ("ledger", "origin", "extra-origin"):
+        name = "source_reject_" + kind
+        destination = h.work / name
+        shutil.copytree(rendered, destination)
+        if kind == "ledger":
+            (destination / "source-provenance.json").unlink()
+        elif kind == "origin":
+            (destination / "origins" / (first_origin + ".bmp")).unlink()
+        else:
+            (destination / "origins" / "unlisted.txt").write_text("unlisted", encoding="utf-8")
+        h.case(name, lambda name=name, destination=destination: h.reject_unchanged(
+            name, destination, h.score,
+            ["render", "--score", destination / "piece.fmscore", "--out", destination, "--resume"]))
+    destination = h.work / "source_unrelated_destination_ledger"
+    shutil.copytree(plain_rendered, destination)
+    shutil.copyfile(ledger_path, destination / "source-provenance.json")
+    shutil.copytree(rendered / "origins", destination / "origins")
+    h.case("source_unrelated_destination_ledger", lambda: h.reject_unchanged(
+        "source_unrelated_destination_ledger", destination, h.score,
+        ["render", "--score", plain_score, "--out", destination, "--resume"]))
+
+    for pattern in ("relay-garden", "test-chart", "contour-field", "glyph-grid", "noise"):
+        definition = h.work / ("source-pattern-" + pattern)
+        output = h.work / ("source-pattern-render-" + pattern)
+        h.run("source_pattern_demo_" + pattern, h.score,
+              ["demo", "--out", definition, "--recipe", "wavelet-tide", "--frames", "8",
+               "--width", "17", "--height", "13", "--pattern", pattern, "--seed", "18446744073709551615"])
+        h.run("source_pattern_render_" + pattern, h.score,
+              ["render", "--score", definition / "piece.fmscore", "--out", output, "--end", "2"])
+        h.case("source_pattern_independent_" + pattern, lambda pattern=pattern, output=output:
+               h.verify("source_pattern_verify_" + pattern, output, "score", h.score))
+
+    definition = h.work / "source-transform-reference"
+    recipe = {"source_lab_version": 1, "pattern": "noise", "width": 13, "height": 11,
+              "seed": "FFFFFFFFFFFFFFFF"}
+    origin = REVIEW.generated_source(recipe)
+    origin_id = REVIEW.normalized_identity(origin)
+    original_path = definition / "origins" / (origin_id + ".bmp")
+    write_bmp(original_path, origin)
+    transformations, sources = [], []
+    for channel in ("rgba", "r", "g", "b", "luminance"):
+        spec = {"source_transform_version": 1, "original_identity": origin_id,
+                "transformed_identity": "0" * 64, "crop_x": 3, "crop_y": 2,
+                "crop_width": 0, "crop_height": 0, "output_width": 17, "output_height": 13,
+                "tiles_x": 3, "tiles_y": 2, "mirror_alternate": True, "channels": channel}
+        image = REVIEW.transformed_source(origin, spec)
+        source = h.work / ("transformed-" + channel + ".bmp")
+        spec["transformed_identity"] = write_bmp(source, image)
+        transformations.append(spec)
+        sources.extend(("--source", source))
+    score = definition / "piece.fmscore"
+    h.run("source_transform_reference_create", h.score,
+          ["create", "--out", score, "--genome", genome, "--frames", "8", *sources])
+    record = {"source_provenance_version": 1,
+              "origins": [{"identity": origin_id, "recipe": recipe, "transforms": transformations}]}
+    (definition / "source-provenance.json").write_bytes(REVIEW.compact(record) + b"\n")
+    output = h.work / "source-transform-reference-render"
+    h.run("source_transform_reference_render", h.score,
+          ["render", "--score", score, "--out", output])
+    h.case("source_transform_independent_cross_language", lambda:
+           h.verify("source_transform_reference_verify", output, "score", h.score))
+    definition = h.work / "source-provenance-budget-definition"
+    h.run("source_provenance_budget_demo", h.score,
+          ["demo", "--out", definition, "--recipe", "wavelet-tide", "--frames", "8",
+           "--width", "128", "--height", "96"])
+    score_bytes = (definition / "piece.fmscore").read_bytes()
+    spec = json.loads(score_bytes)
+    without_ledger = (spec["sources"][0]["width"] * spec["sources"][0]["height"] * 4 + 122 + 4096 +
+                      2 * len(score_bytes) + 65536 +
+                      sum(item["width"] * item["height"] * 4 + 122 for item in spec["sources"]))
+    provenance_bytes = (definition / "source-provenance.json").stat().st_size + sum(
+        path.stat().st_size for path in (definition / "origins").glob("*.bmp"))
+    check(without_ledger <= 1024 * 1024 < without_ledger + provenance_bytes,
+          "Fixture no longer isolates provenance payload admission")
+    output = h.work / "source-provenance-budget-rejected"
+
+    def provenance_budget():
+        h.run("source_provenance_output_preflight", h.score,
+              ["render", "--score", definition / "piece.fmscore", "--out", output,
+               "--end", "1", "--max-output-mib", "1"], success=False)
+        check(not output.exists(), "Provenance output admission wrote a destination")
+        return {"bytes_without_provenance": without_ledger,
+                "provenance_bytes": provenance_bytes, "ceiling_bytes": 1024 * 1024}
+
+    h.case("source_provenance_output_budget_included", provenance_budget)
 
 
 def negative_cases(h, source, genome, score_file, campaign, score_render):

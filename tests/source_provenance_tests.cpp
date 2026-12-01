@@ -358,6 +358,41 @@ void no_links(const fs::path& directory, const Fixture& fixture) {
 #endif
 }
 
+void standalone_recipe_contract(const Fixture& fixture) {
+    for (const auto pattern : core::generated_source_patterns()) {
+        const core::GeneratedSourceSpec specification{std::string{pattern}, 9U, 7U, {0x123456789abcdef0ULL}};
+        const auto generated = core::generate_source(specification);
+        if (!generated.ok()) throw std::logic_error("standalone recipe fixture failed");
+        research::validate_generated_source_recipe(core::serialize_generated_source_spec(specification), *generated.image);
+    }
+    const auto text = core::serialize_generated_source_spec(fixture.recipes[0]);
+    research::validate_generated_source_recipe(text, fixture.origins[0]);
+    research::validate_generated_source_recipe(changed(text, "\"noise\"", "\"n\\u006fise\""), fixture.origins[0]);
+    for (const auto& bad : {
+        changed(text, "\"source_lab_version\":1", "\"source_lab_version\":2"),
+        changed(text, "\"width\":7", "\"width\":7,\"width\":7"),
+        changed(text, "\"width\":7", "\"width\":7.0"),
+        changed(text, "\"width\":7", "\"width\":true"),
+        changed(text, "\"width\":7", "\"width\":7,\"extension\":0"),
+        changed(text, "\"noise\"", "\"\\ud800\""),
+        changed(text, "0123456789abcdef", "fedcba9876543210"),
+        std::string{"{}"},
+        text + std::string(research::kMaximumGeneratedSourceRecipeBytes, ' '),
+    }) {
+        rejects([&] { research::validate_generated_source_recipe(bad, fixture.origins[0]); }, "standalone generated recipe retains strict schema, Unicode, byte limit and actual replay");
+    }
+    auto changed_source = fixture.origins[0]; changed_source.bytes[3] = 0U;
+    rejects([&] { research::validate_generated_source_recipe(text, changed_source); }, "standalone recipe must reproduce alpha as well as colour");
+    changed_source = fixture.origins[0]; ++changed_source.row_stride;
+    rejects([&] { research::validate_generated_source_recipe(text, changed_source); }, "standalone recipe rejects noncanonical normalized input");
+    auto large = core::make_rgba8_image(4097U, 1U);
+    if (!large.ok()) throw std::logic_error("large-width recipe fixture failed");
+    rejects([&] { research::validate_generated_source_recipe(text, *large.image); }, "unsupported source dimensions fail before generation", "1..4096");
+    auto declared_large = fixture.recipes[0]; declared_large.width = 4096U; declared_large.height = 4096U;
+    const auto large_text = core::serialize_generated_source_spec(declared_large);
+    rejects([&] { research::validate_generated_source_recipe(large_text, fixture.origins[0]); }, "mismatched large recipe dimensions fail before allocating its generated image", "dimensions differ");
+}
+
 }  // namespace
 
 int main() {
@@ -371,6 +406,7 @@ int main() {
         replay_and_coverage(directory, fixture);
         admission_and_absence(directory, fixture);
         no_links(directory, fixture);
+        standalone_recipe_contract(fixture);
     } catch (const std::exception& error) { ++failures; std::cerr << "Unexpected error: " << error.what() << '\n'; }
     std::error_code ignored; fs::remove_all(directory, ignored);
     if (failures == 0) std::cout << "Generated source provenance, exact export, strict Unicode and bounded replay contracts passed\n";

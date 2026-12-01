@@ -28,16 +28,18 @@ std::optional<Genome> expand_wave2_macro(const std::string_view name, const Root
         chroma.parameters["block_width"]=U{4}; chroma.parameters["chroma_gain_256"]=I{256};
     } else if(name=="chroma-rift") {
         auto& motion=append(kFaultMotionLattice);
-        motion.parameters["history_delay"]=U{0}; motion.parameters["amplitude_pixels"]=U{10};
+        motion.parameters["history_delay"]=U{0}; motion.parameters["amplitude_pixels"]=U{24};
         append(kFaultChromaReconstruction);
         auto& channels=append(kFaultChannelTime);
         channels.parameters["g_delay"]=U{3}; channels.parameters["b_delay"]=U{7};
     } else if(name=="contour-river") {
         auto& contour=append(kFaultContourAdvection);
-        contour.parameters["field_scale"]=U{8}; contour.parameters["mode"]=S{"normal"};
-        contour.parameters["step_pixels"]=I{24};
+        contour.parameters["field_scale"]=U{16}; contour.parameters["mode"]=S{"normal"};
+        contour.parameters["steps"]=U{12}; contour.parameters["step_pixels"]=I{96}; contour.parameters["threshold"]=U{0};
         auto& wavelet=append(kFaultWaveletBands);
-        wavelet.parameters["routing"]=S{"coarse"}; wavelet.parameters["gain_256"]=I{192};
+        wavelet.parameters["levels"]=U{3}; wavelet.parameters["routing"]=S{"identity"};
+        wavelet.parameters["phase_x"]=I{0}; wavelet.parameters["phase_y"]=I{0};
+        wavelet.parameters["quant_step"]=U{1}; wavelet.parameters["gain_256"]=I{128};
     } else return std::nullopt;
     return result;
 }

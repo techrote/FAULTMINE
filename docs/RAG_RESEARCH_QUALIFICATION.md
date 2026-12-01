@@ -23,7 +23,7 @@ standard library. It creates a unique temporary directory, writes its own two
 `--work DIRECTORY` selects the temporary parent; `--keep` retains the fixture
 for diagnosis. Reports must live outside the disposable fixture directory.
 
-The bounded suite performs 86 checks through 91 CLI invocations. It covers:
+The bounded suite performs 102 checks through 119 CLI invocations. It covers:
 
 - Identical entire campaign directories from one and four workers, including
   genomes, source, BMPs, reference frames, checkpoint, projects, derivation
@@ -55,6 +55,14 @@ The bounded suite performs 86 checks through 91 CLI invocations. It covers:
 - A self-consistent changed score BMP with recomputed pixel and frame hashes
   passes the independent consistency inspection and fails fresh CPU replay.
   This explicitly distinguishes receipt consistency from canonical truth.
+- Exact source-ledger and original-image preservation, independent replay of
+  all five procedural patterns with a maximum unsigned 64-bit seed, repeated
+  original records, and a Python-authored crop/tile/mirror/channel fixture
+  accepted and replayed by the native loader.
+- Changed source recipes, transforms, originals, or ledger whitespace; missing
+  ledger/original files; unlisted originals; unrelated destination provenance;
+  and an output budget that fits the score alone but rejects its additional
+  provenance before creating the destination.
 
 The harness records executable hashes before the run and rejects a build that
 changes during qualification. Its small fixture is suitable for routine CI;
@@ -100,6 +108,13 @@ presentation conversion of large integers to decimal strings.
 For scores it checks the unique normalized source bank, ordered source cues,
 keyframe genome identities, per-frame source choice, normalized output pixels,
 standalone and embedded receipts, and domain-separated frame binding hashes.
+When the render plan declares generated-source provenance, it verifies the
+exact ledger-byte hash, original identities, complete source-bank coverage,
+closed origins namespace, all five source generators, and every direct
+crop/scale/tile/mirror/channel transform. Generator and transform replay also
+share a bounded `--max-pixels` work allowance, independent of the decoded image
+allowance. The native ledger's 64-origin, 256-transform, 128 MiB generation,
+and 512 MiB transform limits apply before this independent replay starts.
 It does not implement the C++ fault operators. The `fresh_cpu_replay` field is
 therefore false unless `--native` invokes the corresponding authoritative tool
 successfully. Hashes provide identity and consistency, not authenticity.
@@ -108,12 +123,12 @@ successfully. Hashes provide identity and consistency, not authenticity.
 
 `docs/audits/fault-renaissance-001/research-tools-qualification.json` records
 the portable Release run, exact executable and verifier hashes, all check
-results, and command diagnostics. The run passed all 86 checks. Separate
+results, and command diagnostics. The run passed all 102 checks. Separate
 actual-gallery inspection also passed for the 32-candidate 384 by 256 campaign
 and the authored 48-frame score, with native fresh replay enabled.
 
 The score player and exploration navigator have separate browser audits under
 the same audit directory. Native Windows CI and owner visual acceptance remain
 separate gates; these records do not claim physical Windows review or artistic
-admission. Generated source provenance receives its own qualification as that
-ledger is integrated into the retained score export.
+admission. The source-pattern and provenance admission checks use additional
+bounded inputs; the largest normalized source fixture is 128 by 96 pixels.

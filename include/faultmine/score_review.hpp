@@ -11,6 +11,7 @@ struct ScoreReviewRequest {
     std::uint64_t maximum_output_bytes{256ULL*1024U*1024U};
     std::uint64_t stop_after{512U};
     const GeneratedSourceProvenance* source_provenance{};
+    const core::ScoreTrajectoryDerivation* trajectory{};
 };
 struct ScoreReviewResult {
     std::uint64_t delivered_frames{};

@@ -37,6 +37,9 @@ namespace faultmine::platform::win32 {
 namespace {
 
 void install_score_menu(MainWindow& owner,HMENU research);
+void install_exploration_menu(MainWindow& owner);
+bool exploration_research_command(MainWindow& owner,UINT command);
+bool intercept_exploration_busy(UINT message) noexcept;
 
 constexpr UINT kTemporalTimerId = 0xFA11U;
 constexpr UINT kCommandTemporalPlay = 1601U;
@@ -297,6 +300,7 @@ void install_temporal_ui(MainWindow& owner) {
     AppendMenuW(owner.menu_, MF_POPUP, reinterpret_cast<UINT_PTR>(g_temporal_ui.export_menu), L"E&xport");
     sync_export_menu_checks();
     install_score_menu(owner,research);
+    install_exploration_menu(owner);
     DrawMenuBar(owner.hwnd_);
 
     constexpr UINT modifiers = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT;
@@ -676,3 +680,4 @@ LRESULT temporal_call_window_proc(
 }  // namespace faultmine::platform::win32
 
 #include "score_ui.inl"
+#include "exploration_ui.inl"

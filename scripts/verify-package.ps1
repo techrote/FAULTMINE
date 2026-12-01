@@ -89,6 +89,11 @@ try {
             if (Test-Path score-ui-self-test.txt) { Get-Content score-ui-self-test.txt }
             throw "Packaged authored score workflow failed with exit code $($score.ExitCode)."
         }
+        $campaign = Start-Process -FilePath '.\FAULTMINE.exe' -ArgumentList '--campaign-self-test' -Wait -PassThru
+        if ($campaign.ExitCode -ne 0) {
+            if (Test-Path campaign-ui-self-test.txt) { Get-Content campaign-ui-self-test.txt }
+            throw "Packaged native campaign workflow failed with exit code $($campaign.ExitCode)."
+        }
         & .\FAULTMINE-score.exe --help
         if ($LASTEXITCODE -ne 0) { throw 'Packaged score CLI failed to start.' }
         & .\FAULTMINE-explore.exe --help

@@ -78,6 +78,7 @@ add_library(faultmine_core STATIC
     src/core/representation_bit_operators.cpp
     src/core/source_lab.cpp
     src/core/score.cpp
+    src/core/score_trajectory.cpp
     src/core/sha256.cpp
     src/core/starter_operators.cpp
     src/core/temporal.cpp
@@ -128,7 +129,7 @@ if(BUILD_TESTING)
 endif()
 
 if(BUILD_TESTING)
-    foreach(suite IN ITEMS structural temporal exploration end_to_end campaign wave2_structural)
+    foreach(suite IN ITEMS structural temporal exploration end_to_end campaign wave2_structural wave2_macro)
         add_executable(faultmine_renaissance_${suite}_tests tests/renaissance_${suite}_tests.cpp)
         target_link_libraries(faultmine_renaissance_${suite}_tests PRIVATE faultmine_core faultmine_session)
         faultmine_project_defaults(faultmine_renaissance_${suite}_tests)
@@ -154,6 +155,18 @@ if(BUILD_TESTING)
     target_link_libraries(faultmine_score_authoring_tests PRIVATE faultmine_session)
     faultmine_project_defaults(faultmine_score_authoring_tests)
     add_test(NAME score_authoring_contracts COMMAND faultmine_score_authoring_tests)
+    add_executable(faultmine_score_trajectory_tests tests/score_trajectory_tests.cpp)
+    target_link_libraries(faultmine_score_trajectory_tests PRIVATE faultmine_core)
+    faultmine_project_defaults(faultmine_score_trajectory_tests)
+    add_test(NAME score_trajectory_contracts COMMAND faultmine_score_trajectory_tests)
+    add_executable(faultmine_score_review_tests tests/score_review_tests.cpp)
+    target_link_libraries(faultmine_score_review_tests PRIVATE faultmine_research_io)
+    faultmine_project_defaults(faultmine_score_review_tests)
+    add_test(NAME score_review_contracts COMMAND faultmine_score_review_tests)
+    add_executable(faultmine_sha256_segments_tests tests/sha256_segments_tests.cpp)
+    target_link_libraries(faultmine_sha256_segments_tests PRIVATE faultmine_core)
+    faultmine_project_defaults(faultmine_sha256_segments_tests)
+    add_test(NAME segmented_source_identity_contracts COMMAND faultmine_sha256_segments_tests)
 endif()
 
 add_executable(faultmine_foundry src/tools/foundry_cli.cpp)
@@ -305,6 +318,7 @@ target_link_libraries(faultmine
         user32
         gdi32
         comdlg32
+        shell32
 )
 
 faultmine_project_defaults(faultmine)

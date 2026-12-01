@@ -4,6 +4,7 @@ namespace {
 constexpr UINT kScoreOpen=2301U,kScoreClose=2302U,kScoreExportStill=2303U,kScoreExportSequence=2304U;
 constexpr UINT kScoreDraftBegin=2310U,kScoreDraftMorph=2311U,kScoreDraftHold=2312U,kScoreDraftSourceCarry=2313U,kScoreDraftSourceReset=2314U;
 constexpr UINT kScoreDraftResetAll=2315U,kScoreDraftResetSelected=2316U,kScoreDraftSave=2317U,kScoreDraftPreview=2318U,kScoreDraftDuration=2319U;
+constexpr UINT kScoreTrajectoryFirst=2320U;
 constexpr UINT kWave2MacroFirst=2340U,kGeneratedSourceFirst=2350U,kScoreScroll=2370U;
 struct SavedScoreControl { HWND window{}; bool enabled{},visible{}; };
 struct ScoreUiState {
@@ -11,6 +12,7 @@ struct ScoreUiState {
     std::optional<core::ScoreRenderResult> rendered;
     std::optional<app::SessionModel> saved_session;
     std::optional<research::GeneratedSourceProvenance> source_provenance;
+    std::optional<core::ScoreTrajectoryDerivation> trajectory;
     std::filesystem::path saved_project_path,score_path;
     std::uint64_t frame{};
     bool show_source{};
@@ -53,8 +55,10 @@ void score_update_inspector(MainWindow& owner) {
     const auto& score=g_score_ui.cursor->score();
     const auto* plan=g_score_ui.cursor->frame_plan(receipt.frame_index);
     std::wstring text=L"AUTHORED SCORE\r\n\r\nFrame "+std::to_wstring(receipt.frame_index)+L" / "+std::to_wstring(score.frame_count-1U)+L"\r\nSource index "+std::to_wstring(receipt.source_index);
-    text+=L"\r\nSource cue at "+std::to_wstring(receipt.source_cue_frame)+L"\r\n\r\nScore\r\n"+utf8_to_wide(receipt.score_identity);
-    text+=L"\r\n\r\nCurrent genome\r\n"+utf8_to_wide(receipt.genome_identity)+L"\r\n\r\nFrame identity\r\n"+utf8_to_wide(receipt.frame_identity);
+    const auto digest=[](const std::string& value) { return utf8_to_wide(value.substr(0U,32U))+L"\r\n"+utf8_to_wide(value.substr(32U)); };
+    text+=L"\r\nSource cue at "+std::to_wstring(receipt.source_cue_frame)+L"\r\n\r\nScore\r\n"+digest(receipt.score_identity);
+    text+=L"\r\n\r\nCurrent genome\r\n"+digest(receipt.genome_identity)+L"\r\n\r\nFrame identity\r\n"+digest(receipt.frame_identity);
+    text+=L"\r\n\r\nNormalized source\r\n"+digest(receipt.source_identity);
     text+=L"\r\n\r\nThe complete score reconstructs history. Its current genome alone does not.\r\n\r\n";
     if(plan) for(const auto& op:plan->genome.operators) text+=utf8_to_wide(op.type_id)+(op.enabled?L"\r\n":L" (bypassed)\r\n");
     SetWindowTextW(g_score_ui.inspector,text.c_str());
@@ -83,10 +87,27 @@ void score_upload(MainWindow& owner) {
 void score_seek(MainWindow& owner,const std::uint64_t requested) {
     if(!g_score_ui.cursor) return;
     const auto frame=std::min(requested,g_score_ui.cursor->score().frame_count-1U);
-    auto rendered=g_score_ui.cursor->seek(frame);
-    if(!rendered.ok()) throw std::runtime_error(rendered.error->path+": "+rendered.error->message);
-    g_score_ui.frame=frame; g_score_ui.rendered=std::move(rendered); owner.session_.seek_frame(frame);
+    auto current=g_score_ui.cursor->current_frame();
+    if(current&&frame<*current) { g_score_ui.cursor->reset(); current.reset(); }
+    const bool long_seek=!current?frame>8U:frame-*current>8U;
+    if(long_seek) (void)GetAsyncKeyState(VK_ESCAPE);
+    bool cancelled=false; auto progress_time=GetTickCount64();
+    do {
+        const auto next=current?std::min(frame,*current+1U):0U;
+        auto rendered=g_score_ui.cursor->seek(next);
+        if(!rendered.ok()) throw std::runtime_error(rendered.error->path+": "+rendered.error->message);
+        current=next; g_score_ui.frame=next; g_score_ui.rendered=std::move(rendered); owner.session_.seek_frame(next);
+        if(long_seek&&next<frame) {
+            const auto now=GetTickCount64();
+            if(now-progress_time>=100U) {
+                score_status(owner,L"Replaying frame "+std::to_wstring(next)+L" / "+std::to_wstring(frame)+L". Esc stops after a complete frame.");
+                UpdateWindow(owner.status_); progress_time=now;
+            }
+            if((GetAsyncKeyState(VK_ESCAPE)&0x8000)!=0) { cancelled=true; break; }
+        }
+    } while(*current<frame);
     score_upload(owner);
+    if(cancelled) score_status(owner,L"Seek stopped at complete canonical frame "+std::to_wstring(*current)+L".");
 }
 BOOL CALLBACK collect_score_control(const HWND child,const LPARAM context) {
     auto& controls=*reinterpret_cast<std::vector<SavedScoreControl>*>(context);
@@ -109,6 +130,7 @@ void score_hide_editor(MainWindow& owner) {
     for(UINT command=kWave2MacroFirst;command<kWave2MacroFirst+core::wave2_macro_names().size();++command) disable(command);
     for(UINT command=kGeneratedSourceFirst;command<kGeneratedSourceFirst+core::generated_source_patterns().size();++command) disable(command);
     for(UINT command=kScoreDraftBegin;command<=kScoreDraftDuration;++command) disable(command);
+    for(UINT command=kScoreTrajectoryFirst;command<kScoreTrajectoryFirst+4U;++command) disable(command);
     DrawMenuBar(owner.hwnd_);
 }
 void score_create_controls(MainWindow& owner) {
@@ -117,8 +139,8 @@ void score_create_controls(MainWindow& owner) {
         if(!child) throw std::runtime_error("could not create native score control");
         owner.set_default_font(child); return child;
     };
-    g_score_ui.inspector=make(L"STATIC",L"",SS_LEFT,0U);
-    g_score_ui.band=make(L"STATIC",L"",SS_LEFT,0U);
+    g_score_ui.inspector=make(L"EDIT",L"",ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|WS_VSCROLL,0U);
+    g_score_ui.band=make(L"EDIT",L"",ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|WS_VSCROLL,0U);
     g_score_ui.scroll=make(L"SCROLLBAR",L"",SBS_HORZ,kScoreScroll);
     const std::array<UINT,7U> commands{kCommandTemporalReset,kCommandTemporalStepBackward,kCommandTemporalStepForward,kCommandTemporalPlay,command_before,kScoreExportStill,kScoreClose};
     const std::array<const wchar_t*,7U> labels{L"Frame 0",L"-1",L"+1",L"Play",L"Source",L"Export frame",L"Close"};
@@ -143,7 +165,8 @@ void close_score_document(MainWindow& owner) {
     owner.refresh_editor_controls(); owner.schedule_render(); owner.update_title(); DrawMenuBar(owner.hwnd_);
 }
 void open_score_cursor(MainWindow& owner,std::unique_ptr<core::ScoreCursor> cursor,const std::filesystem::path& path,
-    std::optional<research::GeneratedSourceProvenance> provenance=std::nullopt) {
+    std::optional<research::GeneratedSourceProvenance> provenance=std::nullopt,
+    std::optional<core::ScoreTrajectoryDerivation> trajectory=std::nullopt) {
     if(!cursor) throw std::runtime_error("score cursor is missing");
     auto first=cursor->seek(0U);
     if(!first.ok()) throw std::runtime_error(first.error->message);
@@ -157,6 +180,7 @@ void open_score_cursor(MainWindow& owner,std::unique_ptr<core::ScoreCursor> curs
     g_score_ui.saved_session=std::move(owner.session_); g_score_ui.saved_project_path=std::move(owner.project_path_);
     owner.session_=std::move(viewport); g_score_ui.cursor=std::move(cursor); g_score_ui.score_path=path;
     g_score_ui.source_provenance=std::move(provenance);
+    g_score_ui.trajectory=std::move(trajectory);
     g_score_ui.rendered=std::move(first); g_score_ui.frame=0U;
     try { score_hide_editor(owner); score_create_controls(owner); score_upload(owner); }
     catch(...) { close_score_document(owner); throw; }
@@ -177,7 +201,7 @@ void open_score_ui(MainWindow& owner) {
     auto provenance=research::load_generated_source_provenance(path.parent_path(),bundle.sources);
     auto created=core::create_score_cursor(std::move(bundle.score),std::move(bundle.sources),owner.session_.registry());
     if(!created.ok()) throw std::runtime_error(created.error->path+": "+created.error->message);
-    open_score_cursor(owner,std::move(created.cursor),path,std::move(provenance));
+    open_score_cursor(owner,std::move(created.cursor),path,std::move(provenance),std::move(bundle.trajectory));
 }
 void export_score_ui(MainWindow& owner,const bool sequence) {
     if(!g_score_ui.cursor) throw std::runtime_error("open or preview a score before exporting its review bundle");
@@ -193,6 +217,7 @@ void export_score_ui(MainWindow& owner,const bool sequence) {
     if(GetSaveFileNameW(&dialog)==FALSE) return;
     research::ScoreReviewRequest request; request.directory=filename.data(); request.frame_begin=begin; request.frame_end_exclusive=end;
     request.source_provenance=g_score_ui.source_provenance?&*g_score_ui.source_provenance:nullptr;
+    request.trajectory=g_score_ui.trajectory?&*g_score_ui.trajectory:nullptr;
     (void)GetAsyncKeyState(VK_ESCAPE);
     const auto exported=research::export_score_review(g_score_ui.cursor->score(),g_score_ui.cursor->sources(),owner.session_.registry(),request,
       [&](const std::uint64_t completed,const core::ScoreFrameReceipt&) {
@@ -293,6 +318,10 @@ void install_score_menu(MainWindow& owner,const HMENU research) {
     AppendMenuW(menu,MF_STRING,kScoreDraftResetAll,L"Reset all history at current frame");
     AppendMenuW(menu,MF_STRING,kScoreDraftSave,L"&Save draft as score...");
     AppendMenuW(menu,MF_STRING,kScoreDraftPreview,L"&Preview draft");
+    const auto trajectories=CreatePopupMenu();
+    const std::array<const wchar_t*,4U> trajectory_labels{L"Structure",L"Temporal traits",L"Spatial masks",L"All gene families"};
+    for(std::size_t i=0U;i<trajectory_labels.size();++i) AppendMenuW(trajectories,MF_STRING,kScoreTrajectoryFirst+static_cast<UINT>(i),trajectory_labels[i]);
+    AppendMenuW(menu,MF_POPUP,reinterpret_cast<UINT_PTR>(trajectories),L"Preview 96-frame excavation trajectory...");
     AppendMenuW(menu,MF_SEPARATOR,0U,nullptr);
     AppendMenuW(menu,MF_STRING,kScoreExportStill,L"Export current frame review bundle...");
     AppendMenuW(menu,MF_STRING,kScoreExportSequence,L"Export score sequence review bundle...");
@@ -332,10 +361,28 @@ UINT score_hotkey_command(const int id) {
 }
 void score_toggle_source(MainWindow& owner) { g_score_ui.show_source=!g_score_ui.show_source; score_upload(owner); }
 bool score_research_command(MainWindow& owner,const UINT command) {
+    if(exploration_research_command(owner,command)) return true;
     if(command==kScoreOpen) { open_score_ui(owner); return true; }
     if(command==kScoreClose) { close_score_document(owner); return true; }
     if(command==kScoreExportStill||command==kScoreExportSequence) { export_score_ui(owner,command==kScoreExportSequence); return true; }
     if(handle_score_authoring(owner,command)) return true;
+    if(command>=kScoreTrajectoryFirst&&command<kScoreTrajectoryFirst+4U) {
+        if(g_score_ui.cursor) { score_status(owner,L"Close playback to excavate the editable stack."); return true; }
+        const auto* source=owner.session_.full_source();
+        if(!source) throw std::runtime_error("load or generate a source before previewing a trajectory");
+        const std::array<core::GeneFamily,4U> families{core::GeneFamily::structure,core::GeneFamily::temporal,core::GeneFamily::mask,core::GeneFamily::all};
+        core::ExcavationRequest request; request.seed=owner.session_.genome().root_seed; request.family=families[command-kScoreTrajectoryFirst];
+        request.locks.operators=owner.session_.locks().operators;
+        for(const auto& lock:owner.session_.locks().parameters) request.locks.parameters.push_back({lock.instance_id,lock.parameter});
+        core::ScoreTrajectoryLayout layout; layout.frame_count=96U; layout.keyframe_frames={0U,13U,27U,40U,54U,67U,81U,95U};
+        core::ScoreTrajectoryScene scene; scene.sources={{owner.session_.source_identity(),source->width,source->height}};
+        auto derived=core::make_excavation_score_trajectory(owner.session_.genome(),owner.session_.registry().schema_registry(),request,true,layout,scene);
+        if(!derived.ok()) throw std::runtime_error(derived.error->path+": "+derived.error->message);
+        auto preview=core::create_score_cursor(std::move(*derived.score),std::vector<core::ImageBuffer>{*source},owner.session_.registry());
+        if(!preview.ok()) throw std::runtime_error(preview.error->path+": "+preview.error->message);
+        open_score_cursor(owner,std::move(preview.cursor),L"Unsaved "+utf8_to_wide(std::string{core::gene_family_name(request.family)})+L" trajectory",std::nullopt,std::move(derived.derivation));
+        return true;
+    }
     const auto macros=core::wave2_macro_names();
     if(command>=kWave2MacroFirst&&command<kWave2MacroFirst+macros.size()) {
         if(g_score_ui.cursor) { score_status(owner,L"Close playback to edit a stack."); return true; }
@@ -360,6 +407,7 @@ bool intercept_score_message(const HWND window,const UINT message,const WPARAM w
     auto* owner=reinterpret_cast<MainWindow*>(GetWindowLongPtrW(window,GWLP_USERDATA));
     if(!owner) return false;
     result=0;
+    if(intercept_exploration_busy(message)) return true;
     try {
         if(message==WM_COMMAND&&score_research_command(*owner,static_cast<UINT>(LOWORD(w_param)))) return true;
         if(!g_score_ui.cursor) return false;
@@ -425,7 +473,7 @@ bool intercept_score_message(const HWND window,const UINT message,const WPARAM w
         g_temporal_ui.playing=false; update_timer(*owner);
         if(g_score_ui.cursor) score_status(*owner,L"ERROR: "+utf8_to_wide(error.what()));
         else owner->set_status_error(error.what());
-        if(message==WM_COMMAND) show_error_box(window,L"Score research action failed:\n"+utf8_to_wide(error.what()));
+        if(message==WM_COMMAND) show_error_box(window,L"Research action failed:\n"+utf8_to_wide(error.what()));
         return true;
     }
 }
@@ -488,10 +536,23 @@ int run_score_ui_self_test(const HINSTANCE instance) {
         require(research::export_score_review(score,bank,registry,output).ok(),"native exported review replay failed");
         close_score_document(window);
         require(!research_score_active()&&window.session_.genome_identity()==original_genome&&window.session_.source_identity()==original_source&&window.session_.current_frame()==7U&&window.session_.proxy_enabled()&&window.session_.locks()==original_locks,"closing native score did not restore editor state");
+        for(UINT family=0U;family<4U;++family) {
+            require(score_research_command(window,kScoreTrajectoryFirst+family),"native trajectory command was not handled");
+            require(research_score_active()&&g_score_ui.trajectory.has_value()&&g_score_ui.cursor->score().keyframes.size()==8U,"native trajectory did not retain its explicit derivation and keys");
+            score_seek(window,3U);
+            if(family==0U) {
+                research::ScoreReviewRequest derived_output; derived_output.directory=temporary/"derived-review";
+                derived_output.frame_begin=2U; derived_output.frame_end_exclusive=4U; derived_output.trajectory=&*g_score_ui.trajectory;
+                require(research::export_score_review(g_score_ui.cursor->score(),g_score_ui.cursor->sources(),registry,derived_output).ok(),"native trajectory review export failed");
+                require(research::load_score_bundle(derived_output.directory/"piece.fmscore",registry).trajectory.has_value(),"native trajectory proof did not survive export and load");
+            }
+            close_score_document(window);
+            require(window.session_.genome_identity()==original_genome&&window.session_.current_frame()==7U&&window.session_.proxy_enabled()&&window.session_.locks()==original_locks,"trajectory preview mutated the original editable specimen");
+        }
         SendMessageW(window.hwnd_,kRenderMessage,0U,0U);
         DestroyWindow(window.hwnd_);
         std::filesystem::remove_all(temporary);
-        report<<"PASS: native score open, shuffled seek, read-only guard, source toggle, step, scrollbar, CPU export/replay and exact editor restoration\n";
+        report<<"PASS: native score open, shuffled seek, read-only guard, source toggle, step, scrollbar, CPU export/replay, four typed trajectory previews with retained proof and exact editor restoration\n";
         return EXIT_SUCCESS;
     } catch(const std::exception& error) {
         report<<"FAIL: "<<error.what()<<'\n';

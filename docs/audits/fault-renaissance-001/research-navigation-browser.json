@@ -1,0 +1,219 @@
+{
+  "browser_qualification_version": 1,
+  "status": "PASS",
+  "results": {
+    "coverage": {
+      "mode": "coverage",
+      "campaign_identity": "f2a9046e92b9780c701aa0246f990bc2e4d68080b94c72e203c9014c22b327eb",
+      "manifest_sha256": "5300b09a986526264952b246e83c90b0b85ed0d3d549f4d44b9fb25a4015ec94",
+      "source_identity": "cb87d0f6d59f6cc79b80cb9e668e1bd27335733621b1ea2a1a58d5a7536603f9",
+      "candidate_count": 48,
+      "admitted_candidates": 48,
+      "occupied_cells": 7,
+      "maximum_distance": null,
+      "selected_ordinal": "26",
+      "selected_genome_identity": "2a200139647c7178f00ecc9413db956b9a9e44db1f4dd2ad535142207ca58e40",
+      "selected_pixel_identity": "34e1fe66f9c293a99aa778c99232a6137b6268278127a7d058c2b8f36579855f",
+      "comparison_distance_components": [
+        2892,
+        5058,
+        5949,
+        11626,
+        1862,
+        5973,
+        10524,
+        0
+      ],
+      "comparison_weighted_total": 43884,
+      "checks": [
+        "visible search intent",
+        "exact A/B distance",
+        "A/B wipe",
+        "normalized source image/identity/wipe",
+        "fixed archive and retained members",
+        "lineage parents",
+        "admission filters",
+        "local favourites",
+        "provenance choice export",
+        "desktop/mobile no horizontal overflow",
+        "package files unchanged"
+      ],
+      "status": "PASS"
+    },
+    "neighbour": {
+      "mode": "neighbour",
+      "campaign_identity": "3e1450ee0f5a1dd60ef34c3cdababf3615ffeb57634aca704d912e3bb3c0684c",
+      "manifest_sha256": "1f03d96565f3a85f62587f0a2c2cc7a0071e3c8a9fbba33fa1de29ec114aa98f",
+      "source_identity": "cb87d0f6d59f6cc79b80cb9e668e1bd27335733621b1ea2a1a58d5a7536603f9",
+      "candidate_count": 48,
+      "admitted_candidates": 17,
+      "occupied_cells": 1,
+      "maximum_distance": 10000,
+      "selected_ordinal": "27",
+      "selected_genome_identity": "b339ea78c2467e1491dfc24cebbac8959eacb4a68db00b07d3409d358276e60b",
+      "selected_pixel_identity": "f819896f0535bb4fe0e054d71ccc176bbeaccd4b55d9f8a79543e453d7b9852c",
+      "comparison_distance_components": [
+        881,
+        1721,
+        1439,
+        1501,
+        224,
+        1972,
+        1793,
+        0
+      ],
+      "comparison_weighted_total": 9531,
+      "checks": [
+        "visible search intent",
+        "exact A/B distance",
+        "A/B wipe",
+        "normalized source image/identity/wipe",
+        "fixed archive and retained members",
+        "lineage parents",
+        "admission filters",
+        "local favourites",
+        "provenance choice export",
+        "desktop/mobile no horizontal overflow",
+        "package files unchanged"
+      ],
+      "status": "PASS"
+    },
+    "score": {
+      "score_identity": "f727e8983039b2e07e7bf0841aa3e2a8fc4fd5339548045338e2db301e152b94",
+      "frames_checked": 16,
+      "manifest_sha256": "d677df1bde1bfec883318cb1188b18d7199d5b30ee4cbd43a0c3f4d8ae6e8027",
+      "source_provenance_identity": "12516d1235c933ac469b75d2b83bd0d7a66d34d544ef4a940fd46138f6c4c1cf",
+      "generated_originals": 2,
+      "trajectory_identity": null,
+      "invalid_metadata_rejected": [
+        "ledger-path",
+        "origin-path",
+        "origin-type",
+        "duplicate-origin",
+        "trajectory-path"
+      ],
+      "checks": [
+        "no autoplay",
+        "play/pause",
+        "every semantic frame and exact receipt",
+        "source download/identity follows selected frame",
+        "key/cut/reset jumps",
+        "source toggle",
+        "available provenance ledger/original images",
+        "available trajectory derivation link",
+        "all downloads exist",
+        "desktop/mobile no horizontal overflow",
+        "package files unchanged"
+      ],
+      "status": "PASS"
+    },
+    "trajectory": {
+      "score_identity": "ca95d03813eb44635ef20b3f3fe5730d5c2748789aa0339e730d3663a9555a6c",
+      "frames_checked": 12,
+      "manifest_sha256": "68d1b2087e2fad400ac57b7d8d3504008fe7785cdc953aae1608d374ccc1da21",
+      "source_provenance_identity": null,
+      "generated_originals": 0,
+      "trajectory_identity": "96e085c2d8088f18afe5f8f46875006d2e9fd0551ecd95e8e8d0f810448f72e0",
+      "invalid_metadata_rejected": [
+        "ledger-path",
+        "origin-path",
+        "origin-type",
+        "duplicate-origin",
+        "trajectory-path"
+      ],
+      "checks": [
+        "no autoplay",
+        "play/pause",
+        "every semantic frame and exact receipt",
+        "source download/identity follows selected frame",
+        "key/cut/reset jumps",
+        "source toggle",
+        "available provenance ledger/original images",
+        "available trajectory derivation link",
+        "all downloads exist",
+        "desktop/mobile no horizontal overflow",
+        "package files unchanged"
+      ],
+      "status": "PASS"
+    }
+  },
+  "javascript_errors": [],
+  "external_requests": [],
+  "viewports": [
+    [
+      1440,
+      1000
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "owner_visual_acceptance": false,
+  "elapsed_seconds": 11.215,
+  "navigator_header_sha256": "3e5be8d68b201957b85ff0739064ac9217199222242f0d2b184679c0484d7dc3",
+  "score_player_header_sha256": "0379717188545f45bdc296a430c2a124fa2ca9cdedd01a0a792b2dc98d64f127",
+  "test_script_sha256": "9e0aab5a1066cdb355447a10cd96e61fc61796ae0e618525d806b3854561fb5d",
+  "screenshots": {
+    "coverage-archive.png": {
+      "sha256": "c5cba7c954d0ed1c4c5d9da549984f4b86d059a6a843370ad009fbba4deb5923",
+      "bytes": 907801
+    },
+    "coverage-comparison.png": {
+      "sha256": "ee2609c72e41ec436db5a9343a28e9fd554d52105092a42078cffea2e61204fa",
+      "bytes": 1926910
+    },
+    "coverage-source-mobile.png": {
+      "sha256": "3d8df50434e797a7fe602f722d71cf7a98b7c8f036761afd2b71aca357309383",
+      "bytes": 723089
+    },
+    "coverage-source.png": {
+      "sha256": "9d3b465b2904f78549b360da5f8adc50104d558500882b417d192c60f5dbcf98",
+      "bytes": 1309973
+    },
+    "coverage-specimen-pair.png": {
+      "sha256": "e3c362ec4f51d099c3471620be1bf302fd5e5e74e42cc79d62327088198e13a2",
+      "bytes": 527140
+    },
+    "neighbour-archive.png": {
+      "sha256": "ecc38bd091ad0d67be429966e3988fc784b3048d1c86fcdcba240623002165fb",
+      "bytes": 986616
+    },
+    "neighbour-comparison.png": {
+      "sha256": "197bdffe26653a971d4d01c1d5009084ffc947188bb75f1425f7e9623c7e982e",
+      "bytes": 1553818
+    },
+    "neighbour-source-mobile.png": {
+      "sha256": "95accd72da0c64c718913d47207cb4f265aee20b8e598e17f79863eb00b3abaa",
+      "bytes": 635910
+    },
+    "neighbour-source.png": {
+      "sha256": "0a75ff02b305ee4aae11c30d5a152fe58abd218aae4aa75ff5b47cf7565787a3",
+      "bytes": 1037347
+    },
+    "neighbour-specimen-pair.png": {
+      "sha256": "0ca1ced709e811d36ab850e6d7c41c9d12bd55eb82858fe783199a3a118b060f",
+      "bytes": 454056
+    },
+    "score-desktop.png": {
+      "sha256": "8c6bce10e384c107b237396aa26e0bf0ad846852a31fb80a699191bc13ca964b",
+      "bytes": 1625099
+    },
+    "score-mobile.png": {
+      "sha256": "d13a477a5307273717bcca085b788b28ac849dbfb5dc4df392860fc847b703dc",
+      "bytes": 501190
+    },
+    "trajectory-desktop.png": {
+      "sha256": "27a18b586913a049086454c89c5e91447e8acfeda313e5280384f2e964767a6e",
+      "bytes": 1262128
+    },
+    "trajectory-mobile.png": {
+      "sha256": "6067193f709a1aa334e0a0709fe241efa2daa51f079889daa0f12b6a1fc17245",
+      "bytes": 421405
+    },
+    "score-provenance-panel.png": {
+      "sha256": "282c71eb38798f7725732a7afdccf81f7a5c0fdd2e1bffb2aa137d7491781b83",
+      "bytes": 52108
+    }
+  }
+}

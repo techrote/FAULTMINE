@@ -235,6 +235,23 @@ void preflight_file(const fs::path& path, const std::string_view bytes, const bo
 
 }  // namespace
 
+void validate_generated_source_recipe(const std::string_view text, const core::ImageBuffer& source) {
+    if (text.size() > kMaximumGeneratedSourceRecipeBytes) invalid("source.recipe.json", "recipe exceeds the 16 KiB byte ceiling");
+    if (source.width == 0U || source.height == 0U || source.width > 4096U || source.height > 4096U) {
+        invalid("source", "generated source dimensions must be 1..4096 before recipe replay");
+    }
+    if (const auto error = core::validate_canonical_image(source)) invalid("source", error->message);
+    auto parsed = core::json::parse(text);
+    if (!parsed.value || parsed.error) invalid("source.recipe.json",
+        parsed.error ? parsed.error->message : "invalid strict JSON");
+    const auto specification = recipe(*parsed.value, "source.recipe.json");
+    if (specification.width != source.width || specification.height != source.height) {
+        invalid("source.recipe.json", "recipe dimensions differ from the normalized source");
+    }
+    const auto generated = core::generate_source(specification);
+    if (!generated.ok() || *generated.image != source) invalid("source.recipe.json", "CPU generator recipe does not reconstruct the normalized source pixels");
+}
+
 std::size_t GeneratedSourceProvenance::encoded_bytes() const noexcept {
     auto bytes = ledger_.size();
     for (const auto& origin : origins_) bytes += origin.bitmap_bytes.size();
