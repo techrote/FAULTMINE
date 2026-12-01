@@ -3,6 +3,7 @@
 // presentation state; durable lineage/favourites live in SessionModel/project v2.
 
 #include "platform/win32/main_window.hpp"
+#include "platform/win32/score_ui_hook.hpp"
 
 #include "faultmine/colour.hpp"
 #include "faultmine/editor.hpp"
@@ -216,6 +217,8 @@ private:
         const UINT message,
         const WPARAM w_param,
         const LPARAM l_param) {
+        LRESULT score_result{};
+        if (intercept_score_message(window, message, w_param, l_param, score_result)) return score_result;
         auto* self = reinterpret_cast<ExplorerTrayPanel*>(GetPropW(window, kTrayPropertyName));
         if (self == nullptr || self->old_parent_proc_ == nullptr) {
             return DefWindowProcW(window, message, w_param, l_param);
@@ -253,6 +256,7 @@ private:
         const UINT message,
         const WPARAM w_param,
         const LPARAM l_param) {
+        if (research_score_active() && (message == kTrayRenderMessage || message == WM_COMMAND || message == WM_LBUTTONDOWN || message == WM_LBUTTONDBLCLK)) return 0;
         switch (message) {
             case WM_COMMAND:
                 if (handle_control_command(

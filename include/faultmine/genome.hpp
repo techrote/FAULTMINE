@@ -67,6 +67,8 @@ struct OperatorDescriptor {
     std::uint32_t minimum_supported_version{1};
     std::uint32_t current_version{1};
     std::vector<ParameterDescriptor> parameters;
+    // Nonsemantic catalogue gate: v1 topology draws retain their original population.
+    std::uint32_t minimum_topology_mutation_policy{1};
 
     bool operator==(const OperatorDescriptor&) const = default;
 };

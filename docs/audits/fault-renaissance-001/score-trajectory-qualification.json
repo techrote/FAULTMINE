@@ -1,0 +1,41 @@
+{
+  "suite": "score_trajectory_tests",
+  "exit_code": 0,
+  "stdout": "FAULTMINE trajectory score derivation contracts passed\n",
+  "stderr": "",
+  "elapsed_s": 0.053,
+  "max_child_rss_kib": 15664,
+  "host": "Linux GCC14.2; new adapter and score strict O0, accepted CPU operator archive Release",
+  "compile_flags": [
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-Wconversion",
+    "-Wsign-conversion",
+    "-Wshadow",
+    "-Werror",
+    "-O0"
+  ],
+  "source_sha256": {
+    "include/faultmine/score_trajectory.hpp": "3c979485de1265e068ba9e1b3066cd6e463d982882d6e32c2361d851986b0dd6",
+    "src/core/score_trajectory.cpp": "48f0c8d6241ea02a47527aa88cd361da1ec9eea5c119149a857c0e5222caa0ab",
+    "tests/score_trajectory_tests.cpp": "64655587fed9dd25dd515112a5972e246356051c672fe722fef0ff7ca138123d",
+    "docs/RAG_SCORE_TRAJECTORIES.md": "8fa8ef7c761eec18c07714183807977081e302f9d556d5607e23a4b0eea7bee2"
+  },
+  "binary_sha256": "836f4d9738bef8fc8ac2ed1f25e871c86f375791a73d4b99103e175741a7da83",
+  "independent_vector": {
+    "method": "Independent Python stdlib JSON and hashlib construction; exact canonical bytes match C++ output",
+    "source_identity": "aa6013bed024b759eb8295ecb7d9fe03d964ed4ed1aa7a471ef251210afe6317",
+    "ordered_parent_identities": [
+      "bb551fd19f4f4b0aa826ce1f696fc1ae5b253da68bc42be638c1480c63cbde5d",
+      "a571c4a91484ead80f84569b72812536b39aff625060b7f6b9c9a23d03694f3e"
+    ],
+    "score_identity": "e2ab31b7f2772b493d7e12c81dbd0d5634a03af3d227c040fd2696dbbce006c8",
+    "trajectory_identity": "3d04a59ec91640231be582d0a07b0ef173fec262a63e6f31bbd39d9f36c29485",
+    "score_bytes": 844,
+    "trajectory_bytes": 1585
+  },
+  "native_windows_qualification": false,
+  "owner_visual_acceptance": false
+}

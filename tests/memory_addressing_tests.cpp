@@ -355,7 +355,7 @@ void test_address_burst() {
 
 void test_narrow_images_and_disabled_semantics() {
     using namespace faultmine::core;
-    for (const auto dimensions : {std::pair{1U,1U}, std::pair{1U,7U}, std::pair{7U,1U}, std::pair{5U,3U}}) {
+    for (const auto& dimensions : {std::pair{1U,1U}, std::pair{1U,7U}, std::pair{7U,1U}, std::pair{5U,3U}}) {
         const ImageBuffer source = make_indexed_image(dimensions.first, dimensions.second);
         const auto rendered = require_image(render_one(source, make_instance(
             kFaultAddressOffset,

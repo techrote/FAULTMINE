@@ -1,0 +1,42 @@
+{
+  "benchmark_version": 1,
+  "host": "Linux GCC 14.2.0; operational CPU measurement only",
+  "samples": 3,
+  "timing_semantic": false,
+  "workloads": [
+    {
+      "width": 384,
+      "height": 256,
+      "frames": 36,
+      "operators": 3,
+      "sources": 3,
+      "score_identity": "1ae51429958f2877f5bc0539cb6f73ad976f6c5d691ee4ed72d07b1162472766",
+      "stream_median_ms": 209.332,
+      "cursor_prepare_median_ms": 6.68645,
+      "cursor_playback_median_ms": 209.182,
+      "independent_replay_median_ms": 2794.71,
+      "cursor_ticks": 36,
+      "independent_ticks": 666,
+      "all_frame_and_output_identities_equal": true,
+      "first_output_identity": "2d785223c32445027c5f3444af41f8b347aa5362b6401ec9de147294fd4feb47",
+      "last_output_identity": "bbaddc3d5ab4917aaa6823ebbc48fcaad3ff54d99f7b6fc99cf5e5684c443a98"
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "frames": 12,
+      "operators": 3,
+      "sources": 3,
+      "score_identity": "70eada19bffd90609f92494d1de971e70b3eb28a5dfaee56ac1cf7d849d40a97",
+      "stream_median_ms": 1556.86,
+      "cursor_prepare_median_ms": 127.978,
+      "cursor_playback_median_ms": 1509.5,
+      "independent_replay_median_ms": 8434.65,
+      "cursor_ticks": 12,
+      "independent_ticks": 78,
+      "all_frame_and_output_identities_equal": true,
+      "first_output_identity": "4eddcebec8d28d0768580b189b1e210eec028c898ccaa14773dfce7e40fcda62",
+      "last_output_identity": "5e43e66aa0040878bdd497566c32dc7414c3f8850397d61d6cab42604126b9da"
+    }
+  ]
+}

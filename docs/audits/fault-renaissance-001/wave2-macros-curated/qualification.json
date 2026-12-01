@@ -1,0 +1,29 @@
+{
+  "qualification": "independent-container-provenance-source-replay",
+  "canonical_fault_replay": "C++ gallery producer and dedicated macro tests",
+  "manifest_identity": "32a58f46f827b43956f908c2519fa3c09bdf14c865d17b1eb48b5d6d311f3075",
+  "sources": 3,
+  "recipes": 4,
+  "frames": 36,
+  "files": 80,
+  "temporal_unique_pixels": {
+    "relay-garden": {
+      "wavelet-tide": 1,
+      "predictor-bloom": 1,
+      "chroma-rift": 3,
+      "contour-river": 1
+    },
+    "glyph-grid": {
+      "wavelet-tide": 1,
+      "predictor-bloom": 1,
+      "chroma-rift": 3,
+      "contour-river": 1
+    },
+    "contour-field": {
+      "wavelet-tide": 1,
+      "predictor-bloom": 1,
+      "chroma-rift": 3,
+      "contour-river": 1
+    }
+  }
+}

@@ -3,6 +3,7 @@
 #include "faultmine/sha256.hpp"
 
 #include <algorithm>
+#include <array>
 #include <limits>
 #include <stdexcept>
 
@@ -14,13 +15,6 @@ constexpr std::string_view kSourceIdentityDomain = "FAULTMINE-SOURCE-RGBA8-v1";
 
 [[nodiscard]] ImageError make_error(const ImageErrorCode code, std::string message) {
     return ImageError{code, std::move(message)};
-}
-
-void append_u32_le(std::vector<std::uint8_t>& bytes, const std::uint32_t value) {
-    bytes.push_back(static_cast<std::uint8_t>(value & 0xffU));
-    bytes.push_back(static_cast<std::uint8_t>((value >> 8U) & 0xffU));
-    bytes.push_back(static_cast<std::uint8_t>((value >> 16U) & 0xffU));
-    bytes.push_back(static_cast<std::uint8_t>((value >> 24U) & 0xffU));
 }
 
 [[nodiscard]] bool exceeds_resource_limit(const std::uint64_t bytes) noexcept {
@@ -138,13 +132,16 @@ std::string source_identity_hex(const ImageBuffer& image) {
         throw std::invalid_argument("cannot identify invalid canonical image: " + error->message);
     }
 
-    std::vector<std::uint8_t> material;
-    material.reserve(kSourceIdentityDomain.size() + 8U + image.bytes.size());
-    material.insert(material.end(), kSourceIdentityDomain.begin(), kSourceIdentityDomain.end());
-    append_u32_le(material, image.width);
-    append_u32_le(material, image.height);
-    material.insert(material.end(), image.bytes.begin(), image.bytes.end());
-    return sha256_hex(material);
+    std::array<std::uint8_t, kSourceIdentityDomain.size()> domain{};
+    std::transform(kSourceIdentityDomain.begin(), kSourceIdentityDomain.end(), domain.begin(),
+        [](const char value) { return static_cast<std::uint8_t>(value); });
+    const std::array<std::uint8_t, 8U> dimensions{
+        static_cast<std::uint8_t>(image.width), static_cast<std::uint8_t>(image.width >> 8U),
+        static_cast<std::uint8_t>(image.width >> 16U), static_cast<std::uint8_t>(image.width >> 24U),
+        static_cast<std::uint8_t>(image.height), static_cast<std::uint8_t>(image.height >> 8U),
+        static_cast<std::uint8_t>(image.height >> 16U), static_cast<std::uint8_t>(image.height >> 24U)};
+    const std::array<std::span<const std::uint8_t>, 3U> segments{domain, dimensions, image.bytes};
+    return digest_to_hex(sha256_segments(segments));
 }
 
 }  // namespace faultmine::core

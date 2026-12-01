@@ -1,8 +1,11 @@
 #include "faultmine/sha256.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
+#include <stdexcept>
 #include <vector>
 
 namespace faultmine::core {
@@ -23,6 +26,38 @@ constexpr std::array<std::uint32_t, 64> kRoundConstants{
 
 [[nodiscard]] constexpr std::uint32_t rotate_right(const std::uint32_t value, const unsigned shift) noexcept {
     return (value >> shift) | (value << (32U - shift));
+}
+
+// Independent block path for segmented hashing. The accepted one-shot
+// implementation below remains verbatim as an equivalence baseline.
+void compress_segment_block(const std::span<const std::uint8_t, 64U> block,
+    std::array<std::uint32_t, 8U>& state) noexcept {
+    std::array<std::uint32_t, 64U> words{};
+    for (std::size_t index = 0U; index < 16U; ++index) {
+        const std::size_t offset = index * 4U;
+        words[index] = (static_cast<std::uint32_t>(block[offset]) << 24U) |
+            (static_cast<std::uint32_t>(block[offset + 1U]) << 16U) |
+            (static_cast<std::uint32_t>(block[offset + 2U]) << 8U) |
+            static_cast<std::uint32_t>(block[offset + 3U]);
+    }
+    for (std::size_t index = 16U; index < words.size(); ++index) {
+        const auto s0 = rotate_right(words[index - 15U], 7U) ^ rotate_right(words[index - 15U], 18U) ^ (words[index - 15U] >> 3U);
+        const auto s1 = rotate_right(words[index - 2U], 17U) ^ rotate_right(words[index - 2U], 19U) ^ (words[index - 2U] >> 10U);
+        words[index] = words[index - 16U] + s0 + words[index - 7U] + s1;
+    }
+    auto a = state[0U], b = state[1U], c = state[2U], d = state[3U];
+    auto e = state[4U], f = state[5U], g = state[6U], h = state[7U];
+    for (std::size_t round = 0U; round < words.size(); ++round) {
+        const auto sigma1 = rotate_right(e, 6U) ^ rotate_right(e, 11U) ^ rotate_right(e, 25U);
+        const auto choose = (e & f) ^ ((~e) & g);
+        const auto t1 = h + sigma1 + choose + kRoundConstants[round] + words[round];
+        const auto sigma0 = rotate_right(a, 2U) ^ rotate_right(a, 13U) ^ rotate_right(a, 22U);
+        const auto majority = (a & b) ^ (a & c) ^ (b & c);
+        const auto t2 = sigma0 + majority;
+        h = g; g = f; f = e; e = d + t1; d = c; c = b; b = a; a = t1 + t2;
+    }
+    state[0U] += a; state[1U] += b; state[2U] += c; state[3U] += d;
+    state[4U] += e; state[5U] += f; state[6U] += g; state[7U] += h;
 }
 
 }  // namespace
@@ -144,6 +179,55 @@ std::string sha256_hex(const std::span<const std::uint8_t> bytes) {
 
 std::string sha256_hex(const std::string_view bytes) {
     return digest_to_hex(sha256(bytes));
+}
+
+Sha256Digest sha256_segments(const std::span<const std::span<const std::uint8_t>> segments) {
+    constexpr auto maximum_bytes = std::numeric_limits<std::uint64_t>::max() / 8U;
+    std::uint64_t total_bytes{};
+    for (const auto segment : segments) {
+        if (segment.size() > maximum_bytes - total_bytes) {
+            throw std::length_error("segmented SHA-256 input exceeds unsigned64 bit-length domain");
+        }
+        total_bytes += static_cast<std::uint64_t>(segment.size());
+    }
+    std::array<std::uint32_t, 8U> state{
+        0x6a09e667U, 0xbb67ae85U, 0x3c6ef372U, 0xa54ff53aU,
+        0x510e527fU, 0x9b05688cU, 0x1f83d9abU, 0x5be0cd19U};
+    std::array<std::uint8_t, 64U> staging{};
+    std::size_t buffered{};
+    for (auto remaining : segments) {
+        if (remaining.empty()) continue;
+        if (buffered != 0U) {
+            const auto count = std::min(staging.size() - buffered, remaining.size());
+            std::copy_n(remaining.begin(), count, staging.begin() + static_cast<std::ptrdiff_t>(buffered));
+            buffered += count; remaining = remaining.subspan(count);
+            if (buffered == staging.size()) { compress_segment_block(staging, state); buffered = 0U; }
+        }
+        while (remaining.size() >= staging.size()) {
+            compress_segment_block(std::span<const std::uint8_t, 64U>{remaining.data(), 64U}, state);
+            remaining = remaining.subspan(64U);
+        }
+        if (!remaining.empty()) {
+            std::copy(remaining.begin(), remaining.end(), staging.begin());
+            buffered = remaining.size();
+        }
+    }
+    staging[buffered++] = 0x80U;
+    std::fill(staging.begin() + static_cast<std::ptrdiff_t>(buffered), staging.end(), std::uint8_t{0U});
+    if (buffered > 56U) { compress_segment_block(staging, state); staging.fill(0U); }
+    const auto bits = total_bytes * 8U;
+    for (unsigned i = 0U; i < 8U; ++i) {
+        staging[56U + i] = static_cast<std::uint8_t>((bits >> ((7U - i) * 8U)) & 0xffU);
+    }
+    compress_segment_block(staging, state);
+    Sha256Digest digest{};
+    for (std::size_t index = 0U; index < state.size(); ++index) {
+        digest[index * 4U] = static_cast<std::uint8_t>(state[index] >> 24U);
+        digest[index * 4U + 1U] = static_cast<std::uint8_t>(state[index] >> 16U);
+        digest[index * 4U + 2U] = static_cast<std::uint8_t>(state[index] >> 8U);
+        digest[index * 4U + 3U] = static_cast<std::uint8_t>(state[index]);
+    }
+    return digest;
 }
 
 }  // namespace faultmine::core

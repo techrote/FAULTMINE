@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "scope": "Linux host measurement, not a Windows performance guarantee",
+  "fixture": "128x96 relay-garden, broken-decoder, current frame2/reference1, all families, actual CPU output descriptors",
+  "compiler": "GCC C++20 -O2 -DNDEBUG campaign, linked Release core",
+  "binary_sha256": "8b86d05bbf1db88e2ebee3c3e65fedee20b9938dfdca0e3094c63f194b67a68c",
+  "source_sha256": "c22735e733f7d4d636673234c7e1310cbda0ca7288c29a39a1559e79996e1cb8",
+  "cases": [
+    {
+      "count": 128,
+      "epoch_size": 16,
+      "render_and_search_ms": 702.023,
+      "serialize_ms": 0.598112,
+      "replay_ms": 11.0569,
+      "checkpoint_bytes": 81277,
+      "retained_genome_text_bytes": 207188,
+      "occupied_cells": 10,
+      "distinct_pixel_observations": 100,
+      "campaign_identity": "bf807a08ac15658728eccfdc98d08e1fc2115772fb45940cb2637c80749d827b",
+      "resume_exact": true
+    },
+    {
+      "count": 128,
+      "epoch_size": 1,
+      "render_and_search_ms": 923.436,
+      "serialize_ms": 0.59724,
+      "replay_ms": 50.4926,
+      "checkpoint_bytes": 80083,
+      "retained_genome_text_bytes": 207131,
+      "occupied_cells": 9,
+      "distinct_pixel_observations": 120,
+      "campaign_identity": "00b8df4f3ea76db6a16d5f9c29d9c3a17103b43824832cd78d5446a6dca5f4bd",
+      "resume_exact": true
+    },
+    {
+      "count": 1024,
+      "epoch_size": 64,
+      "render_and_search_ms": 6450.91,
+      "serialize_ms": 5.60487,
+      "replay_ms": 220.097,
+      "checkpoint_bytes": 627390,
+      "retained_genome_text_bytes": 1645821,
+      "occupied_cells": 15,
+      "distinct_pixel_observations": 849,
+      "campaign_identity": "1036d304e076d5468428e9b4d2b1213e2bef2ed6dc3ef95848862161b463e2c0",
+      "resume_exact": true
+    }
+  ],
+  "wall_seconds": 8.3891,
+  "maximum_rss_kib": 29248
+}
