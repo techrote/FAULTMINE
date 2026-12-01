@@ -43,7 +43,7 @@ function(faultmine_project_defaults target_name)
 
     if(MSVC)
         target_compile_options(${target_name} PRIVATE
-            /W4 /WX /permissive- /Zc:preprocessor /Zc:__cplusplus /EHsc)
+            /W4 /WX /permissive- /Zc:preprocessor /Zc:__cplusplus /EHsc /utf-8)
     else()
         target_compile_options(${target_name} PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()
@@ -72,6 +72,7 @@ add_library(faultmine_core STATIC
     src/core/renaissance_temporal.cpp
     src/core/renaissance_wave2_structural.cpp
     src/core/renaissance.cpp
+    src/core/research_recipes.cpp
     src/core/exploration.cpp
     src/core/exploration_campaign.cpp
     src/core/representation_bit_operators.cpp
@@ -96,6 +97,7 @@ add_library(faultmine_session STATIC
     src/app/project_fm013.cpp
     src/app/session_fm013.cpp
     src/app/session_exploration.cpp
+    src/app/score_authoring.cpp
     src/app/specimen_tray.cpp
     src/app/specimen_tray_lineage.cpp
 )
@@ -112,9 +114,9 @@ target_link_libraries(faultmine_session
 
 faultmine_project_defaults(faultmine_session)
 
-add_library(faultmine_research_io STATIC src/io/research_io.cpp)
+add_library(faultmine_research_io STATIC src/io/research_io.cpp src/io/score_review.cpp src/io/source_provenance.cpp)
 target_link_libraries(faultmine_research_io PUBLIC faultmine_core)
-target_include_directories(faultmine_research_io PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(faultmine_research_io PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 faultmine_project_defaults(faultmine_research_io)
 
 
@@ -144,6 +146,14 @@ if(BUILD_TESTING)
     target_link_libraries(faultmine_research_io_tests PRIVATE faultmine_research_io)
     faultmine_project_defaults(faultmine_research_io_tests)
     add_test(NAME research_bundle_contracts COMMAND faultmine_research_io_tests)
+    add_executable(faultmine_source_provenance_tests tests/source_provenance_tests.cpp)
+    target_link_libraries(faultmine_source_provenance_tests PRIVATE faultmine_research_io)
+    faultmine_project_defaults(faultmine_source_provenance_tests)
+    add_test(NAME generated_source_provenance_contracts COMMAND faultmine_source_provenance_tests)
+    add_executable(faultmine_score_authoring_tests tests/score_authoring_tests.cpp)
+    target_link_libraries(faultmine_score_authoring_tests PRIVATE faultmine_session)
+    faultmine_project_defaults(faultmine_score_authoring_tests)
+    add_test(NAME score_authoring_contracts COMMAND faultmine_score_authoring_tests)
 endif()
 
 add_executable(faultmine_foundry src/tools/foundry_cli.cpp)
@@ -151,6 +161,18 @@ set_target_properties(faultmine_foundry PROPERTIES OUTPUT_NAME "FAULTMINE-foundr
 target_include_directories(faultmine_foundry PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(faultmine_foundry PRIVATE faultmine_core faultmine_session)
 faultmine_project_defaults(faultmine_foundry)
+
+add_executable(faultmine_score src/tools/score_cli.cpp)
+set_target_properties(faultmine_score PROPERTIES OUTPUT_NAME "FAULTMINE-score")
+target_include_directories(faultmine_score PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(faultmine_score PRIVATE faultmine_research_io)
+faultmine_project_defaults(faultmine_score)
+
+add_executable(faultmine_explore src/tools/explore_cli.cpp)
+set_target_properties(faultmine_explore PROPERTIES OUTPUT_NAME "FAULTMINE-explore")
+target_include_directories(faultmine_explore PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(faultmine_explore PRIVATE faultmine_research_io faultmine_session)
+faultmine_project_defaults(faultmine_explore)
 
 # The supported application remains Windows/MSVC. This explicit target executes
 # the identical CPU core and model tests in cloud Linux without replacing WIC.
@@ -189,6 +211,11 @@ target_link_libraries(faultmine_wic
 )
 
 faultmine_project_defaults(faultmine_wic)
+
+target_compile_definitions(faultmine_score PRIVATE FAULTMINE_NATIVE_WIC=1)
+target_link_libraries(faultmine_score PRIVATE faultmine_wic)
+target_compile_definitions(faultmine_explore PRIVATE FAULTMINE_NATIVE_WIC=1)
+target_link_libraries(faultmine_explore PRIVATE faultmine_wic)
 
 add_library(faultmine_laboratory_host STATIC
     src/platform/win32/laboratory_worker_host.cpp
@@ -274,6 +301,7 @@ target_link_libraries(faultmine
         faultmine_session
         faultmine_export
         faultmine_d3d11
+        faultmine_research_io
         user32
         gdi32
         comdlg32
@@ -374,6 +402,8 @@ install(TARGETS
     faultmine_lab
     faultmine_lab_worker
     faultmine_foundry
+    faultmine_score
+    faultmine_explore
     RUNTIME DESTINATION .
 )
 install(FILES README.md DESTINATION .)

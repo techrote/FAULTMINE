@@ -103,6 +103,20 @@ bool selected(const ImageBuffer& input, const std::uint64_t x, const std::uint64
 }
 void apply_mask(const ImageBuffer& input, ImageBuffer& output, const Mask& mask, const RootSeed seed, const InstanceId id) {
     if (mask.mode == "all" && !mask.invert) return;
+    if (mask.mode == "noise" && mask.scale > 1U) {
+        // The named entropy address is constant over each mask cell. Evaluate
+        // it once, then restore unselected row spans; no pixel meaning changes.
+        for (std::uint64_t y = 0U; y < input.height; y += mask.scale) for (std::uint64_t x = 0U; x < input.width; x += mask.scale) {
+            if (selected(input, x, y, mask, seed, id)) continue;
+            const auto bytes = static_cast<std::size_t>(std::min(mask.scale, static_cast<std::uint64_t>(input.width) - x) * 4U);
+            const auto end = std::min(y + mask.scale, static_cast<std::uint64_t>(input.height));
+            for (auto row = y; row < end; ++row) {
+                const auto p = pixel_offset(input, x, row);
+                std::copy_n(input.bytes.data() + p, bytes, output.bytes.data() + p);
+            }
+        }
+        return;
+    }
     for (std::uint64_t y = 0U; y < input.height; ++y) for (std::uint64_t x = 0U; x < input.width; ++x) {
         if (!selected(input, x, y, mask, seed, id)) {
             const auto p = pixel_offset(input, x, y);
@@ -287,36 +301,50 @@ std::optional<std::string> chroma_reconstruction(const ImageBuffer& input, Image
         }
         grid[static_cast<std::size_t>(by * columns + bx)] = {static_cast<std::int32_t>(sum_co / count), static_cast<std::int32_t>(sum_cg / count)};
     }
-    const auto read = [&](const std::int64_t x, const std::int64_t y, const bool co) -> std::int64_t {
-        const auto sx = resolve_logical_index(x, columns, boundary), sy = resolve_logical_index(y, rows, boundary);
-        if (!sx || !sy) return 0;
-        const auto& value = grid[static_cast<std::size_t>(*sy * columns + *sx)];
-        return co ? value.co : value.cg;
+    struct Axis { std::optional<std::uint64_t> first, second; std::int64_t fraction{}; };
+    const bool linear = reconstruction == "linear";
+    const auto axis = [&](const std::int64_t coordinate, const std::uint64_t block, const std::uint64_t extent) {
+        if (!linear) {
+            const auto index = resolve_logical_index(floor_div(coordinate, static_cast<std::int64_t>(block)), extent, boundary);
+            return Axis{index, index, 0};
+        }
+        // Block-centered Q8, including negative/partial-edge coordinates.
+        const auto q = floor_div((2 * coordinate + 1 - static_cast<std::int64_t>(block)) * 256, static_cast<std::int64_t>(2U * block));
+        const auto i = floor_div(q, 256);
+        return Axis{resolve_logical_index(i, extent, boundary), resolve_logical_index(i + 1, extent, boundary), q - i * 256};
     };
-    const auto sample = [&](const std::int64_t x, const std::int64_t y, const bool co) {
-        if (reconstruction == "nearest") return read(floor_div(x, static_cast<std::int64_t>(block_width)), floor_div(y, static_cast<std::int64_t>(block_height)), co);
-        // Chroma averages lie at block centers. Q8 floor is defined explicitly
-        // for negative coordinates and partial edge blocks use the same lattice.
-        const auto qx = floor_div((2 * x + 1 - static_cast<std::int64_t>(block_width)) * 256, static_cast<std::int64_t>(2U * block_width));
-        const auto qy = floor_div((2 * y + 1 - static_cast<std::int64_t>(block_height)) * 256, static_cast<std::int64_t>(2U * block_height));
-        const auto ix = floor_div(qx, 256), iy = floor_div(qy, 256), fx = qx - ix * 256, fy = qy - iy * 256;
-        const auto value = read(ix, iy, co) * (256 - fx) * (256 - fy) + read(ix + 1, iy, co) * fx * (256 - fy) +
-                           read(ix, iy + 1, co) * (256 - fx) * fy + read(ix + 1, iy + 1, co) * fx * fy;
+    const auto sample = [&](const Axis& x, const Axis& y, const bool co) {
+        const auto read = [&](const std::optional<std::uint64_t>& sx, const std::optional<std::uint64_t>& sy) -> std::int64_t {
+            if (!sx || !sy) return 0;
+            const auto& value = grid[static_cast<std::size_t>(*sy * columns + *sx)];
+            return co ? value.co : value.cg;
+        };
+        if (!linear) return read(x.first, y.first);
+        const auto value = read(x.first, y.first) * (256 - x.fraction) * (256 - y.fraction) +
+                           read(x.second, y.first) * x.fraction * (256 - y.fraction) +
+                           read(x.first, y.second) * (256 - x.fraction) * y.fraction +
+                           read(x.second, y.second) * x.fraction * y.fraction;
         return value / 65536;
     };
-    for (std::uint64_t y = 0U; y < input.height; ++y) for (std::uint64_t x = 0U; x < input.width; ++x) {
-        const auto p = pixel_offset(input, x, y);
-        auto value = to_ycocg(input, p);
-        value.co = (sample(static_cast<std::int64_t>(x) + co_dx, static_cast<std::int64_t>(y) + co_dy, true) / static_cast<std::int64_t>(quant) * static_cast<std::int64_t>(quant) * gain) / 256;
-        value.cg = (sample(static_cast<std::int64_t>(x) + cg_dx, static_cast<std::int64_t>(y) + cg_dy, false) / static_cast<std::int64_t>(quant) * static_cast<std::int64_t>(quant) * gain) / 256;
-        if (order == "swap") std::swap(value.co, value.cg);
-        else if (order == "co-as-y") std::swap(value.y, value.co);
-        else if (order == "cg-as-y") std::swap(value.y, value.cg);
-        const auto t = value.y - floor_div(value.cg, 2);
-        const auto blue = t - floor_div(value.co, 2);
-        output.bytes[p] = clamp_byte(blue + value.co);
-        output.bytes[p + 1U] = clamp_byte(t + value.cg);
-        output.bytes[p + 2U] = clamp_byte(blue);
+    for (std::uint64_t y = 0U; y < input.height; ++y) {
+        // Vertical coordinates and boundary checks are identical across a row.
+        // Hoisting them also avoids resolving each of four sample corners twice.
+        const auto co_y = axis(static_cast<std::int64_t>(y) + co_dy, block_height, rows);
+        const auto cg_y = axis(static_cast<std::int64_t>(y) + cg_dy, block_height, rows);
+        for (std::uint64_t x = 0U; x < input.width; ++x) {
+            const auto p = pixel_offset(input, x, y);
+            auto value = to_ycocg(input, p);
+            value.co = (sample(axis(static_cast<std::int64_t>(x) + co_dx, block_width, columns), co_y, true) / static_cast<std::int64_t>(quant) * static_cast<std::int64_t>(quant) * gain) / 256;
+            value.cg = (sample(axis(static_cast<std::int64_t>(x) + cg_dx, block_width, columns), cg_y, false) / static_cast<std::int64_t>(quant) * static_cast<std::int64_t>(quant) * gain) / 256;
+            if (order == "swap") std::swap(value.co, value.cg);
+            else if (order == "co-as-y") std::swap(value.y, value.co);
+            else if (order == "cg-as-y") std::swap(value.y, value.cg);
+            const auto t = value.y - floor_div(value.cg, 2);
+            const auto blue = t - floor_div(value.co, 2);
+            output.bytes[p] = clamp_byte(blue + value.co);
+            output.bytes[p + 1U] = clamp_byte(t + value.cg);
+            output.bytes[p + 2U] = clamp_byte(blue);
+        }
     }
     apply_mask(input, output, mask, seed, instance.instance_id);
     return std::nullopt;

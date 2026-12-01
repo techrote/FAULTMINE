@@ -428,6 +428,125 @@ void test_resource_preflight_and_bad_executors(FaultRegistry& registry) {
     expect(validate_score(declared, registry.schema_registry()).has_value(), "declared source bank over256MiB rejected without pixel allocation");
 }
 
+void test_cursor_reference_parity(const FaultRegistry& registry) {
+    const std::vector<ImageBuffer> sources{patterned(0U), patterned(1U), patterned(2U)};
+    const auto score = evolving_score(sources);
+    auto caller_sources = sources; auto caller_score = score; auto caller_registry = registry;
+    auto made = create_score_cursor(caller_score, caller_sources, caller_registry);
+    expect(made.ok(), "cursor prepares immutable finite plans");
+    if (!made.ok()) { std::cerr << made.error->message << '\n'; return; }
+    auto& cursor = *made.cursor;
+    caller_sources[0U].bytes[0U] ^= 255U; caller_score.keyframes[0U].genome.root_seed.value ^= 1U;
+    MutationMetadata changed_metadata; changed_metadata.domain = MutationDomain::bitmask;
+    expect(caller_registry.schema_registry().update_mutation_metadata(kFaultCodecPrediction, "vector_radius", changed_metadata), "caller registry can change independently");
+    expect(cursor.identity() == score_identity_hex(score) && cursor.sources()[0U] == sources[0U], "caller source/score mutation cannot change cursor-owned copies");
+    expect(!cursor.current_frame() && cursor.frame_plan(24U) == nullptr, "new cursor has no rendered frame and rejects an out-of-range plan");
+    for (std::uint64_t frame = 0U; frame < score.frame_count; ++frame) {
+        const auto incremental = cursor.next();
+        const auto reference = render_score_at_frame(score, sources, registry, frame);
+        expect(incremental.ok() && reference.ok() && *incremental.image == *reference.image, "every incremental score frame equals reference replay bytes");
+        expect(incremental.ok() && reference.ok() && serialize_score_frame_receipt(*incremental.receipt) == serialize_score_frame_receipt(*reference.receipt), "every incremental frame has exact reference receipt");
+        const auto evaluated = evaluate_score_frame(score, registry.schema_registry(), frame);
+        const auto* plan = cursor.frame_plan(frame);
+        expect(evaluated.ok() && plan != nullptr && plan->genome == evaluated.plan->genome && plan->source_index == evaluated.plan->source_index &&
+            plan->source_cue_frame == evaluated.plan->source_cue_frame && plan->reset_all_history == evaluated.plan->reset_all_history && plan->reset_operators == evaluated.plan->reset_operators,
+            "immutable prepared frame plan equals public reference evaluation");
+    }
+    expect(cursor.stats().executed_ticks == 24U, "sequential playback executes24 ticks rather than300 replay-prefix ticks");
+    expect(!cursor.next().ok() && cursor.current_frame() == 23U, "past-end next preserves valid cursor state");
+    const auto same = cursor.seek(23U);
+    expect(same.ok() && cursor.stats().executed_ticks == 24U, "same-frame seek reuses cached canonical result");
+    std::uint64_t expected_ticks = 24U; std::uint64_t previous = 23U;
+    for (const std::uint64_t frame : {3U, 17U, 6U, 6U, 19U, 0U, 23U}) {
+        expected_ticks += frame < previous ? frame + 1U : frame - previous;
+        const auto replay = cursor.seek(frame); const auto reference = render_score_at_frame(score, sources, registry, frame);
+        expect(replay.ok() && reference.ok() && *replay.image == *reference.image &&
+            serialize_score_frame_receipt(*replay.receipt) == serialize_score_frame_receipt(*reference.receipt), "shuffled cursor seeks preserve full score history and receipt");
+        expect(cursor.stats().executed_ticks == expected_ticks, "cursor executes only required missing or reset replay ticks");
+        previous = frame;
+    }
+    const auto saved = cursor.seek(23U);
+    cursor.reset();
+    expect(!cursor.current_frame(), "explicit cursor reset clears output position");
+    const auto initial = cursor.next();
+    const auto original = render_score_at_frame(score, sources, registry, 23U);
+    expect(initial.ok() && initial.receipt->frame_index == 0U, "next after explicit reset returns frame0");
+    expect(saved.ok() && original.ok() && *saved.image == *original.image, "returned cursor image owns pixels independently of later reset");
+    expect(!cursor.seek(std::numeric_limits<std::uint64_t>::max()).ok() && cursor.current_frame() == 0U, "invalid cursor seek leaves committed state unchanged");
+}
+
+void test_cursor_cancellation_and_recovery(const FaultRegistry& registry) {
+    const std::vector<ImageBuffer> sources{patterned(0U), patterned(1U), patterned(2U)};
+    const auto score = evolving_score(sources); auto made = create_score_cursor(score, sources, registry);
+    expect(made.ok(), "cancellation test cursor creates"); if (!made.ok()) return;
+    auto& cursor = *made.cursor;
+    const auto cancelled = cursor.render_sequence(4U, 12U,
+        [](const ScoreFrameReceipt& receipt, const ImageBuffer&) { return receipt.frame_index != 6U; });
+    expect(cancelled.ok() && cancelled.cancelled && cancelled.delivered_frames == 3U && cursor.current_frame() == 6U,
+        "cursor cancellation retains the last delivered canonical frame and history");
+    expect(cursor.stats().executed_ticks == 7U, "cursor cancellation never executes after requested stop");
+    const auto resumed = cursor.render_sequence(6U, 10U,
+        [&](const ScoreFrameReceipt& receipt, const ImageBuffer& image) {
+            const auto reference = render_score_at_frame(score, sources, registry, receipt.frame_index);
+            expect(reference.ok() && *reference.image == image, "cached-first resume matches reference sequence"); return true;
+        });
+    expect(resumed.ok() && resumed.delivered_frames == 4U && cursor.stats().executed_ticks == 10U,
+        "resume may redeliver cached frame without repeating its tick");
+    const auto backward = cursor.render_sequence(2U, 5U,
+        [&](const ScoreFrameReceipt& receipt, const ImageBuffer& image) {
+            const auto reference = render_score_at_frame(score, sources, registry, receipt.frame_index);
+            expect(reference.ok() && *reference.image == image, "backward sequence request rebuilds correct changing history"); return true;
+        });
+    expect(backward.ok() && backward.delivered_frames == 3U && cursor.stats().executed_ticks == 15U,
+        "backward sequence executes full bounded warmup");
+    const auto reentrant = cursor.render_sequence(5U, 6U,
+        [&](const ScoreFrameReceipt&, const ImageBuffer&) {
+            expect(!cursor.seek(0U).ok(), "reentrant cursor seek is rejected before state mutation");
+            bool caught = false;
+            try { cursor.reset(); } catch (const std::logic_error&) { caught = true; }
+            expect(caught, "reentrant cursor reset cannot invalidate callback references"); return true;
+        });
+    expect(reentrant.ok() && cursor.current_frame() == 5U, "caught reentrancy failures preserve callback frame");
+    bool callback_threw = false;
+    try {
+        static_cast<void>(cursor.render_sequence(6U, 8U,
+            [](const ScoreFrameReceipt&, const ImageBuffer&) -> bool { throw std::runtime_error("simulated output writer failure"); }));
+    } catch (const std::runtime_error&) { callback_threw = true; }
+    expect(callback_threw && !cursor.current_frame(), "callback exception discards private replay state and unlocks cursor");
+    const auto recovered = cursor.seek(6U); const auto reference = render_score_at_frame(score, sources, registry, 6U);
+    expect(recovered.ok() && reference.ok() && *recovered.image == *reference.image, "cursor can recover exact reference state after callback exception");
+
+    const std::vector<ImageBuffer> tiny{solid(0U), solid(80U), solid(160U)};
+    Genome good; good.operators.push_back(feedback(1U));
+    OperatorInstance xor_op; xor_op.instance_id = {1U, 2U}; xor_op.type_id = "fault.byte-xor";
+    xor_op.parameters = {{"mask", std::uint64_t{1U}}, {"channels", std::string{"rgb"}}}; good.operators.push_back(xor_op);
+    Genome bad = good; bad.operators[1U].parameters["mask"] = std::uint64_t{999U};
+    auto failing_score = score_for(tiny, good, 3U); failing_score.keyframes.push_back({2U, bad, ScoreTransition::hold});
+    failing_score.source_cues.front().source_indices = {0U, 1U, 2U};
+    auto failing = create_score_cursor(failing_score, tiny, registry);
+    expect(failing.ok(), "executor semantic failures remain distinct from generic schema/preflight");
+    if (failing.ok()) {
+        const auto partial = failing.cursor->render_sequence(0U, 3U,
+            [](const ScoreFrameReceipt&, const ImageBuffer&) { return true; });
+        expect(!partial.ok() && partial.delivered_frames == 2U && partial.error->frame_index == 2U && !failing.cursor->current_frame(),
+            "failed tick discards partial per-operator history and reports truthful delivered count");
+        const auto retry = failing.cursor->seek(1U);
+        expect(retry.ok() && retry.image->bytes[0U] == 41U, "retry after later operator failure cannot inherit partially updated feedback state");
+    }
+}
+
+void test_cursor_plan_limits(const FaultRegistry& registry) {
+    const std::vector<ImageBuffer> sources{solid(0U)};
+    Genome large;
+    for (std::uint64_t i = 0U; i < 64U; ++i) large.operators.push_back(feedback(i));
+    const auto score = score_for(sources, large, 2048U);
+    const auto cursor = create_score_cursor(score, sources, registry);
+    expect(!cursor.ok() && cursor.error->code == ScoreErrorCode::resource_limit, "cursor plans obey explicit total operator-object ceiling");
+    expect(render_score_at_frame(score, sources, registry, 0U).ok(), "reference API remains available for affordable prefixes beyond cursor plan limits");
+    auto damaged = sources; damaged[0U].bytes[0U] ^= 1U;
+    expect(!create_score_cursor(score, damaged, registry).ok(), "cursor rejects altered source bank before preparing playback");
+}
+
 }  // namespace
 
 int main() {
@@ -442,6 +561,9 @@ int main() {
     test_strict_json_and_tampering(registry);
     test_identity_vectors_and_set_order(registry);
     test_resource_preflight_and_bad_executors(registry);
+    test_cursor_reference_parity(registry);
+    test_cursor_cancellation_and_recovery(registry);
+    test_cursor_plan_limits(registry);
     if (failures != 0) { std::cerr << failures << " authored score failures\n"; return 1; }
     std::cout << "FAULTMINE authored score contracts passed\n";
     return 0;

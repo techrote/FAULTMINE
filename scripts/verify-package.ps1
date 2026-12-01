@@ -27,6 +27,8 @@ try {
         'FAULTMINE-lab.exe',
         'FAULTMINE-lab-worker.exe',
         'FAULTMINE-foundry.exe',
+        'FAULTMINE-score.exe',
+        'FAULTMINE-explore.exe',
         'Run FAULTMINE.cmd',
         'PORTABLE.txt',
         'README.md',
@@ -65,7 +67,7 @@ try {
     if (-not $dumpbin) {
         throw 'Unable to locate x64 dumpbin.exe.'
     }
-    foreach ($exe in @('FAULTMINE.exe', 'FAULTMINE-render.exe', 'FAULTMINE-batch.exe', 'FAULTMINE-lab.exe', 'FAULTMINE-lab-worker.exe', 'FAULTMINE-foundry.exe')) {
+    foreach ($exe in @('FAULTMINE.exe', 'FAULTMINE-render.exe', 'FAULTMINE-batch.exe', 'FAULTMINE-lab.exe', 'FAULTMINE-lab-worker.exe', 'FAULTMINE-foundry.exe', 'FAULTMINE-score.exe', 'FAULTMINE-explore.exe')) {
         $dependencies = (& $dumpbin /dependents (Join-Path $root $exe)) -join "`n"
         if ($dependencies -match '(?im)^\s*(VCRUNTIME|MSVCP|CONCRT)[^\s]*\.dll\s*$') {
             throw "$exe unexpectedly depends on the dynamic MSVC runtime; v1 portable builds must use /MT."
@@ -82,6 +84,15 @@ try {
         if ($workflow.ExitCode -ne 0) {
             throw "Packaged open/edit/lineage/save/reopen/export/temporal self-test failed with exit code $($workflow.ExitCode)."
         }
+        $score = Start-Process -FilePath '.\FAULTMINE.exe' -ArgumentList '--score-self-test' -Wait -PassThru
+        if ($score.ExitCode -ne 0) {
+            if (Test-Path score-ui-self-test.txt) { Get-Content score-ui-self-test.txt }
+            throw "Packaged authored score workflow failed with exit code $($score.ExitCode)."
+        }
+        & .\FAULTMINE-score.exe --help
+        if ($LASTEXITCODE -ne 0) { throw 'Packaged score CLI failed to start.' }
+        & .\FAULTMINE-explore.exe --help
+        if ($LASTEXITCODE -ne 0) { throw 'Packaged exploration CLI failed to start.' }
     }
     finally {
         Pop-Location

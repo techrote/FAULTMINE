@@ -91,6 +91,16 @@ void wavelet_contract() {
     // Hand-derived odd-length 5/3 vector: low=[3,30,102], high=[-5,23].
     expect(reds(render(odd_row, instance)) == std::vector<std::uint8_t>({3U,16U,30U,66U,102U}), "odd 5/3 lowpass reconstruction matches independent lifting vector");
     expect(reds(render(greys(1U, 5U, {5U,10U,25U,80U,90U}), instance)) == std::vector<std::uint8_t>({3U,16U,30U,66U,102U}), "vertical odd 5/3 symmetric extension matches row contract");
+    instance.parameters["levels"] = U{2};
+    const auto nested = greys(5U,1U,{55U,60U,75U,130U,140U});
+    // Two-level uncentered coefficients are [42,141,-22,-5,23]. These
+    // separate vectors distinguish finest/coarsest damage from a roundtrip.
+    expect(reds(render(nested,instance)) == std::vector<std::uint8_t>({42U,66U,91U,116U,141U}), "nested odd wavelet removes every selected detail level exactly");
+    instance.parameters["active_levels"] = S{"coarsest"};
+    expect(reds(render(nested,instance)) == std::vector<std::uint8_t>({44U,60U,86U,130U,129U}), "coarsest-only routing retains finer residuals under explicit inverse order");
+    instance.parameters["active_levels"] = S{"finest"};
+    expect(reds(render(nested,instance)) == std::vector<std::uint8_t>({53U,66U,80U,116U,152U}), "finest-only routing leaves deeper decomposition reversible");
+    instance.parameters["active_levels"] = S{"all"}; instance.parameters["levels"] = U{1};
     instance.parameters["gain_256"] = I{256};
     instance.parameters["routing"] = S{"cycle"};
     const auto square = greys(2U, 2U, {10U,30U,50U,90U});
@@ -222,6 +232,72 @@ std::optional<I> reference_boundary(I value, const I extent, const S& boundary) 
     value %= extent;
     return value < 0 ? value + extent : value;
 }
+// Independent on-demand chroma oracle: no precomputed grid or shared sampling
+// coordinates. Every requested block average is reconstructed from source RGB.
+ImageBuffer chroma_oracle(const ImageBuffer& input, const OperatorInstance& instance) {
+    const auto bw = static_cast<I>(std::get<U>(instance.parameters.at("block_width")));
+    const auto bh = static_cast<I>(std::get<U>(instance.parameters.at("block_height")));
+    const auto columns = (static_cast<I>(input.width)+bw-1)/bw, rows = (static_cast<I>(input.height)+bh-1)/bh;
+    const auto boundary = std::get<S>(instance.parameters.at("boundary"));
+    const auto order = std::get<S>(instance.parameters.at("plane_order"));
+    const auto quant = static_cast<I>(std::get<U>(instance.parameters.at("chroma_quant")));
+    const auto gain = std::get<I>(instance.parameters.at("chroma_gain_256"));
+    const bool linear = std::get<S>(instance.parameters.at("reconstruction")) == "linear";
+    const auto transform = [&](const I x, const I y) {
+        const auto p = static_cast<std::size_t>((y*input.width+x)*4);
+        const I co = static_cast<I>(input.bytes[p])-input.bytes[p+2U];
+        const I t = input.bytes[p+2U]+reference_floor(co,2);
+        const I cg = input.bytes[p+1U]-t;
+        return std::array<I,3U>{t+reference_floor(cg,2),co,cg};
+    };
+    const auto block = [&](const I column, const I row, const std::size_t lane) {
+        const auto bx = reference_boundary(column,columns,boundary), by = reference_boundary(row,rows,boundary);
+        if (!bx || !by) return I{0};
+        I sum = 0, count = 0;
+        for (I y = *by*bh; y < std::min((*by+1)*bh,static_cast<I>(input.height)); ++y) {
+            for (I x = *bx*bw; x < std::min((*bx+1)*bw,static_cast<I>(input.width)); ++x) { sum += transform(x,y)[lane]; ++count; }
+        }
+        return sum/count;
+    };
+    const auto sample = [&](const I x, const I y, const std::size_t lane) {
+        if (!linear) return block(reference_floor(x,bw),reference_floor(y,bh),lane);
+        const I qx = reference_floor((2*x+1-bw)*128,bw), qy = reference_floor((2*y+1-bh)*128,bh);
+        const I left = reference_floor(qx,256), top = reference_floor(qy,256), fx = qx-left*256, fy = qy-top*256;
+        I total = 0;
+        for (I dy = 0; dy <= 1; ++dy) for (I dx = 0; dx <= 1; ++dx)
+            total += block(left+dx,top+dy,lane)*(dx==0?256-fx:fx)*(dy==0?256-fy:fy);
+        return total/65536;
+    };
+    auto output = input;
+    for (I y = 0; y < input.height; ++y) for (I x = 0; x < input.width; ++x) {
+        auto value = transform(x,y);
+        value[1] = sample(x+std::get<I>(instance.parameters.at("co_dx")),y+std::get<I>(instance.parameters.at("co_dy")),1U)/quant*quant*gain/256;
+        value[2] = sample(x+std::get<I>(instance.parameters.at("cg_dx")),y+std::get<I>(instance.parameters.at("cg_dy")),2U)/quant*quant*gain/256;
+        if (order == "swap") std::swap(value[1],value[2]);
+        if (order == "co-as-y") std::swap(value[0],value[1]);
+        if (order == "cg-as-y") std::swap(value[0],value[2]);
+        const I t = value[0]-reference_floor(value[2],2), blue = t-reference_floor(value[1],2);
+        const std::array<I,3U> rgb{blue+value[1],t+value[2],blue};
+        const auto p = static_cast<std::size_t>((y*input.width+x)*4);
+        for (std::size_t c = 0U; c < 3U; ++c) output.bytes[p+c] = static_cast<std::uint8_t>(std::clamp<I>(rgb[c],0,255));
+    }
+    return output;
+}
+void chroma_oracle_contract() {
+    const auto source = fixture(7U,5U);
+    auto instance = op(kFaultChromaReconstruction);
+    for (const S boundary : {"wrap","clamp","fill"}) for (const S method : {"nearest","linear"}) {
+        for (const S order : {"normal","swap","co-as-y","cg-as-y"}) for (const U size : {1U,3U,32U}) for (const I sign : {-1,1}) {
+            instance.parameters["boundary"] = boundary; instance.parameters["reconstruction"] = method;
+            instance.parameters["plane_order"] = order;
+            instance.parameters["block_width"] = size; instance.parameters["block_height"] = U{2};
+            instance.parameters["co_dx"] = -sign; instance.parameters["co_dy"] = 2*sign;
+            instance.parameters["cg_dx"] = 3*sign; instance.parameters["cg_dy"] = -sign;
+            instance.parameters["chroma_gain_256"] = 319*sign; instance.parameters["chroma_quant"] = U{9};
+            expect(render(source,instance) == chroma_oracle(source,instance), "chroma reconstruction matches independent on-demand signed-grid oracle");
+        }
+    }
+}
 // Recompute a dense 3x3 Sobel convolution at every addressed field center.
 // This has no cached field, and uses independent boundary/floor helpers.
 ImageBuffer contour_oracle(const ImageBuffer& input, const OperatorInstance& instance) {
@@ -293,6 +369,26 @@ void contour_contract() {
 }
 
 const std::array<std::string_view,4U> types{kFaultWaveletBands,kFaultScanPredictor,kFaultChromaReconstruction,kFaultContourAdvection};
+void default_golden_contract() {
+    const auto source = fixture(17U,13U);
+    expect(source_identity_hex(source) == "a43cd6551fe32ac18a6fa2de4619f516df788a7df89d1122103693afd4465990", "frozen odd RGBA source identity");
+    const std::array<std::string_view,4U> genomes{
+        "4c38b6a61eae2dd7af13f483a488b3c41a23268f7c847a3f0f0f3f9e0e779d5c",
+        "cd959d686a18e68a7c2367642a4c445f13b832b701e6b4a8fff07e8850afe21c",
+        "ac0fdc013cebf357cb534cff0fd473bd24a0ed47b7770f3f6b483e46ddcea635",
+        "9f30adba1685eaf43da15fee435d5f1f17f515974d37bac18847375a10128c9d"};
+    const std::array<std::string_view,4U> pixels{
+        "7fe0f9eb793cc13030ab769357ddbc8dd80e074429c5af3c6d9798d688096ef0",
+        "ad5e7c1c70846ebe31c6bdcbf5b77f946958650cd57c3027471cb8e6f4403f57",
+        "cf2b203ca3e5df6727a2b4a8520fd11e418eae04d24a4ed7e0e6c28858440126",
+        "3eeaeb8a6d50708c10fdafa45f9e06ba545e4ae157a9e24e11bbcb627749e492"};
+    for (std::size_t i = 0U; i < types.size(); ++i) {
+        const auto instance = op(types[i]);
+        Genome genome;genome.root_seed={0x0123456789abcdefULL};genome.operators={instance};
+        expect(genome_identity_hex(genome) == genomes[i], "frozen explicit starting recipe identity");
+        expect(source_identity_hex(render(source,instance)) == pixels[i], "frozen version-1 wave2 output identity");
+    }
+}
 void mask_contract() {
     const auto source = fixture(11U,7U);
     for (const auto type : types) {
@@ -316,8 +412,24 @@ void mask_contract() {
                 expect(luminance.bytes[p+c] == (in_luma?full:source).bytes[p+c], "luma mask reads immutable input, including for recursive reconstruction");
             }
         }
-        instance.parameters["mask_mode"] = S{"noise"}; instance.parameters["mask_scale"] = U{1};
-        expect(render(source,instance) == render(source,instance), "named mask entropy replays without hidden consumption");
+        instance.parameters["mask_mode"] = S{"noise"};
+        for (const U scale : {1U, 2U, 3U, 7U, 16U, 256U}) for (const U threshold : {0U, 127U, 255U}) for (const bool invert : {false, true}) {
+            instance.parameters["mask_scale"] = scale;
+            instance.parameters["mask_threshold"] = threshold;
+            instance.parameters["mask_invert"] = invert;
+            auto expected = source;
+            for (std::size_t p = 0U; p < source.bytes.size(); p += 4U) {
+                const U x = (p / 4U) % source.width, y = (p / 4U) / source.width;
+                const std::array<U, 3U> words{x / scale, y / scale, scale};
+                const auto entropy = derive_stream_seed({0x0123456789abcdefULL}, instance.instance_id,
+                    "renaissance-spatial-mask-v1", words);
+                if (((entropy & 255U) <= threshold) != invert) {
+                    for (std::size_t c = 0U; c < 4U; ++c) expected.bytes[p + c] = full.bytes[p + c];
+                }
+            }
+            expect(render(source,instance) == expected,
+                "cell-batched noise masks equal independent per-pixel entropy with odd edges, inversion and full RGBA preservation");
+        }
     }
 }
 void schema_and_bounds_contract() {
@@ -402,7 +514,9 @@ int main() {
         wavelet_contract();
         predictor_contract();
         chroma_contract();
+        chroma_oracle_contract();
         contour_contract();
+        default_golden_contract();
         mask_contract();
         schema_and_bounds_contract();
     } catch (const std::exception& error) {

@@ -14,6 +14,11 @@ LRESULT temporal_call_window_proc(WNDPROC previous, HWND window, UINT message, W
 
 #include "faultmine/export.hpp"
 #include "faultmine/renaissance.hpp"
+#include "faultmine/research_recipes.hpp"
+#include "faultmine/score.hpp"
+#include "faultmine/score_authoring.hpp"
+#include "faultmine/score_review.hpp"
+#include "faultmine/source_lab.hpp"
 
 #include <algorithm>
 #include <array>
@@ -22,11 +27,16 @@ LRESULT temporal_call_window_proc(WNDPROC previous, HWND window, UINT message, W
 #include <cwchar>
 #include <filesystem>
 #include <limits>
+#include <memory>
+#include <optional>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
 namespace faultmine::platform::win32 {
 namespace {
+
+void install_score_menu(MainWindow& owner,HMENU research);
 
 constexpr UINT kTemporalTimerId = 0xFA11U;
 constexpr UINT kCommandTemporalPlay = 1601U;
@@ -131,7 +141,9 @@ LRESULT CALLBACK frame_range_proc(
     MainWindow& owner,
     const std::uint64_t initial_begin,
     std::uint64_t& begin,
-    std::uint64_t& end_exclusive) {
+    std::uint64_t& end_exclusive,
+    const std::optional<std::uint64_t> initial_end = std::nullopt,
+    const wchar_t* caption = L"Export frame sequence") {
     WNDCLASSEXW window_class{};
     window_class.cbSize = static_cast<UINT>(sizeof(window_class));
     window_class.lpfnWndProc = frame_range_proc;
@@ -144,9 +156,9 @@ LRESULT CALLBACK frame_range_proc(
 
     FrameRangePromptState state;
     state.begin = initial_begin;
-    state.end_exclusive = initial_begin > std::numeric_limits<std::uint64_t>::max() - 60U
+    state.end_exclusive = initial_end.value_or(initial_begin > std::numeric_limits<std::uint64_t>::max() - 60U
         ? std::numeric_limits<std::uint64_t>::max()
-        : initial_begin + 60U;
+        : initial_begin + 60U);
     if (state.end_exclusive <= state.begin) return false;
 
     RECT owner_rect{};
@@ -160,7 +172,7 @@ LRESULT CALLBACK frame_range_proc(
     HWND prompt = CreateWindowExW(
         WS_EX_DLGMODALFRAME,
         kRangeWindowClass,
-        L"Export frame sequence",
+        caption,
         WS_CAPTION | WS_SYSMENU | WS_POPUP | WS_VISIBLE,
         x, y, width, height,
         owner.hwnd_, nullptr, owner.instance_, &state);
@@ -284,6 +296,7 @@ void install_temporal_ui(MainWindow& owner) {
     AppendMenuW(g_temporal_ui.export_menu, MF_STRING, kCommandExportOverwrite, L"Allow explicit &overwrite");
     AppendMenuW(owner.menu_, MF_POPUP, reinterpret_cast<UINT_PTR>(g_temporal_ui.export_menu), L"E&xport");
     sync_export_menu_checks();
+    install_score_menu(owner,research);
     DrawMenuBar(owner.hwnd_);
 
     constexpr UINT modifiers = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT;
@@ -661,3 +674,5 @@ LRESULT temporal_call_window_proc(
 }
 
 }  // namespace faultmine::platform::win32
+
+#include "score_ui.inl"

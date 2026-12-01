@@ -1,0 +1,535 @@
+#!/usr/bin/env python3
+"""Bounded end-to-end qualification for FAULTMINE-score and FAULTMINE-explore.
+
+Only task-owned temporary fixtures are written. The standard-library verifier
+independently reconstructs pixels, descriptors and identity bindings. Native
+verify commands perform fresh CPU replay and must leave all package files intact.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+REPOSITORY = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location(
+    "faultmine_review", REPOSITORY / "scripts" / "verify-research-review.py")
+REVIEW = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(REVIEW)
+
+
+def check(condition, message):
+    if not condition:
+        raise AssertionError(message)
+
+
+def snapshot(directory):
+    return {
+        str(path.relative_to(directory)).replace("\\", "/"): {
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "bytes": path.stat().st_size,
+            "mtime_ns": path.stat().st_mtime_ns,
+        }
+        for path in sorted(directory.rglob("*")) if path.is_file()
+    }
+
+
+def contents(directory):
+    return {name: (item["sha256"], item["bytes"])
+            for name, item in snapshot(directory).items()}
+
+
+def input_bmp(path, variant):
+    width, height = 32, 24
+    rgba = bytearray()
+    for y in range(height):
+        for x in range(width):
+            rgba.extend(((x * 9 + y * 3 + variant * 83) % 256,
+                         (x * 2 + y * 7 + variant * 47) % 256,
+                         (x * y + variant * 109) % 256, 255))
+    output = bytearray(REVIEW.bmp_header(width, height))
+    for y in range(height - 1, -1, -1):
+        for x in range(width):
+            at = (y * width + x) * 4
+            output.extend((rgba[at + 2], rgba[at + 1], rgba[at], rgba[at + 3]))
+    path.write_bytes(output)
+    check(REVIEW.decode_bmp(bytes(output)) == (width, height, bytes(rgba)),
+          "Independent input bitmap roundtrip failed")
+    return REVIEW.normalized_identity((width, height, bytes(rgba)))
+
+
+class Harness:
+    def __init__(self, score, explore, work):
+        self.score = score.resolve()
+        self.explore = explore.resolve()
+        self.work = work
+        self.checks = []
+        self.commands = []
+        self.failures = []
+        self.binary_hashes = {
+            name: REVIEW.sha(path.read_bytes())
+            for name, path in (("score", self.score), ("explore", self.explore))
+        }
+
+    def run(self, name, binary, arguments, success=True):
+        command = [str(binary), *map(str, arguments)]
+        started = time.monotonic()
+        process = subprocess.run(command, capture_output=True, text=True, timeout=120)
+        self.commands.append({
+            "name": name, "command": command, "exit_code": process.returncode,
+            "stdout": process.stdout, "stderr": process.stderr,
+            "elapsed_seconds": round(time.monotonic() - started, 4),
+        })
+        check((process.returncode == 0) == success,
+              name + ": unexpected exit " + str(process.returncode) + "\n" + process.stderr)
+        return process
+
+    def case(self, name, function):
+        try:
+            details = function()
+            self.checks.append({"name": name, "status": "PASS", "details": details})
+        except (AssertionError, OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+            self.checks.append({"name": name, "status": "FAIL", "error": str(error)})
+            self.failures.append(name + ": " + str(error))
+
+    def reject_unchanged(self, name, directory, binary, arguments, expected=""):
+        before = snapshot(directory)
+        process = self.run(name, binary, arguments, success=False)
+        check(snapshot(directory) == before, name + ": rejection modified package files")
+        if expected:
+            check(expected in process.stderr, name + ": wrong rejection boundary")
+        return {"unchanged": True, "diagnostic": process.stderr.strip()}
+
+    def corrupt_case(self, name, original, relative, transform, binary, arguments,
+                     expected=""):
+        directory = self.work / name
+        shutil.copytree(original, directory)
+        target = directory / relative
+        target.write_bytes(transform(target.read_bytes()))
+        args = [str(directory) if argument == "{out}" else argument for argument in arguments]
+        return self.reject_unchanged(name, directory, binary, args, expected)
+
+    def verify(self, name, directory, kind, binary):
+        before = snapshot(directory)
+        independent = REVIEW.verify_review(directory, kind)
+        native = (["verify", "--out", directory] if kind == "campaign" else
+                  ["render", "--score", directory / "piece.fmscore",
+                   "--out", directory, "--verify",
+                   "--begin", str(independent["first_frame"]),
+                   "--end", str(independent["end_exclusive"])])
+        self.run(name, binary, native)
+        check(snapshot(directory) == before, "Read-only verification rewrote files")
+        independent.pop("output_identities", None)
+        independent["fresh_cpu_replay"] = True
+        independent["native_read_only"] = True
+        return independent
+
+
+def alter_checkpoint(data, field):
+    outer = REVIEW.raw_object_fields(data.decode("utf-8"))
+    payload = outer["payload"]
+    array_at = payload.index('"evaluations":[') + len('"evaluations":[')
+    decoder = json.JSONDecoder()
+    observation, end = decoder.raw_decode(payload, array_at)
+    if field == "pixel":
+        observation["pixel_identity"] = REVIEW.sha(b"altered recorded observation")
+    else:
+        observation["descriptor"]["values"][0] ^= 1
+    replacement = REVIEW.compact(observation).decode("utf-8")
+    payload = payload[:array_at] + replacement + payload[end:]
+    identity = REVIEW.sha(b"FAULTMINE-EXPLORATION-CHECKPOINT-v1\n" + payload.encode("utf-8"))
+    return ('{"checkpoint_identity":"' + identity + '","payload":' + payload + "}\n").encode("utf-8")
+
+
+def campaign_cases(harness, source):
+    h = harness
+    base = ["--source", source, "--macro", "wavelet-tide",
+            "--count", "12", "--epoch", "4", "--family", "all",
+            "--frame", "2", "--reference-frame", "1",
+            "--first-ordinal", "9007199254740990", "--seed", "12345678",
+            "--max-output-mib", "64"]
+    serial, parallel, partial = (h.work / name for name in
+                                  ("campaign-serial", "campaign-parallel", "campaign-partial"))
+    h.run("campaign_serial", h.explore, ["start", "--out", serial, "--workers", "1", *base])
+    h.run("campaign_parallel", h.explore, ["start", "--out", parallel, "--workers", "4", *base])
+    h.case("campaign_serial_parallel_directory_equality", lambda:
+           check(contents(serial) == contents(parallel),
+                 "Serial and four-worker campaign directories differ") or
+           {"files": len(contents(serial)), "workers": [1, 4]})
+    h.case("campaign_independent_and_readonly_verify",
+           lambda: h.verify("campaign_verify", serial, "campaign", h.explore))
+    h.run("campaign_partial", h.explore,
+          ["start", "--out", partial, "--workers", "3", "--stop-after", "3", *base])
+    checkpoint = REVIEW.checkpoint_document((partial / "campaign.checkpoint.json").read_bytes())
+    check(len(checkpoint["evaluations"]) == 3, "Stop-after did not preserve exact three receipts")
+    check(not json.loads((partial / "campaign.json").read_text())["complete"],
+          "Partial campaign was mislabeled complete")
+    h.case("campaign_partial_independent_verify",
+           lambda: h.verify("campaign_partial_verify", partial, "campaign", h.explore))
+    for field in ("pixel", "descriptor"):
+        name = "campaign_resealed_" + field
+        h.case(name, lambda name=name, field=field: h.corrupt_case(
+            name, partial, "campaign.checkpoint.json",
+            lambda data: alter_checkpoint(data, field), h.explore,
+            ["resume", "--out", "{out}"], "fresh CPU receipt disagrees"))
+    staged = h.work / "campaign-staged-before-checkpoint"
+    shutil.copytree(partial, staged)
+    next_stem = json.loads((serial / "campaign.json").read_text())["items"][4]["stem"]
+    for suffix in (".bmp", ".reference.bmp", ".genome.json"):
+        shutil.copyfile(serial / (next_stem + suffix), staged / (next_stem + suffix))
+    h.run("campaign_resume_staged_files", h.explore,
+          ["resume", "--out", staged, "--workers", "3"])
+    h.case("campaign_crash_before_checkpoint_directory_equality", lambda:
+           check(contents(staged) == contents(serial),
+                 "Uncommitted but exact staged files did not recover serial bytes") or
+           {"simulated_boundary": "three candidate files written before checkpoint receipt"})
+    h.run("campaign_resume", h.explore, ["resume", "--out", partial, "--workers", "2"])
+    h.case("campaign_partial_resume_directory_equality", lambda:
+           check(contents(partial) == contents(serial),
+                 "Interrupted campaign did not recover exact serial bytes") or
+           {"checkpoint_and_all_outputs_equal": True})
+    h.run("campaign_full_resume", h.explore, ["resume", "--out", partial, "--workers", "4"])
+    h.case("campaign_full_resume_idempotent", lambda:
+           check(contents(partial) == contents(serial), "Complete resume changed bytes"))
+    manifest = json.loads((serial / "campaign.json").read_text())
+    last = manifest["items"][-1]
+    h.case("campaign_large_ordinals", lambda:
+           check(last["ordinal"] == "9007199254741001" and
+                 isinstance(last["parent_ordinal"], (str, type(None))),
+                 "Presentation lost full unsigned ordinal precision") or
+           {"last_ordinal": last["ordinal"]})
+    stem = manifest["items"][1]["stem"]
+    flip_pixel = lambda data: data[:122] + bytes((data[122] ^ 1,)) + data[123:]
+    h.case("campaign_changed_bitmap", lambda: h.corrupt_case(
+        "campaign_changed_bitmap", serial, stem + ".bmp", flip_pixel, h.explore,
+        ["verify", "--out", "{out}"]))
+    h.case("campaign_changed_source", lambda: h.corrupt_case(
+        "campaign_changed_source", serial, "source.bmp", flip_pixel, h.explore,
+        ["resume", "--out", "{out}"], "retained source identity changed"))
+    h.case("campaign_changed_evaluation", lambda: h.corrupt_case(
+        "campaign_changed_evaluation", serial, stem + ".evaluation.json",
+        lambda data: data + b" ", h.explore, ["verify", "--out", "{out}"]))
+    h.case("campaign_request_override_rejected", lambda: h.reject_unchanged(
+        "campaign_request_override_rejected", serial, h.explore,
+        ["resume", "--out", serial, "--count", "5"]))
+    h.case("campaign_second_start_refuses_collision", lambda: h.reject_unchanged(
+        "campaign_second_start_refuses_collision", serial, h.explore,
+        ["start", "--out", serial, *base]))
+    return serial
+
+
+def score_cases(harness, source_a, source_b, campaign):
+    h = harness
+    authored, serial, partial = (h.work / name for name in
+                                 ("score-authored", "score-serial", "score-partial"))
+    h.run("score_demo", h.score,
+          ["demo", "--out", authored, "--recipe", "wavelet-tide", "--frames", "8",
+           "--width", "32", "--height", "24", "--seed", "3456789"])
+    score_file = authored / "piece.fmscore"
+    h.run("score_serial", h.score, ["render", "--score", score_file, "--out", serial])
+    h.run("score_partial", h.score,
+          ["render", "--score", score_file, "--out", partial, "--stop-after", "3"])
+    h.case("score_partial_has_exact_receipts", lambda:
+           check(len(list((partial / "frames").glob("*.receipt.json"))) == 3 and
+                 not (partial / "frames.json").exists() and
+                 not (partial / "OPEN-SCORE.html").exists(),
+                 "Partial score output advertised completion or wrong receipt count"))
+    h.run("score_resume", h.score,
+          ["render", "--score", score_file, "--out", partial, "--resume"])
+    h.case("score_partial_resume_directory_equality", lambda:
+           check(contents(partial) == contents(serial),
+                 "Interrupted score replay did not recover exact serial bytes") or
+           {"frames": 8, "files": len(contents(serial))})
+    h.run("score_complete_resume", h.score,
+          ["render", "--score", score_file, "--out", partial, "--resume"])
+    h.case("score_complete_resume_idempotent", lambda:
+           check(contents(partial) == contents(serial), "Complete score resume changed bytes"))
+    h.case("score_independent_and_readonly_verify",
+           lambda: h.verify("score_verify", serial, "score", h.score))
+    staged = h.work / "score-interrupted-frame"
+    shutil.copytree(serial, staged)
+    (staged / "frames.json").unlink()
+    (staged / "OPEN-SCORE.html").unlink()
+    for frame in range(5, 8):
+        if frame > 5:
+            (staged / "frames" / ("frame-" + str(frame).zfill(6) + ".bmp")).unlink()
+        (staged / "frames" / ("frame-" + str(frame).zfill(6) + ".receipt.json")).unlink()
+    h.run("score_resume_interrupted_frame", h.score,
+          ["render", "--score", score_file, "--out", staged, "--resume"])
+    h.case("score_interrupted_frame_directory_equality", lambda:
+           check(contents(staged) == contents(serial),
+                 "Interruption between frame bitmap and receipt did not recover exact bytes"))
+    subrange = h.work / "score-subrange"
+    h.run("score_subrange_export", h.score,
+          ["render", "--score", score_file, "--out", subrange, "--begin", "3", "--end", "7"])
+    h.case("score_subrange_independent_readonly_verify", lambda:
+           h.verify("score_subrange_verify", subrange, "score", h.score))
+    h.case("score_subrange_replays_complete_prior_history", lambda:
+           check(all((subrange / "frames" / ("frame-" + str(frame).zfill(6) + suffix)).read_bytes() ==
+                     (serial / "frames" / ("frame-" + str(frame).zfill(6) + suffix)).read_bytes()
+                     for frame in range(3, 7) for suffix in (".bmp", ".receipt.json")),
+                 "Subrange output did not carry the same exact prior score history"))
+    manifest = json.loads((serial / "frames.json").read_text())
+    frame_file = manifest["frames"][2]["file"]
+    source_id = json.loads(score_file.read_text())["sources"][0]["identity"]
+    flip_pixel = lambda data: data[:122] + bytes((data[122] ^ 1,)) + data[123:]
+    verify_args = ["render", "--score", "{score}", "--out", "{out}", "--verify"]
+
+    def corrupt_score(name, relative, transform):
+        target = h.work / name
+        args = [str(target / "piece.fmscore") if argument == "{score}" else argument
+                for argument in verify_args]
+        return h.corrupt_case(name, serial, relative, transform, h.score, args)
+
+    h.case("score_changed_bitmap", lambda: corrupt_score(
+        "score_changed_bitmap", frame_file, flip_pixel))
+    receipt_file = str(Path(frame_file).with_suffix(".receipt.json"))
+    h.case("score_changed_receipt", lambda: corrupt_score(
+        "score_changed_receipt", receipt_file, lambda data: data + b" "))
+    h.case("score_changed_source", lambda: corrupt_score(
+        "score_changed_source", "sources/" + source_id + ".bmp", flip_pixel))
+
+    def resealed_score():
+        target = h.work / "score-resealed-observation"
+        shutil.copytree(serial, target)
+        altered_manifest = json.loads((target / "frames.json").read_text())
+        entry = altered_manifest["frames"][0]
+        image_path = target / entry["file"]
+        image_path.write_bytes(flip_pixel(image_path.read_bytes()))
+        receipt = entry["receipt"]
+        receipt["output_identity"] = REVIEW.normalized_identity(
+            REVIEW.decode_bmp(image_path.read_bytes()))
+        fields = ("format", "policy_version", "score_identity", "frame_index",
+                  "source_index", "source_cue_frame", "source_identity",
+                  "genome_identity", "output_identity")
+        receipt["frame_identity"] = REVIEW.sha(b"FAULTMINE-SCORE-FRAME-v1\n" +
+            REVIEW.compact({key: receipt[key] for key in fields}) + b"\n")
+        (target / (entry["file"][:-4] + ".receipt.json")).write_bytes(REVIEW.compact(receipt) + b"\n")
+        (target / "frames.json").write_bytes(REVIEW.compact(altered_manifest) + b"\n")
+        report = REVIEW.verify_review(target, "score")
+        check(report["status"] == "PASS" and not report["fresh_cpu_replay"],
+              "Independent consistency inspection incorrectly claimed canonical replay")
+        result = h.reject_unchanged("score_resealed_observation", target, h.score,
+            ["render", "--score", target / "piece.fmscore", "--out", target, "--verify"])
+        result["consistent_hashes_do_not_replace_fresh_cpu_replay"] = True
+        return result
+
+    h.case("score_resealed_observation", resealed_score)
+
+    ordered = h.work / "score-ordered"
+    ordered_score = ordered / "piece.fmscore"
+    h.run("score_ordered_create", h.score,
+          ["create", "--out", ordered_score, "--source", source_a,
+           "--source", source_b, "--source", source_a,
+           "--genome", campaign / "specimens" / "anchor.genome.json",
+           "--frames", "6", "--source-every", "1", "--source-mode", "loop"])
+    ordered_spec = json.loads(ordered_score.read_text())
+    h.case("score_ordered_duplicate_sources", lambda:
+           check(len(ordered_spec["sources"]) == 2 and
+                 ordered_spec["source_cues"][0]["source_indices"] == [0, 1, 0],
+                 "Source deduplication lost ordered repeated A/B/A cues") or
+           {"unique_sources": 2, "ordered_indices": [0, 1, 0]})
+    ordered_render = h.work / "score-ordered-render"
+    h.run("score_ordered_render", h.score,
+          ["render", "--score", ordered_score, "--out", ordered_render])
+    ordered_manifest = json.loads((ordered_render / "frames.json").read_text())
+    observed = [entry["receipt"]["source_index"] for entry in ordered_manifest["frames"]]
+    h.case("score_ordered_source_replay", lambda:
+           check(observed == [0, 1, 0, 0, 1, 0], "Rendered source schedule changed input order"))
+    h.case("score_ordered_independent_verify", lambda:
+           h.verify("score_ordered_verify", ordered_render, "score", h.score))
+
+    ghost = {}
+    for recipe in ("ghost-cut", "ghost-reset"):
+        definition, rendered = h.work / recipe, h.work / (recipe + "-render")
+        h.run(recipe + "_demo", h.score,
+              ["demo", "--out", definition, "--recipe", recipe, "--frames", "8",
+               "--width", "32", "--height", "24", "--seed", "987654321"])
+        h.run(recipe + "_render", h.score,
+              ["render", "--score", definition / "piece.fmscore", "--out", rendered])
+        ghost[recipe] = (json.loads((definition / "piece.fmscore").read_text()),
+                         REVIEW.verify_review(rendered, "score"))
+    cut_score, cut_report = ghost["ghost-cut"]
+    reset_score, reset_report = ghost["ghost-reset"]
+    reset_normalized = json.loads(json.dumps(reset_score))
+    reset_normalized["source_cues"][1]["reset_history"] = False
+    differences = [index for index, pair in enumerate(zip(
+        cut_report["output_identities"], reset_report["output_identities"])) if pair[0] != pair[1]]
+    h.case("score_source_cut_reset_pair", lambda:
+           check(cut_score == reset_normalized and differences and differences[0] == 4,
+                 "History carry/reset pair does not first diverge at source cut frame four") or
+           {"first_pixel_difference": differences[0], "different_frames": differences,
+            "only_definition_difference": "source_cues[1].reset_history"})
+    return score_file, serial
+
+
+def negative_cases(h, source, genome, score_file, campaign, score_render):
+    def fresh_rejection(name, binary, arguments):
+        output = h.work / name
+        args = [str(output) if argument == "{out}" else argument for argument in arguments]
+        process = h.run(name, binary, args, success=False)
+        check(not output.exists(), name + ": preflight created an output directory")
+        return {"output_untouched": True, "diagnostic": process.stderr.strip()}
+
+    campaign_bad = {
+        "count_zero": ["--count", "0"],
+        "count_over": ["--count", "1025"],
+        "epoch_zero": ["--epoch", "0"],
+        "epoch_over": ["--epoch", "65"],
+        "workers_zero": ["--workers", "0"],
+        "workers_over": ["--workers", "5"],
+        "frame_over": ["--frame", "4096"],
+        "negative_number": ["--count", "-1"],
+        "fractional_number": ["--count", "1.5"],
+        "ordinal_overflow": ["--first-ordinal", "18446744073709551615"],
+        "ordinal_out_of_u64": ["--first-ordinal", "18446744073709551616"],
+        "bins_zero": ["--bins", "0"],
+        "bins_one": ["--bins", "1"],
+        "bins_over": ["--bins", "33"],
+        "identical_axes": ["--x-axis", "brightness", "--y-axis", "brightness"],
+        "temporal_without_reference": ["--x-axis", "temporal-change"],
+        "inverted_interval": ["--x-min", "60000", "--x-max", "100"],
+        "duplicate_constraint": ["--constraint", "brightness:0:65535",
+                                 "--constraint", "brightness:1:65535"],
+        "zero_weights": ["--weights", "0,0,0,0,0,0,0,0"],
+        "short_weights": ["--weights", "1,2"],
+        "unknown_family": ["--family", "aesthetic"],
+        "unknown_axis": ["--x-axis", "quality"],
+        "unknown_direction": ["--direction", "left"],
+        "unknown_option": ["--mystery", "1"],
+        "duplicate_option": ["--workers", "1", "--workers", "2"],
+        "missing_value": ["--epoch"],
+        "output_resource_preflight": ["--max-output-mib", "1"],
+        "memory_resource_preflight": ["--memory-mib", "1"],
+        "work_resource_preflight": ["--frame", "4095", "--max-work-mpix", "1"],
+    }
+    for suffix, tail in campaign_bad.items():
+        name = "campaign_reject_" + suffix
+        args = ["start", "--out", "{out}", "--source", source,
+                "--macro", "wavelet-tide", *tail]
+        h.case(name, lambda name=name, args=args: fresh_rejection(name, h.explore, args))
+    for name, args in (
+        ("campaign_verify_stop_after", ["verify", "--out", campaign, "--stop-after", "1"]),
+        ("campaign_resume_fixed_policy", ["resume", "--out", campaign, "--fixed-radius"]),
+    ):
+        h.case(name, lambda name=name, args=args:
+               h.reject_unchanged(name, campaign, h.explore, args))
+
+    score_bad = {
+        "demo_duration_zero": ["demo", "--frames", "0"],
+        "demo_duration_too_short": ["demo", "--frames", "7"],
+        "demo_duration_over": ["demo", "--frames", "257"],
+        "demo_width_zero": ["demo", "--width", "0"],
+        "demo_width_over": ["demo", "--width", "1025"],
+        "demo_unknown_recipe": ["demo", "--recipe", "missing"],
+        "demo_wrong_command_flag": ["demo", "--source-every", "2"],
+        "demo_source_forbidden": ["demo", "--source", source],
+        "demo_unknown_option": ["demo", "--mystery", "2"],
+        "demo_duplicate_option": ["demo", "--frames", "8", "--frames", "9"],
+        "demo_negative_number": ["demo", "--frames", "-8"],
+        "demo_fractional_number": ["demo", "--width", "1.5"],
+        "render_empty_range": ["render", "--score", score_file, "--begin", "4", "--end", "4"],
+        "render_outside_score": ["render", "--score", score_file, "--end", "9"],
+        "render_stop_zero": ["render", "--score", score_file, "--stop-after", "0"],
+        "render_resource_zero": ["render", "--score", score_file, "--max-output-mib", "0"],
+        "render_resume_and_verify": ["render", "--score", score_file, "--resume", "--verify"],
+        "render_wrong_command_flag": ["render", "--score", score_file, "--frames", "8"],
+        "render_missing_value": ["render", "--score", score_file, "--end"],
+        "create_unknown_mode": ["create", "--source", source, "--genome", genome,
+                                "--source-mode", "shuffle"],
+        "create_zero_source_period": ["create", "--source", source, "--genome", genome,
+                                      "--source-every", "0"],
+    }
+    for suffix, args in score_bad.items():
+        name = "score_reject_" + suffix
+        args = [args[0], "--out", "{out}", *args[1:]]
+        h.case(name, lambda name=name, args=args: fresh_rejection(name, h.score, args))
+    resource_score = h.work / "score-resource-definition" / "piece.fmscore"
+    h.run("score_resource_definition", h.score,
+          ["create", "--out", resource_score, "--source", source, "--genome", genome,
+           "--frames", "256"])
+    h.case("score_output_resource_preflight", lambda: fresh_rejection(
+        "score_output_resource_preflight", h.score,
+        ["render", "--score", resource_score, "--out", "{out}", "--max-output-mib", "1"]))
+    h.case("score_verify_stop_after", lambda: h.reject_unchanged(
+        "score_verify_stop_after", score_render, h.score,
+        ["render", "--score", score_file, "--out", score_render,
+         "--verify", "--stop-after", "1"]))
+    h.case("score_resume_changed_range", lambda: h.reject_unchanged(
+        "score_resume_changed_range", score_render, h.score,
+        ["render", "--score", score_file, "--out", score_render,
+         "--resume", "--begin", "1", "--end", "8"]))
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--score", type=Path, required=True)
+    parser.add_argument("--explore", type=Path, required=True)
+    parser.add_argument("--work", type=Path, help="Parent directory for uniquely named owned fixtures")
+    parser.add_argument("--report", type=Path, help="JSON evidence outside the fixture directory")
+    parser.add_argument("--keep", action="store_true", help="Retain bounded fixtures for diagnosis")
+    options = parser.parse_args(argv)
+    if options.work:
+        options.work.mkdir(parents=True, exist_ok=True)
+    fixture = Path(tempfile.mkdtemp(prefix="faultmine-research-tests-", dir=options.work))
+    harness = None
+    fatal = None
+    started = time.monotonic()
+    try:
+        harness = Harness(options.score, options.explore, fixture)
+        source_a, source_b = fixture / "source-a.bmp", fixture / "source-b.bmp"
+        input_bmp(source_a, 0)
+        input_bmp(source_b, 1)
+        campaign = campaign_cases(harness, source_a)
+        score_file, score_render = score_cases(harness, source_a, source_b, campaign)
+        negative_cases(harness, source_a, campaign / "specimens" / "anchor.genome.json",
+                       score_file, campaign, score_render)
+        for name, binary in (("score", harness.score), ("explore", harness.explore)):
+            harness.case(name + "_binary_stable_during_qualification", lambda name=name, binary=binary:
+                         check(REVIEW.sha(binary.read_bytes()) == harness.binary_hashes[name],
+                               "Binary changed during qualification; rerun against one exact build"))
+    except (AssertionError, OSError, ValueError, KeyError, TypeError,
+            IndexError, subprocess.SubprocessError) as error:
+        fatal = str(error)
+    success = harness is not None and not fatal and not harness.failures
+    result = {
+        "research_tools_qualification_version": 1,
+        "status": "PASS" if success else "FAIL",
+        "elapsed_seconds": round(time.monotonic() - started, 3),
+        "binary_sha256": harness.binary_hashes if harness else {},
+        "checks": harness.checks if harness else [],
+        "commands": harness.commands if harness else [],
+        "fatal_error": fatal,
+        "fixtures_retained": str(fixture) if options.keep else None,
+        "authority": "Independent Python pixel/descriptor/identity validation plus fresh native CPU replay",
+        "owner_visual_acceptance": False,
+    }
+    if options.report:
+        check(not options.report.resolve().is_relative_to(fixture.resolve()),
+              "Evidence report must live outside disposable fixture directory")
+        options.report.parent.mkdir(parents=True, exist_ok=True)
+        options.report.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(result["status"] + ": " + str(len(result["checks"])) +
+          " research tool checks; " + str(len(result["commands"])) +
+          " commands; " + str(result["elapsed_seconds"]) + " seconds")
+    if fatal:
+        print("Fatal: " + fatal, file=sys.stderr)
+    if harness:
+        for failure in harness.failures:
+            print(failure, file=sys.stderr)
+    if options.keep:
+        print("Owned fixtures: " + str(fixture))
+    else:
+        shutil.rmtree(fixture)
+    return 0 if success else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

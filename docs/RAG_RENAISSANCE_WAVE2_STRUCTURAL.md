@@ -174,8 +174,63 @@ The maximum walk is 2048 pixels per axis over sixteen steps. A flat periodic inp
 
 ## Qualification and curation status
 
-The dedicated suite includes exact neutral inverses on odd/singleton/narrow dimensions, hand-derived 5/3 coefficient vectors, a separate two-pass scan-predictor oracle, a 4096-colour YCoCg-R cube, analytic signed chroma averages and Q8 interpolation, an uncached dense Sobel-advection oracle, full-RGBA mask preservation, strict schema roundtrips, future-version rejection, every enum option, extreme/missing/wrong-kind parameters, 512 joint legal parameter combinations and a preallocation work-ceiling check.
+The dedicated suite includes 507 exact neutral 5/3 inverses on odd/singleton/narrow dimensions, hand-derived one/two-level coefficient vectors, a separate two-pass scan-predictor oracle across 400 parameter combinations, a 4096-colour YCoCg-R cube, analytic signed chroma averages and Q8 interpolation, 144 comparisons with an on-demand chroma oracle, 216 comparisons with an uncached dense Sobel-advection oracle, 144 comparisons with a per-pixel noise-mask oracle, full-RGBA mask preservation, strict schema roundtrips, future-version rejection, every enum option, extreme/missing/wrong-kind parameters, 512 joint legal parameter combinations and a preallocation work-ceiling check.
 
-Visual disposition, final default goldens and measured cost will be added after actual canonical image inspection. Implementation alone does not promote an operator or admit an artwork. Windows/native and physical owner acceptance remain separate gates.
+GCC `-O2` qualification passes with `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror`. AddressSanitizer and UndefinedBehaviorSanitizer also pass the executor/oracle/default-golden suite with standard-library assertions enabled. Leak detection is disabled because the cloud execution environment does not support that check; this is not leak-coverage evidence. The principal's integrated/native qualification supersedes local development checks.
+
+### Frozen default recipes
+
+The default suite uses the 17×13 RGBA fixture defined in the test, including zero/partial alpha, root seed `0123456789abcdef` and instance ID `0000000012345678000000009abcdef0`. Source identity is `a43cd6551fe32ac18a6fa2de4619f516df788a7df89d1122103693afd4465990`. Both complete canonical genome identities and pixel identities are frozen in the test; the four pixel identities are:
+
+| Operator | Canonical output identity |
+| --- | --- |
+| Wavelet bands | `7fe0f9eb793cc13030ab769357ddbc8dd80e074429c5af3c6d9798d688096ef0` |
+| Scan predictor | `ad5e7c1c70846ebe31c6bdcbf5b77f946958650cd57c3027471cb8e6f4403f57` |
+| Chroma reconstruction | `cf2b203ca3e5df6727a2b4a8520fd11e418eae04d24a4ed7e0e6c28858440126` |
+| Contour advection | `3eeaeb8a6d50708c10fdafa45f9e06ba545e4ae157a9e24e11bbcb627749e492` |
+
+### Actual visual inspection
+
+Development rendered and inspected four 384×256 internally generated sources (`relay-garden`, `glyph-grid`, `contour-field`, `test-chart`) with the four defaults, four alternative recipes and three combinations. A subsequent bounded 72-image sweep examined stronger contour/predictor settings on two sources, followed by twelve masked/composite specimens. These are candidate renders, not automatic artistic admission. Each retained candidate has an explicit genome, source recipe/binding, normalized pixel identity, frame-zero identity and render receipt.
+
+| Family / recipe | Proposed disposition | Observed reason |
+| --- | --- | --- |
+| Wavelet bands | **PROMOTE** | Multiscale feathering, warped halos and repeated lowpass reconstruction create territory distinct from block Hadamard faults. The default and coarse-to-detail recipes remain recognisable while changing reconstruction structure. |
+| Scan predictor | **PROMOTE** | Sparse vertical residual ghosts, horizontal propagation and channel-distance disagreement expose coherent synthetic scan/decoder failure. Matching predictors still provide a tested exact inverse. |
+| Chroma reconstruction | **PROMOTE** as a composable representation fault | Reversible luma with independently displaced signed chroma gives controlled edge colour, subsampling and plane confusion; wavelet-plus-chroma is particularly useful. It is less structurally dramatic alone. |
+| Contour advection | **PROMOTE** with explicit coarse presets; gentle default retained | Fine fields mostly abrade edges. Scales 8–16, twelve steps and displacement ±96 produce source-following fractures and bends. Geometric masks preserve unselected regions exactly. |
+| Predictor with XOR 13, Up encoding and Paeth reconstruction at byte distance 4 | **REJECT composition** | Dense colour texture overwhelms source structure on the inspected sources. The underlying bounded mechanism remains useful at other settings. |
+| Co-as-luma, gain 384 | **REJECT as a default composition** | Mostly dark red reconstruction on the inspected sources; insufficient range for a primary owner-review preset. |
+| Fine contour fields with large steps | **CANDIDATE composition** | Often erase isolated edges or turn them into stipple. Coarse fields are the stronger structural demonstration. |
+| Lowpass wavelet followed by normal/saddle advection | **CANDIDATE composition** | Produces melted cellular/patch forms on the geometric source, but washes out the contour-ramp source. Curate per source rather than applying it universally. |
+
+No new smoothing parameter was necessary to demonstrate larger contour bends. Useful explicit recipes, on top of factory defaults, are:
+
+- **Contour fracture:** `field_scale=16`, `steps=12`, `step_pixels=96`, `mode=normal`, `threshold=0`. For a selected center, set `mask_mode=ellipse`, `mask_threshold=180`.
+- **Contour saddle:** `field_scale=8`, `steps=12`, `step_pixels=96`, `mode=saddle`, `threshold=0`. `mask_mode=checker`, `mask_scale=32` provides alternating preserved regions.
+- **Lowpass flow:** first use wavelet `levels=3`, `routing=identity`, `phase_x=0`, `quant_step=1`, `gain_256=0`; then contour `field_scale=2`, `steps=12`, `step_pixels=96`, `mode=normal`, `threshold=0`. Mask both operators identically when preserving an untouched outer region.
+
+### Measured optimization
+
+Initial chroma linear reconstruction redundantly resolved the same row and corner coordinates for each sample. Hoisting row coordinates and resolving each axis once reduced the measured 384×256 default from roughly 12.9–13.5 ms to 3.8–4.0 ms across the four sources (GCC `-O2`, median of three repeats). All **48 before/after canonical BMPs and their genome/source/pixel identities remained byte-identical**. The independent on-demand chroma oracle additionally covers signed shifts, all plane orders, both reconstruction methods and all boundary policies.
+
+Noise masks initially recalculated the same named entropy address for every pixel in a mask cell. Cells larger than one pixel now evaluate that address once and restore unselected contiguous RGBA row spans. No extra scratch or new parameter is needed. On a seeded noise source with default chroma reconstruction and a 16-pixel mask cell, median render time fell from 70.4 to 40.3 ms at 1280×720 and from 327.2 to 183.8 ms at 2048×2048. The six measured unmasked/pixel-mask/cell-mask before-and-after cases retained identical source, genome and output identities; the separate 144-case per-pixel oracle covers odd edges, scales 1 through 256, threshold endpoints and inversion.
+
+These development timings identify an actual hotspot; they are not Windows acceptance, portable performance promises or regression thresholds. Scratch bounds and canonical semantics are unchanged by the optimization. Physical owner evaluation and final composition selection remain separate gates.
+
+### Bounded high-resolution cost
+
+A separate GCC `-O2` run measured the actual canonical CPU renderer on generated `noise` with seed `f001cafe12345678`. Each case rendered three times and required exact repeated bytes. Timing excludes generation, normalized hashing and file encoding. The cases used complete explicit ordinary genomes and retained their source/genome/output identities in the development receipt.
+
+| Recipe | 1280×720 median | 2048×2048 median, exactly the 4 Mi-pixel ceiling |
+| --- | ---: | ---: |
+| Default wavelet bands | 123.9 ms | 860.4 ms |
+| Default scan predictor | 35.6 ms | 179.6 ms |
+| Default chroma reconstruction | 36.7 ms | 190.6 ms |
+| Default contour advection | 161.6 ms | 819.7 ms |
+| Wavelet: six levels, coarse routing, gain −1024 | 105.2 ms | 824.8 ms |
+| Contour: scale 1, sixteen steps, step 128, threshold 0, normal mode | 505.4 ms | 2462.5 ms |
+
+The last contour case explicitly performs sixteen field visits per pixel and represents the declared 64 Mi-visit work ceiling. It is a bounded expensive canonical render, not a real-time promise. Across this isolated benchmark process, Linux reported 132880 KiB maximum resident memory, including the source, a retained previous output for repeat comparison, transient pipeline buffers and hashing. That is observed process memory for these cases, not a universal application RSS ceiling. The existing labeled proxy path remains the way to preview larger compositions interactively; these measurements never authorize silently substituting proxy pixels for canonical output.
 
 Any later change to lifting rounding, band layout, route ordering, predictor ties, scan/restart order, chroma coordinates, field sampling, mask semantics, work ceilings or output bytes requires an explicit operator-version decision after adoption. No R1 golden is updated to accommodate a Wave2 change.

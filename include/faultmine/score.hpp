@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <span>
 #include <string>
@@ -25,6 +26,9 @@ inline constexpr std::size_t kMaximumScoreJsonBytes = 8U * 1024U * 1024U;
 inline constexpr std::size_t kMaximumScoreSourceBytes = 256U * 1024U * 1024U;
 inline constexpr std::size_t kMaximumScoreParameterValues = 65536U;
 inline constexpr std::uint64_t kMaximumScoreGenomeByteVisits = 128ULL * 1024ULL * 1024ULL;
+inline constexpr std::size_t kMaximumScoreCursorPlanBytes = 16U * 1024U * 1024U;
+inline constexpr std::size_t kMaximumScoreCursorPlanOperators = 65536U;
+inline constexpr std::size_t kMaximumScoreCursorPlanParameters = 262144U;
 
 enum class ScoreTransition : std::uint8_t { morph, hold };
 enum class ScoreSourceMode : std::uint8_t { hold, loop, ping_pong };
@@ -162,5 +166,61 @@ struct ScoreSequenceResult {
     const FaultRegistry& registry, std::uint64_t frame_begin,
     std::uint64_t frame_end_exclusive,
     const std::function<bool(const ScoreFrameReceipt&, const ImageBuffer&)>& on_frame);
+
+class ScoreCursor;
+struct ScoreCursorCreateResult {
+    std::unique_ptr<ScoreCursor> cursor;
+    std::optional<ScoreError> error;
+    [[nodiscard]] bool ok() const noexcept { return cursor != nullptr && !error.has_value(); }
+};
+
+struct ScoreCursorStats {
+    // Nonsemantic diagnostics. Counters saturate rather than wrap.
+    std::uint64_t executed_ticks{};
+    std::uint64_t history_restarts{};
+};
+
+// An acceleration of reference score replay, never another definition of it.
+// Owns immutable input snapshots and bounded private histories plus one cached
+// output. Single-threaded, non-reentrant. A callback may inspect const getters;
+// reentrant render/seek fails and reset during a callback throws logic_error.
+class ScoreCursor {
+public:
+    ~ScoreCursor();
+    ScoreCursor(const ScoreCursor&) = delete;
+    ScoreCursor& operator=(const ScoreCursor&) = delete;
+
+    [[nodiscard]] const Score& score() const noexcept;
+    [[nodiscard]] std::span<const ImageBuffer> sources() const noexcept;
+    [[nodiscard]] std::string_view identity() const noexcept;
+    [[nodiscard]] const ScoreFramePlan* frame_plan(std::uint64_t frame_index) const noexcept;
+    [[nodiscard]] std::optional<std::uint64_t> current_frame() const noexcept;
+    [[nodiscard]] ScoreCursorStats stats() const noexcept;
+
+    // Clears retained output/history, preserving validated immutable inputs.
+    void reset();
+    // Forward seeks execute missing ticks; backward seeks replay from zero.
+    // Same-frame seek reuses exact cached bytes/receipt. Returned images own
+    // their pixels and remain valid after later cursor calls.
+    [[nodiscard]] ScoreRenderResult seek(std::uint64_t frame_index);
+    [[nodiscard]] ScoreRenderResult next();
+    [[nodiscard]] ScoreSequenceResult render_sequence(
+        std::uint64_t frame_begin, std::uint64_t frame_end_exclusive,
+        const std::function<bool(const ScoreFrameReceipt&, const ImageBuffer&)>& on_frame);
+
+private:
+    struct Impl;
+    explicit ScoreCursor(std::unique_ptr<Impl> implementation);
+    std::unique_ptr<Impl> impl_;
+    friend ScoreCursorCreateResult create_score_cursor(Score, std::vector<ImageBuffer>, FaultRegistry);
+};
+
+// Full finite duration is preflighted once, including cursor-plan ceilings.
+// Passing moved values avoids source-bank copies. Other aliases held by the
+// caller cannot mutate the cursor's snapshots. Reference rendering remains
+// available for affordable prefixes of scores beyond the cursor's full-score
+// work/plan ceiling.
+[[nodiscard]] ScoreCursorCreateResult create_score_cursor(
+    Score score, std::vector<ImageBuffer> sources, FaultRegistry registry);
 
 }  // namespace faultmine::core

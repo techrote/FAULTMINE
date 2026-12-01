@@ -37,7 +37,9 @@ This is the retrieval entry point for agents and maintainers. Read the documents
 - [`RAG_RENAISSANCE_REVIEW.md`](RAG_RENAISSANCE_REVIEW.md) — native/offline owner workflow, bounded foundry, curation, exact review receipts and remaining acceptance.
 - [`RAG_RENAISSANCE_WAVE2_STRUCTURAL.md`](RAG_RENAISSANCE_WAVE2_STRUCTURAL.md) — integer wavelet, scan predictor, chroma reconstruction and source-derived contour faults.
 - [`RAG_SCORE.md`](RAG_SCORE.md) — authored keyframes, explicit source and reset cues, carried finite histories and score-bound frame identity.
+- [`RAG_SOURCE_PROVENANCE.md`](RAG_SOURCE_PROVENANCE.md) — bounded regeneration of source origins, exact transform replay and portable provenance preservation.
 - [`RAG_EXPLORATION_CAMPAIGNS.md`](RAG_EXPLORATION_CAMPAIGNS.md) — inspectable search intent, coverage archives, epoch adaptation and exact checkpoint replay.
+- [`RAG_RESEARCH_WORKFLOWS.md`](RAG_RESEARCH_WORKFLOWS.md) — native score authoring/playback, shared CPU exports, source provenance, headless campaigns and offline review.
 - [`audits/fault-renaissance-001/cloud-qualification.md`](audits/fault-renaissance-001/cloud-qualification.md) — actual cloud execution and browser/sanitizer evidence; native and owner acceptance remain separate.
 
 The research branch is Draft/HOLD. Its additive contracts do not alter the authority of the accepted v1 documents or imply mainline adoption.

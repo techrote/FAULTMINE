@@ -1,0 +1,171 @@
+{
+  "transport_hashes_only": true,
+  "canonical_pixels_and_receipts": "independent-verification.json",
+  "files": [
+    {
+      "path": "decoder-parliament-carry.fmscore",
+      "bytes": 8505,
+      "sha256": "9d10fe8fbc5b2498cdfa3f7a5b149d1cfe662cd3783d0d48efa271c0e7924684"
+    },
+    {
+      "path": "decoder-parliament-carry.frames.json",
+      "bytes": 51128,
+      "sha256": "b046ddd6592c83008d79863c0c27e79d73b8f939e5af1b642235c042c8a79ae3"
+    },
+    {
+      "path": "decoder-parliament-reset.fmscore",
+      "bytes": 8504,
+      "sha256": "8e3245602bb58ad50bb4ae2d66b3980148981f07d70fd2371cf92b9c4b460d6c"
+    },
+    {
+      "path": "decoder-parliament-reset.frames.json",
+      "bytes": 51128,
+      "sha256": "78fc5e8b3181e1a0ed04471d731cc8e3d7fcf7c6a2bcac21586b3f7a87a43e1d"
+    },
+    {
+      "path": "field-palimpsest-carry.fmscore",
+      "bytes": 7645,
+      "sha256": "26654fb3f217716fb1a58f0c8abb90c67c1e75a7ac1e783ede4dd1fc1674827e"
+    },
+    {
+      "path": "field-palimpsest-carry.frames.json",
+      "bytes": 51128,
+      "sha256": "41b8f3c48a7db998ebcedc70cbf74087206e49a46b7f4bbae96d279b102975ce"
+    },
+    {
+      "path": "field-palimpsest-reset.fmscore",
+      "bytes": 7644,
+      "sha256": "03d384fba9e5d7d236b7eb15020be5634e3d120a7f593d23afe13e8445ddd6c6"
+    },
+    {
+      "path": "field-palimpsest-reset.frames.json",
+      "bytes": 51128,
+      "sha256": "99530180d187e9b6cbd8cbf790df242edf0ca2d0d0590611b20010dc5fe316c8"
+    },
+    {
+      "path": "ghost-orchard-carry.fmscore",
+      "bytes": 6515,
+      "sha256": "10b5ff5a0899e5d2ce4020cb53be58a9bb8d2794078ffe869bc09ae27564266e"
+    },
+    {
+      "path": "ghost-orchard-carry.frames.json",
+      "bytes": 51128,
+      "sha256": "0976da71df609ab6276f59e1a1ae948b9dc6d7bf1ca1066ae2b9471a7903ec78"
+    },
+    {
+      "path": "ghost-orchard-reset.fmscore",
+      "bytes": 6514,
+      "sha256": "42db540f32ee643f40c2886f8613ef9d5d0cf48fd40a3c812edbafce77d80bdc"
+    },
+    {
+      "path": "ghost-orchard-reset.frames.json",
+      "bytes": 51128,
+      "sha256": "f61d81011364a2213fe0a236cc06bd91ade6af01e84e8ed464a68d6e0efe2aba"
+    },
+    {
+      "path": "independent-verification.json",
+      "bytes": 33046,
+      "sha256": "f01c58caf45bc8dcbdc103515bf435b76c44dd46c9e04d8de33bf3b394f5d1dc"
+    },
+    {
+      "path": "performance.json",
+      "bytes": 1526,
+      "sha256": "b8e43af8ff7b1c7b30fd0897e7ffc7515c1afe3053afed2fe30426798b29a39e"
+    },
+    {
+      "path": "selected/decoder-parliament-carry-frame-047.png",
+      "bytes": 270612,
+      "sha256": "e5b5cb3334030f57b57b91b9568f42c96afb409601bc3dbd96be82643c354636"
+    },
+    {
+      "path": "selected/decoder-parliament-reset-frame-032.png",
+      "bytes": 16261,
+      "sha256": "5eab2896250b685f204b9929c254d7ea2d17727f46add838a546fd369c28c15e"
+    },
+    {
+      "path": "selected/field-palimpsest-carry-frame-032.png",
+      "bytes": 226119,
+      "sha256": "eaaece64005b0ea3bfab78e2b4ea159335dde4902a7c60fb311a0da31c6e46ac"
+    },
+    {
+      "path": "selected/field-palimpsest-reset-frame-032.png",
+      "bytes": 127479,
+      "sha256": "2dc9c8a9a94bfe1889b78f2eda762c80caf91bae0e5cb0fabd213dd8d9b4bd79"
+    },
+    {
+      "path": "selected/ghost-orchard-carry-frame-031.png",
+      "bytes": 192714,
+      "sha256": "87a695a3257d3040c592c4100d27fe762d774c1427bf296520b49245a3e7022a"
+    },
+    {
+      "path": "selected/ghost-orchard-carry-frame-032.png",
+      "bytes": 193044,
+      "sha256": "9cf1a1cb5336e6454297e6d2ee7f17ca12fb7eab205694d683a678772d631094"
+    },
+    {
+      "path": "selected/ghost-orchard-carry-frame-047.png",
+      "bytes": 210763,
+      "sha256": "328d098f746a2385ffc93d91a225db8536242fff8518e0d77d6cdbad9a5c19f4"
+    },
+    {
+      "path": "selected/ghost-orchard-reset-frame-032.png",
+      "bytes": 26047,
+      "sha256": "a6cd6b83bbb38d20a8830e1dfadb6c21f3744f1918e0058f70bf542efe149812"
+    },
+    {
+      "path": "selected/ghost-orchard-reset-frame-036.png",
+      "bytes": 105444,
+      "sha256": "26382030c01c143394e628c1886beb26f364e29ea99df4785310bf216b5e9eb0"
+    },
+    {
+      "path": "selected/ghost-orchard-reset-frame-047.png",
+      "bytes": 225206,
+      "sha256": "05e12928ff17fe587fa953c12d30f20e574f1d7b53affeaa7d33ac9828f3adb3"
+    },
+    {
+      "path": "selected/score-temporal-contact.png",
+      "bytes": 2164798,
+      "sha256": "667b34936dfc73604e8c0499c1939816cdbac2ed5eb0c89bd726d300a36e2d53"
+    },
+    {
+      "path": "source-recipes.json",
+      "bytes": 1571,
+      "sha256": "94bb619493ce8ee648191bef2c2637277a7334257a785957a3069d52e7f5e5cd"
+    },
+    {
+      "path": "sources/0d2cf0b06c89ba66a5959ec48edfa76f176f8791e618b37bba55dfcfd942493e.bmp",
+      "bytes": 393338,
+      "sha256": "684a682c5961e99b99cc30946ee1967225cc7bde1782800552b52ed97b847c4f"
+    },
+    {
+      "path": "sources/626e7bd82afc2726033fa7e27671b9b5c49e21b241458d21202e902c0f7dc083.bmp",
+      "bytes": 393338,
+      "sha256": "4dcc3a3f1f166319d857c401b51353f56063b2d8323cf9a67e21762fd35c8e74"
+    },
+    {
+      "path": "sources/9280583ee00fa5db362280d4cc432e8c7d9d58acb08b8d8bbaa5c4ca3af0398c.bmp",
+      "bytes": 393338,
+      "sha256": "30752596e9feda4b6cb3c0b567ac8656683167d1a3e299f7449f3f7463900066"
+    },
+    {
+      "path": "sources/afa6f55662aa3cbdbe1c0c6bb1963ccb683934e27d9f66c3ea81b4f6dd493a1d.bmp",
+      "bytes": 393338,
+      "sha256": "144cee5f05052ec0eca1f93bcea6c5c868e7597dc55862fcd093c4af88b05126"
+    },
+    {
+      "path": "sources/cfffcd34ee2d95382814f9966f450f20288858c568a70ffe47f1e2054e052b96.bmp",
+      "bytes": 393338,
+      "sha256": "d9b8e2e651c69d3b0c150032f4a013c66626514c4808550e9864679e14e9a8fc"
+    },
+    {
+      "path": "sources/f329ccb376ba725a93179d56b91ba56bb092a94b765244f2d5a362c4e7e0764d.bmp",
+      "bytes": 393338,
+      "sha256": "35a09550c5179ae56cc1b43d91b816a0be2df073c720f2fef56c9e53da20840c"
+    },
+    {
+      "path": "studies.json",
+      "bytes": 1690,
+      "sha256": "c156574ba0a18c739e44de77093466528e7bab03cedb1ac416bb1c145adc6052"
+    }
+  ]
+}

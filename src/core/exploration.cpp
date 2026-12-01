@@ -339,12 +339,12 @@ std::optional<GeneFamily> parse_gene_family(const std::string_view name) noexcep
 GeneFamily operator_gene_family(const std::string_view type_id) noexcept {
     if (type_id.starts_with("colour.")) return GeneFamily::colour;
     if (type_id.starts_with("temporal.") || type_id.starts_with("temporal2.")) return GeneFamily::temporal;
-    constexpr std::array<std::string_view, 18U> representation{
+    constexpr std::array<std::string_view, 19U> representation{
         "fault.channel-permute", "fault.byte-xor", "fault.bit-rotate", "fault.channel-route",
         "fault.channel-offset", "fault.word-lanes", "fault.packed-reinterpret", "fault.planar-layout",
         "fault.signed-byte", "fault.bit-shift", "fault.nibble-swap", "fault.bitplane-swap",
         "fault.stuck-bits", "fault.bit-burst", "fault.packed-stream", "fault.bitplane-weave",
-        "fault.pixel-width", "fault.fixed-point-lanes"};
+        "fault.pixel-width", "fault.fixed-point-lanes", "fault.chroma-reconstruction"};
     if (std::find(representation.begin(), representation.end(), type_id) != representation.end() || type_id.find("representation") != std::string_view::npos ||
         type_id.find("packed") != std::string_view::npos || type_id.find("bitplane") != std::string_view::npos) return GeneFamily::representation;
     return GeneFamily::structure;

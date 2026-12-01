@@ -181,9 +181,59 @@ void adaptation_and_locks() {
         if (parameter_gene_family(genome.operators[i].type_id, name) != GeneFamily::mask) expect(c.derivation.genome->operators[i].parameters.at(name) == value, "mask campaign leaves every other gene family intact across parent chains");
     }
 }
+void targeted_campaigns_and_parser_bounds() {
+    const auto registry = make_default_fault_registry(); const auto image = source();
+    const auto genome = *expand_fault_macro("morton-orchard", {0xabcdef0123456789ULL});
+    ExplorationCampaignRequest request; request.source_identity = source_identity_hex(image); request.seed = {0x99887766};
+    request.candidate_budget = 16; request.epoch_size = 4; request.family = GeneFamily::all;
+    request.intent.mode = PhenotypeSearchMode::neighbour; request.intent.maximum_distance = 0;
+    const auto root = anchor(genome, request, image, registry);
+    auto start = start_exploration_campaign(request, root, registry.schema_registry()); require(start.ok(), start.error);
+    auto campaign = finished(*start.campaign, image, registry, 0);
+    for (const auto& e : campaign.evaluations()) {
+        const auto assessment = assess_phenotype(e.descriptor, campaign.request().intent);
+        expect(assessment.admissible == (assessment.distance->weighted_total == 0), "zero-radius phenotype neighbourhood admits only zero declared distance");
+    }
+    expect(campaign.candidates()[1].parent_reason == CampaignParentReason::phenotype_neighbour, "neighbour parent selection records its explicit intent");
+    auto replay = resume_exploration_campaign(campaign.serialize_checkpoint(), registry.schema_registry());
+    expect(replay.ok() && replay.campaign->serialize_checkpoint() == campaign.serialize_checkpoint(), "targeted neighbour campaign independently resumes exactly");
+    request.intent = {}; request.intent.mode = PhenotypeSearchMode::directional; request.intent.minimum_progress = 65535;
+    start = start_exploration_campaign(request, root, registry.schema_registry()); require(start.ok(), start.error);
+    campaign = finished(*start.campaign, image, registry, 0);
+    expect(campaign.archive().cells.empty(), "impossible directional progress never fabricates an admitted archive");
+    for (const auto& e : campaign.epochs()) expect(e.admissible == 0 && e.rejected == e.count && !e.intent_progress, "constraint rejections remain explicit when the whole search misses its intent");
+    for (const auto& c : campaign.candidates()) expect(!c.parent_ordinal && (c.parent_reason == CampaignParentReason::anchor_refresh || c.parent_reason == CampaignParentReason::anchor_fallback), "an empty constrained archive returns to the retained anchor without inventing parents");
+    request.intent.minimum_progress = 0;
+    start = start_exploration_campaign(request, root, registry.schema_registry()); require(start.ok(), start.error);
+    campaign = finished(*start.campaign, image, registry, 2);
+    expect(campaign.candidates()[1].parent_reason == CampaignParentReason::phenotype_direction, "directional parent decisions are recorded separately from numeric gene direction");
+    for (const auto& e : campaign.evaluations()) { const auto a = assess_phenotype(e.descriptor, campaign.request().intent); if (a.admissible) expect(a.directional_progress && *a.directional_progress >= 0, "admitted directional candidates obey measured signed progress"); }
+    std::string oversized_array = "[";
+    for (unsigned n = 0; n < 1024; ++n) oversized_array += "0,";
+    oversized_array += "0]";
+    const auto array = resume_exploration_campaign(oversized_array, registry.schema_registry());
+    expect(!array.ok() && array.error.find("preflight") != std::string::npos, "oversized JSON containers rejected before generic-tree allocation");
+    std::string oversized_object = "{";
+    for (unsigned n = 0; n < 512; ++n) oversized_object += "\"p" + std::to_string(n) + "\":0,";
+    oversized_object += "\"end\":0}";
+    const auto object = resume_exploration_campaign(oversized_object, registry.schema_registry());
+    expect(!object.ok() && object.error.find("preflight") != std::string::npos, "large arbitrary-key objects cannot enter quadratic duplicate-key scans");
+    expect(!resume_exploration_campaign(std::string(kMaximumCampaignCheckpointBytes + 1U, ' '), registry.schema_registry()).ok(), "checkpoint byte ceiling precedes parsing");
+    OperatorRegistry text_registry; OperatorDescriptor type; type.type_id = "test.campaign-text";
+    ParameterDescriptor text; text.name = "payload"; text.kind = ParameterKind::text; text.mutation.mutable_gene = false; type.parameters.push_back(text);
+    require(text_registry.register_operator(type), "text fixture schema registers");
+    Genome text_genome; OperatorInstance op; op.type_id = type.type_id; op.instance_id = {7, 9}; std::string punctuation;
+    for (unsigned n = 0; n < 1100; ++n) punctuation += "[,{}:\\\"";
+    op.parameters["payload"] = punctuation; text_genome.operators.push_back(op);
+    request.intent = {}; request.candidate_budget = 2; request.epoch_size = 1;
+    auto textual = start_exploration_campaign(request, {text_genome, root.pixel_identity, {}, root.descriptor}, text_registry);
+    require(textual.ok(), textual.error);
+    expect(resume_exploration_campaign(textual.campaign->serialize_checkpoint(), text_registry).ok(), "quoted/escaped punctuation does not count as JSON structure");
+    expect(operator_gene_family("fault.chroma-reconstruction") == GeneFamily::representation && operator_gene_family("fault.wavelet-bands") == GeneFamily::structure, "new chroma reconstruction is representation while wavelet structure retains the existing default family");
+}
 } // namespace
 int main() {
-    try { archive_contracts(); intent_contracts(); campaign_contracts(); adaptation_and_locks(); }
+    try { archive_contracts(); intent_contracts(); campaign_contracts(); adaptation_and_locks(); targeted_campaigns_and_parser_bounds(); }
     catch (const std::exception& e) { std::cerr << "EXCEPTION: " << e.what() << '\n'; return 1; }
     if (failures) return 1;
     std::cout << "Renaissance illumination/campaign/parallel/resume contracts: PASS\n"; return 0;

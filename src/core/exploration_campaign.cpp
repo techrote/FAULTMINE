@@ -132,6 +132,39 @@ std::string evaluation_json(const CampaignEvaluation& e) {
         ",\"reference_pixel_identity\":" + optional_text(e.reference_pixel_identity) + ",\"descriptor\":" + descriptor_json(e.descriptor) + '}';
 }
 std::string immutable_json(const ExplorationCampaignRequest& r, const CampaignAnchor& a) { return "{\"request\":" + request_json(r) + ",\"anchor\":" + anchor_json(a) + '}'; }
+std::optional<std::string> checkpoint_preflight(const std::string_view text) {
+    // Bound generic-parser allocations and duplicate-key scans before building
+    // its tree. Punctuation inside quoted strings is payload, not structure.
+    struct Container { char kind{}; std::size_t commas{}; };
+    std::array<Container, 64U> stack{};
+    std::size_t depth = 0U, tokens = 0U;
+    bool quoted = false, escaped = false;
+    for (const char c : text) {
+        if (quoted) {
+            if (escaped) escaped = false;
+            else if (c == '\\') escaped = true;
+            else if (c == '"') quoted = false;
+            continue;
+        }
+        if (c == '"') { quoted = true; continue; }
+        if (c == '{' || c == '[') {
+            if (depth == stack.size()) return "campaign JSON preflight: nesting exceeds 64 containers";
+            stack[depth++] = {c, 0U}; ++tokens;
+        } else if (c == '}' || c == ']') {
+            if (depth == 0U) return "campaign JSON preflight: unmatched closing container";
+            --depth;
+        } else if (c == ',') {
+            if (depth != 0U) {
+                auto& container = stack[depth - 1U];
+                const auto maximum = container.kind == '{' ? 512U : 1024U;
+                if (++container.commas >= maximum) return "campaign JSON preflight: container exceeds its entry ceiling";
+            }
+            ++tokens;
+        } else if (c == ':') ++tokens;
+        if (tokens > 262144U) return "campaign JSON preflight: structural token budget exceeded";
+    }
+    return std::nullopt;
+}
 } // namespace
 
 std::optional<PhenotypeAxis> parse_phenotype_axis(const std::string_view name) noexcept {
@@ -377,6 +410,7 @@ ExplorationCampaignResult start_exploration_campaign(ExplorationCampaignRequest 
     if (request.anchor_refresh_interval > kMaximumCampaignCandidates || request.numeric_direction < -1 || request.numeric_direction > 1 ||
         static_cast<unsigned>(request.initial_radius) > static_cast<unsigned>(MutationRadius::high) || static_cast<unsigned>(request.family) > static_cast<unsigned>(GeneFamily::mask)) return {{}, "invalid campaign refresh/family/radius/numeric direction"};
     if (request.locks.operators.size() > kMaximumGenomeOperators || request.locks.parameters.size() > 256U) return {{}, "campaign locks exceed 64 operators or 256 parameter targets"};
+    if (std::any_of(anchor.genome.operators.begin(), anchor.genome.operators.end(), [](const auto& op) { return op.parameters.size() > 256U; })) return {{}, "campaign anchor exceeds 256 parameters per operator"};
     if (const auto e = validate_genome(anchor.genome, registry)) return {{}, "campaign anchor genome: " + e->message};
     if (const auto e = evaluation_error({0U, genome_identity_hex(anchor.genome), anchor.pixel_identity, anchor.reference_pixel_identity, anchor.descriptor}, request)) return {{}, "campaign anchor: " + *e};
     if (auto e = grid_error(request.grid); !e.empty()) return {{}, std::move(e)};
@@ -529,6 +563,7 @@ CampaignEvaluation evaluation_parse(const json::Value& value) {
 } // namespace
 ExplorationCampaignResult resume_exploration_campaign(const std::string_view checkpoint, const OperatorRegistry& registry) {
     if (checkpoint.size() > kMaximumCampaignCheckpointBytes) return {{}, "campaign checkpoint exceeds 8 MiB"};
+    if (const auto error = checkpoint_preflight(checkpoint)) return {{}, *error};
     const auto parsed = json::parse(checkpoint);
     if (!parsed.value) return {{}, "invalid campaign checkpoint JSON: " + parsed.error->message};
     try {

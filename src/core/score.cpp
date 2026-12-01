@@ -7,14 +7,19 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <exception>
 #include <initializer_list>
 #include <iterator>
 #include <limits>
 #include <set>
+#include <stdexcept>
 #include <utility>
 
 namespace faultmine::core {
 namespace {
+
+static_assert(kExplorationPolicyVersion == 1U,
+    "Score policy 1 requires the preserved exploration policy 1 morph contract");
 
 ScoreError error(const ScoreErrorCode code, std::string path, std::string message,
     const std::optional<std::uint64_t> frame = std::nullopt) {
@@ -640,7 +645,8 @@ std::optional<ScoreError> estimate_history(const ImageBuffer& source, const Oper
 }
 
 std::optional<ScoreError> preflight_replay(const Score& score, const std::span<const ImageBuffer> sources,
-    const FaultRegistry& registry, const std::uint64_t end) {
+    const FaultRegistry& registry, const std::uint64_t end,
+    std::vector<ScoreFramePlan>* prepared_plans = nullptr) {
     std::size_t maximum_genome_bytes{};
     for (const auto& key : score.keyframes) {
         maximum_genome_bytes = std::max(maximum_genome_bytes, serialize_canonical_genome(key.genome).size());
@@ -649,6 +655,17 @@ std::optional<ScoreError> preflight_replay(const Score& score, const std::span<c
         return error(ScoreErrorCode::resource_limit, "$.keyframes",
             "score replay exceeds 128 MiB of genome-byte visits; reduce requested frames or keyframe genome size");
     }
+    if (prepared_plans != nullptr) {
+        std::size_t parameters_per_frame{};
+        for (const auto& instance : score.keyframes.front().genome.operators) parameters_per_frame += instance.parameters.size();
+        if (score.keyframes.front().genome.operators.size() > kMaximumScoreCursorPlanOperators / end ||
+            parameters_per_frame > kMaximumScoreCursorPlanParameters / end) {
+            return error(ScoreErrorCode::resource_limit, "$.keyframes",
+                "cursor plans exceed 65536 total operator instances or 262144 parameter values; use reference replay or shorten the score");
+        }
+        prepared_plans->reserve(static_cast<std::size_t>(end));
+    }
+    std::size_t prepared_bytes{};
     std::uint64_t total_work{};
     const auto pixels = static_cast<std::uint64_t>(sources.front().bytes.size() / 4U);
     std::vector<std::size_t> maximum_history(score.keyframes.front().genome.operators.size());
@@ -679,6 +696,15 @@ std::optional<ScoreError> preflight_replay(const Score& score, const std::span<c
                 "score replay exceeds 512 Mi pixel-operator visits; reduce requested frames, source size or enabled operators", frame);
         }
         total_work += pixels * work_units;
+        if (prepared_plans != nullptr) {
+            const auto plan_bytes = serialize_canonical_genome(plan.genome).size();
+            if (plan_bytes > kMaximumScoreCursorPlanBytes - prepared_bytes) {
+                return error(ScoreErrorCode::resource_limit, "$.keyframes",
+                    "cursor's evaluated genome plans exceed 16 MiB; use reference replay or shorten the score", frame);
+            }
+            prepared_bytes += plan_bytes;
+            prepared_plans->push_back(std::move(*evaluated.plan));
+        }
     }
     return std::nullopt;
 }
@@ -721,17 +747,76 @@ std::string receipt_binding(const ScoreFrameReceipt& receipt) {
 }
 
 ScoreFrameReceipt make_receipt(const Score& score, const std::string& identity,
-    const ScoreFramePlan& plan, const ImageBuffer& output) {
+    const ScoreFramePlan& plan, const ImageBuffer& output, const std::string* prepared_genome_identity = nullptr) {
     ScoreFrameReceipt receipt;
     receipt.score_identity = identity;
     receipt.frame_index = plan.frame_index;
     receipt.source_index = plan.source_index;
     receipt.source_cue_frame = plan.source_cue_frame;
     receipt.source_identity = score.sources[plan.source_index].identity;
-    receipt.genome_identity = genome_identity_hex(plan.genome);
+    receipt.genome_identity = prepared_genome_identity == nullptr ? genome_identity_hex(plan.genome) : *prepared_genome_identity;
     receipt.output_identity = source_identity_hex(output);
     receipt.frame_identity = sha256_hex("FAULTMINE-SCORE-FRAME-v1\n" + receipt_binding(receipt) + "}\n");
     return receipt;
+}
+
+using ScoreStates = std::vector<std::optional<OperatorTemporalState>>;
+struct ScoreTickResult {
+    std::optional<ImageBuffer> image;
+    std::optional<ScoreError> error;
+};
+
+ScoreTickResult render_score_tick(const ScoreFramePlan& plan, const ImageBuffer& source,
+    const FaultRegistry& registry, ScoreStates& states) {
+    const auto frame = plan.frame_index;
+    if (plan.reset_all_history) {
+        for (auto& state : states) state.reset();
+    } else {
+        for (std::size_t index = 0U; index < states.size(); ++index) {
+            const auto id = plan.genome.operators[index].instance_id;
+            if (std::find(plan.reset_operators.begin(), plan.reset_operators.end(), id) != plan.reset_operators.end()) states[index].reset();
+        }
+    }
+    ImageBuffer current = source;
+    for (std::size_t index = 0U; index < plan.genome.operators.size(); ++index) {
+        const auto& instance = plan.genome.operators[index];
+        if (!instance.enabled) {
+            states[index].reset();
+            continue;
+        }
+        ImageBuffer output;
+        if (const auto temporal = registry.find_temporal_executor(instance.type_id); temporal != nullptr) {
+            std::size_t declared_bytes{};
+            if (const auto invalid = estimate_history(source, instance, registry, frame, index, declared_bytes)) return {std::nullopt, invalid};
+            const auto capacity = declared_bytes / source.bytes.size();
+            if (capacity == 0U) {
+                states[index].reset();
+            } else if (states[index]) {
+                auto& retained = states[index]->history;
+                const auto capacity_for_history = capacity - (states[index]->previous_output ? 1U : 0U);
+                if (retained.size() > capacity_for_history) retained.resize(capacity_for_history);
+            }
+            OperatorTemporalState next_state;
+            const auto* previous = states[index] ? &*states[index] : nullptr;
+            if (const auto invalid = temporal(current, output, instance, plan.genome.root_seed, frame, previous, next_state)) {
+                return {std::nullopt, execution_error(frame, index, instance, *invalid, PipelineErrorCode::invalid_parameter)};
+            }
+            if (const auto invalid = valid_score_output(output, source)) return {std::nullopt, execution_error(frame, index, instance, *invalid)};
+            if (const auto invalid = valid_score_state(next_state, source, declared_bytes)) return {std::nullopt, execution_error(frame, index, instance, *invalid)};
+            states[index] = std::move(next_state);
+        } else {
+            const auto executor = registry.find_executor(instance.type_id);
+            if (executor == nullptr) {
+                return {std::nullopt, execution_error(frame, index, instance, "validated score operator has no registered executor", PipelineErrorCode::unknown_executor)};
+            }
+            if (const auto invalid = executor(current, output, instance, plan.genome.root_seed)) {
+                return {std::nullopt, execution_error(frame, index, instance, *invalid, PipelineErrorCode::invalid_parameter)};
+            }
+            if (const auto invalid = valid_score_output(output, source)) return {std::nullopt, execution_error(frame, index, instance, *invalid)};
+        }
+        current = std::move(output);
+    }
+    return {std::move(current), std::nullopt};
 }
 
 }  // namespace
@@ -754,73 +839,17 @@ ScoreSequenceResult render_score_sequence(const Score& score, const std::span<co
     if (const auto invalid = validate_score_sources(score, sources)) { result.error = invalid; return result; }
     if (const auto invalid = preflight_replay(score, sources, registry, frame_end_exclusive)) { result.error = invalid; return result; }
     const auto identity = score_identity_hex(score);
-    std::vector<std::optional<OperatorTemporalState>> states(score.keyframes.front().genome.operators.size());
+    ScoreStates states(score.keyframes.front().genome.operators.size());
     for (std::uint64_t frame = 0U; frame < frame_end_exclusive; ++frame) {
         auto evaluated = evaluate_validated_score(score, registry.schema_registry(), frame);
         if (!evaluated.ok()) { result.error = evaluated.error; return result; }
         const auto& plan = *evaluated.plan;
-        const auto& source = sources[plan.source_index];
-        if (plan.reset_all_history) {
-            for (auto& state : states) state.reset();
-        } else {
-            for (std::size_t index = 0U; index < states.size(); ++index) {
-                const auto id = plan.genome.operators[index].instance_id;
-                if (std::find(plan.reset_operators.begin(), plan.reset_operators.end(), id) != plan.reset_operators.end()) states[index].reset();
-            }
-        }
-        ImageBuffer current = source;
-        for (std::size_t index = 0U; index < plan.genome.operators.size(); ++index) {
-            const auto& instance = plan.genome.operators[index];
-            if (!instance.enabled) {
-                // A bypass is a semantic break in this instance's history, not
-                // an invisible pause in history age measured in executions.
-                states[index].reset();
-                continue;
-            }
-            ImageBuffer output;
-            if (const auto temporal = registry.find_temporal_executor(instance.type_id); temporal != nullptr) {
-                std::size_t declared_bytes{};
-                if (const auto invalid = estimate_history(source, instance, registry, frame, index, declared_bytes)) {
-                    result.error = invalid; return result;
-                }
-                const auto capacity = declared_bytes / source.bytes.size();
-                if (capacity == 0U) {
-                    states[index].reset();
-                } else if (states[index]) {
-                    auto& retained = states[index]->history;
-                    const auto capacity_for_history = capacity - (states[index]->previous_output ? 1U : 0U);
-                    if (retained.size() > capacity_for_history) retained.resize(capacity_for_history);
-                }
-                OperatorTemporalState next_state;
-                const auto* previous = states[index] ? &*states[index] : nullptr;
-                if (const auto invalid = temporal(current, output, instance, plan.genome.root_seed, frame, previous, next_state)) {
-                    result.error = execution_error(frame, index, instance, *invalid, PipelineErrorCode::invalid_parameter); return result;
-                }
-                if (const auto invalid = valid_score_output(output, source)) {
-                    result.error = execution_error(frame, index, instance, *invalid); return result;
-                }
-                if (const auto invalid = valid_score_state(next_state, source, declared_bytes)) {
-                    result.error = execution_error(frame, index, instance, *invalid); return result;
-                }
-                states[index] = std::move(next_state);
-            } else {
-                const auto executor = registry.find_executor(instance.type_id);
-                if (executor == nullptr) {
-                    result.error = execution_error(frame, index, instance, "validated score operator has no registered executor", PipelineErrorCode::unknown_executor); return result;
-                }
-                if (const auto invalid = executor(current, output, instance, plan.genome.root_seed)) {
-                    result.error = execution_error(frame, index, instance, *invalid, PipelineErrorCode::invalid_parameter); return result;
-                }
-                if (const auto invalid = valid_score_output(output, source)) {
-                    result.error = execution_error(frame, index, instance, *invalid); return result;
-                }
-            }
-            current = std::move(output);
-        }
+        auto tick = render_score_tick(plan, sources[plan.source_index], registry, states);
+        if (tick.error) { result.error = tick.error; return result; }
         if (frame >= frame_begin) {
-            const auto receipt = make_receipt(score, identity, plan, current);
+            const auto receipt = make_receipt(score, identity, plan, *tick.image);
             ++result.delivered_frames;
-            if (!on_frame(receipt, current)) { result.cancelled = true; return result; }
+            if (!on_frame(receipt, *tick.image)) { result.cancelled = true; return result; }
         }
     }
     return result;
@@ -841,6 +870,129 @@ ScoreRenderResult render_score_at_frame(const Score& score, const std::span<cons
         });
     result.error = sequence.error;
     return result;
+}
+
+struct ScoreCursor::Impl {
+    Score definition;
+    std::vector<ImageBuffer> source_bank;
+    FaultRegistry registry;
+    std::string score_identity;
+    std::vector<ScoreFramePlan> plans;
+    std::vector<std::string> genome_identities;
+    ScoreStates states;
+    std::optional<std::uint64_t> frame;
+    std::optional<ImageBuffer> output;
+    std::optional<ScoreFrameReceipt> receipt;
+    ScoreCursorStats statistics;
+    bool active{};
+
+    void restart_history() noexcept {
+        for (auto& state : states) state.reset();
+        frame.reset(); output.reset(); receipt.reset();
+        if (statistics.history_restarts != std::numeric_limits<std::uint64_t>::max()) ++statistics.history_restarts;
+    }
+};
+
+ScoreCursor::ScoreCursor(std::unique_ptr<Impl> implementation) : impl_(std::move(implementation)) {}
+ScoreCursor::~ScoreCursor() = default;
+const Score& ScoreCursor::score() const noexcept { return impl_->definition; }
+std::span<const ImageBuffer> ScoreCursor::sources() const noexcept { return impl_->source_bank; }
+std::string_view ScoreCursor::identity() const noexcept { return impl_->score_identity; }
+const ScoreFramePlan* ScoreCursor::frame_plan(const std::uint64_t frame_index) const noexcept {
+    return frame_index < impl_->plans.size() ? &impl_->plans[static_cast<std::size_t>(frame_index)] : nullptr;
+}
+std::optional<std::uint64_t> ScoreCursor::current_frame() const noexcept { return impl_->frame; }
+ScoreCursorStats ScoreCursor::stats() const noexcept { return impl_->statistics; }
+void ScoreCursor::reset() {
+    if (impl_->active) throw std::logic_error("cannot reset an active score cursor from its callback");
+    impl_->restart_history();
+}
+
+ScoreSequenceResult ScoreCursor::render_sequence(const std::uint64_t frame_begin,
+    const std::uint64_t frame_end_exclusive,
+    const std::function<bool(const ScoreFrameReceipt&, const ImageBuffer&)>& on_frame) {
+    ScoreSequenceResult result;
+    if (impl_->active) {
+        result.error = error(ScoreErrorCode::execution_failed, "$", "score cursor rendering is not reentrant");
+        return result;
+    }
+    if (!on_frame || frame_begin >= frame_end_exclusive || frame_end_exclusive > impl_->definition.frame_count) {
+        result.error = error(ScoreErrorCode::invalid_frame, "$.frame_range",
+            "cursor sequence requires a callback and 0 <= begin < end <= score duration");
+        return result;
+    }
+    struct ActiveGuard {
+        Impl& state;
+        int exceptions{std::uncaught_exceptions()};
+        explicit ActiveGuard(Impl& value) : state(value) { state.active = true; }
+        ~ActiveGuard() {
+            if (std::uncaught_exceptions() > exceptions) state.restart_history();
+            state.active = false;
+        }
+        ActiveGuard(const ActiveGuard&) = delete;
+        ActiveGuard& operator=(const ActiveGuard&) = delete;
+    } guard{*impl_};
+    if (impl_->frame && frame_begin < *impl_->frame) impl_->restart_history();
+    if (impl_->frame && frame_begin == *impl_->frame) {
+        ++result.delivered_frames;
+        if (!on_frame(*impl_->receipt, *impl_->output)) { result.cancelled = true; return result; }
+    }
+    const auto first = impl_->frame ? *impl_->frame + 1U : 0U;
+    for (std::uint64_t frame = first; frame < frame_end_exclusive; ++frame) {
+        const auto& plan = impl_->plans[static_cast<std::size_t>(frame)];
+        auto tick = render_score_tick(plan, impl_->source_bank[plan.source_index], impl_->registry, impl_->states);
+        if (tick.error) {
+            // An error may follow an earlier instance's state update in this
+            // same tick. Discard the partial replay instead of permitting it
+            // to contaminate a future seek or retry.
+            impl_->restart_history();
+            result.error = tick.error;
+            return result;
+        }
+        if (impl_->statistics.executed_ticks != std::numeric_limits<std::uint64_t>::max()) ++impl_->statistics.executed_ticks;
+        impl_->frame = frame;
+        if (frame >= frame_begin) {
+            impl_->output = std::move(*tick.image);
+            impl_->receipt = make_receipt(impl_->definition, impl_->score_identity, plan, *impl_->output,
+                &impl_->genome_identities[static_cast<std::size_t>(frame)]);
+            ++result.delivered_frames;
+            if (!on_frame(*impl_->receipt, *impl_->output)) { result.cancelled = true; return result; }
+        }
+    }
+    return result;
+}
+
+ScoreRenderResult ScoreCursor::seek(const std::uint64_t frame_index) {
+    ScoreRenderResult result;
+    if (frame_index >= impl_->definition.frame_count) {
+        result.error = error(ScoreErrorCode::invalid_frame, "$.frame", "requested cursor frame lies outside score duration", frame_index);
+        return result;
+    }
+    const auto sequence = render_sequence(frame_index, frame_index + 1U,
+        [&result](const ScoreFrameReceipt& receipt, const ImageBuffer& image) {
+            result.image = image; result.receipt = receipt; return true;
+        });
+    result.error = sequence.error;
+    return result;
+}
+
+ScoreRenderResult ScoreCursor::next() {
+    return seek(impl_->frame ? *impl_->frame + 1U : 0U);
+}
+
+ScoreCursorCreateResult create_score_cursor(Score score, std::vector<ImageBuffer> sources, FaultRegistry registry) {
+    if (const auto invalid = validate_score(score, registry.schema_registry())) return {nullptr, invalid};
+    if (const auto invalid = validate_score_sources(score, sources)) return {nullptr, invalid};
+    auto implementation = std::make_unique<ScoreCursor::Impl>();
+    if (const auto invalid = preflight_replay(score, sources, registry, score.frame_count, &implementation->plans)) return {nullptr, invalid};
+    implementation->score_identity = score_identity_hex(score);
+    implementation->genome_identities.reserve(implementation->plans.size());
+    for (const auto& plan : implementation->plans) implementation->genome_identities.push_back(genome_identity_hex(plan.genome));
+    implementation->states.resize(score.keyframes.front().genome.operators.size());
+    implementation->definition = std::move(score);
+    implementation->source_bank = std::move(sources);
+    implementation->registry = std::move(registry);
+    return {std::unique_ptr<ScoreCursor>{new ScoreCursor{std::move(implementation)}}, std::nullopt};
 }
 
 }  // namespace faultmine::core
