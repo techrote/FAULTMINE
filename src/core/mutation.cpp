@@ -556,17 +556,29 @@ struct GeneTarget {
     return derive_instance_id(request.mutation_seed, parent_identity, purpose, ordinal ^ 0xffffffffffffffffULL);
 }
 
+[[nodiscard]] std::vector<const OperatorDescriptor*> topology_catalogue(
+    const OperatorRegistry& registry) {
+    std::vector<const OperatorDescriptor*> result;
+    for (const auto& descriptor : registry.descriptors()) {
+        if (descriptor.minimum_topology_mutation_policy <= kMutationPolicyVersion) {
+            result.push_back(&descriptor);
+        }
+    }
+    return result;
+}
+
 [[nodiscard]] bool apply_insert(
     Genome& genome,
     const OperatorRegistry& registry,
     const MutationRequest& request,
     const std::array<std::uint64_t, 4U>& parent_words,
     DeterministicStream& stream) {
-    if (genome.operators.size() >= kMaximumMutationOperators || registry.descriptors().empty()) {
+    const auto catalogue = topology_catalogue(registry);
+    if (genome.operators.size() >= kMaximumMutationOperators || catalogue.empty()) {
         return false;
     }
-    const std::size_t descriptor_index = static_cast<std::size_t>(stream.uniform_below(registry.descriptors().size()));
-    const OperatorDescriptor& descriptor = registry.descriptors()[descriptor_index];
+    const std::size_t descriptor_index = static_cast<std::size_t>(stream.uniform_below(catalogue.size()));
+    const OperatorDescriptor& descriptor = *catalogue[descriptor_index];
     std::size_t minimum_position = 0U;
     if (const auto last_locked = last_operator_lock_index(genome, request.locks); last_locked.has_value()) {
         minimum_position = *last_locked + 1U;
@@ -644,7 +656,8 @@ struct GeneTarget {
     const MutationRequest& request,
     const std::array<std::uint64_t, 4U>& parent_words,
     DeterministicStream& stream) {
-    if (registry.descriptors().size() < 2U || genome.operators.empty()) return false;
+    const auto catalogue = topology_catalogue(registry);
+    if (catalogue.size() < 2U || genome.operators.empty()) return false;
     std::vector<std::size_t> candidates;
     for (std::size_t index = 0U; index < genome.operators.size(); ++index) {
         const InstanceId id = genome.operators[index].instance_id;
@@ -654,15 +667,15 @@ struct GeneTarget {
     const std::size_t index = candidates[static_cast<std::size_t>(stream.uniform_below(candidates.size()))];
     const std::string& old_type = genome.operators[index].type_id;
 
-    std::size_t descriptor_index = static_cast<std::size_t>(stream.uniform_below(registry.descriptors().size()));
-    for (std::size_t attempt = 0U; attempt < registry.descriptors().size(); ++attempt) {
-        const std::size_t candidate = (descriptor_index + attempt) % registry.descriptors().size();
-        if (registry.descriptors()[candidate].type_id != old_type) {
+    std::size_t descriptor_index = static_cast<std::size_t>(stream.uniform_below(catalogue.size()));
+    for (std::size_t attempt = 0U; attempt < catalogue.size(); ++attempt) {
+        const std::size_t candidate = (descriptor_index + attempt) % catalogue.size();
+        if (catalogue[candidate]->type_id != old_type) {
             descriptor_index = candidate;
             break;
         }
     }
-    const OperatorDescriptor& descriptor = registry.descriptors()[descriptor_index];
+    const OperatorDescriptor& descriptor = *catalogue[descriptor_index];
     if (descriptor.type_id == old_type) return false;
 
     const InstanceId parent_identity{parent_words[0], parent_words[1]};

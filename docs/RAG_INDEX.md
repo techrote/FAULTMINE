@@ -80,3 +80,7 @@ This is the retrieval entry point for agents and maintainers. Read the documents
 ## v1 target
 
 FAULTMINE v1.0.0 is the compact Windows x64 application described above: open and normalize an image, construct/edit a deterministic fault stack, explore seeded descendants, lock/mutate/breed results, retain favourites and durable lineage, drive explicit deterministic temporal faults, save/reopen projects, export provenance-rich canonical stills/contact sheets/frame sequences, run isolated codec/raw-data laboratory experiments, and mine deterministic descendant ranges headlessly. FM-015 freezes the release contract, bounded-resource policy, measured regression budgets and self-contained portable-package gate documented in `RAG_RELEASE_V1.md`.
+
+## Draft research extension
+
+- [`RAG_FAULT_RENAISSANCE.md`](RAG_FAULT_RENAISSANCE.md) — additive second-generation research, v1 search compatibility, source lab and cloud qualification. Draft/HOLD; no owner visual approval implied.

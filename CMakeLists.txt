@@ -1,17 +1,23 @@
 cmake_minimum_required(VERSION 3.25)
 
-project(FAULTMINE VERSION 1.0.0 LANGUAGES CXX RC)
+project(FAULTMINE VERSION 1.0.0 LANGUAGES CXX)
 
-if(NOT WIN32)
+option(FAULTMINE_CORE_ONLY "Build portable CPU qualification tools; no Windows UI or WIC" OFF)
+
+if(NOT WIN32 AND NOT FAULTMINE_CORE_ONLY)
     message(FATAL_ERROR "FAULTMINE supports Windows x64 only.")
 endif()
 
-if(NOT MSVC)
+if(NOT MSVC AND NOT FAULTMINE_CORE_ONLY)
     message(FATAL_ERROR "FAULTMINE requires MSVC.")
 endif()
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "FAULTMINE requires a 64-bit build.")
+endif()
+
+if(WIN32 AND NOT FAULTMINE_CORE_ONLY)
+    enable_language(RC)
 endif()
 
 # Portable v1 builds statically link the MSVC runtime. The package therefore
@@ -35,14 +41,12 @@ function(faultmine_project_defaults target_name)
         NOMINMAX
     )
 
-    target_compile_options(${target_name} PRIVATE
-        /W4
-        /WX
-        /permissive-
-        /Zc:preprocessor
-        /Zc:__cplusplus
-        /EHsc
-    )
+    if(MSVC)
+        target_compile_options(${target_name} PRIVATE
+            /W4 /WX /permissive- /Zc:preprocessor /Zc:__cplusplus /EHsc)
+    else()
+        target_compile_options(${target_name} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
 endfunction()
 
 add_library(faultmine_core STATIC
@@ -65,6 +69,7 @@ add_library(faultmine_core STATIC
     src/core/pipeline.cpp
     src/core/proxy.cpp
     src/core/representation_bit_operators.cpp
+    src/core/source_lab.cpp
     src/core/sha256.cpp
     src/core/starter_operators.cpp
     src/core/temporal.cpp
@@ -77,6 +82,55 @@ target_include_directories(faultmine_core
 )
 
 faultmine_project_defaults(faultmine_core)
+
+add_library(faultmine_session STATIC
+    src/app/editor.cpp
+    src/app/lineage.cpp
+    src/app/project_fm013.cpp
+    src/app/session_fm013.cpp
+    src/app/session_exploration.cpp
+    src/app/specimen_tray.cpp
+    src/app/specimen_tray_lineage.cpp
+)
+
+target_include_directories(faultmine_session
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(faultmine_session
+    PUBLIC
+        faultmine_core
+)
+
+faultmine_project_defaults(faultmine_session)
+
+
+if(BUILD_TESTING)
+    add_executable(faultmine_renaissance_integration_tests tests/renaissance_integration_tests.cpp)
+    target_link_libraries(faultmine_renaissance_integration_tests PRIVATE faultmine_core faultmine_session)
+    faultmine_project_defaults(faultmine_renaissance_integration_tests)
+    add_test(NAME renaissance_integration_contracts COMMAND faultmine_renaissance_integration_tests)
+endif()
+
+# The supported application remains Windows/MSVC. This explicit target executes
+# the identical CPU core and model tests in cloud Linux without replacing WIC.
+if(FAULTMINE_CORE_ONLY)
+    if(BUILD_TESTING)
+        foreach(suite IN ITEMS core_smoke session_model memory_addressing representation_bit colour editor_project mutation lineage_crossover temporal batch)
+            if(suite STREQUAL "core_smoke")
+                set(suite_source tests/core_smoke.cpp)
+            else()
+                set(suite_source tests/${suite}_tests.cpp)
+            endif()
+            add_executable(faultmine_${suite}_portable ${suite_source})
+            target_link_libraries(faultmine_${suite}_portable PRIVATE faultmine_core faultmine_session)
+            faultmine_project_defaults(faultmine_${suite}_portable)
+            add_test(NAME portable_${suite} COMMAND faultmine_${suite}_portable)
+        endforeach()
+    endif()
+    return()
+endif()
 
 add_library(faultmine_wic STATIC
     src/io/wic_io.cpp
@@ -115,27 +169,6 @@ target_link_libraries(faultmine_laboratory_host
 
 faultmine_project_defaults(faultmine_laboratory_host)
 
-add_library(faultmine_session STATIC
-    src/app/editor.cpp
-    src/app/lineage.cpp
-    src/app/project_fm013.cpp
-    src/app/session_fm013.cpp
-    src/app/session_exploration.cpp
-    src/app/specimen_tray.cpp
-    src/app/specimen_tray_lineage.cpp
-)
-
-target_include_directories(faultmine_session
-    PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
-
-target_link_libraries(faultmine_session
-    PUBLIC
-        faultmine_core
-)
-
-faultmine_project_defaults(faultmine_session)
 
 add_library(faultmine_export STATIC
     src/io/export_fm013.cpp

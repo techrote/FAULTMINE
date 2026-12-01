@@ -77,7 +77,7 @@ faultmine::core::ImageBuffer render_single(
     if (!result.ok()) {
         throw std::runtime_error(result.error.has_value() ? result.error->message : "render failed");
     }
-    return std::move(*result.image);
+    return *result.image;
 }
 
 std::vector<std::uint8_t> red_values(const faultmine::core::ImageBuffer& image) {
