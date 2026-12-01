@@ -78,7 +78,7 @@ void all_editor_defaults(const ImageBuffer& source, const FaultRegistry& registr
         require(editor.genome() == initial, "undo restores exact original genome independently of locks");
         verify_project(initial, source, registry, 4U);
     }
-    require(new_count == 12U, "all twelve research fault types exercised through generic editor defaults");
+    require(new_count == 16U, "all sixteen research fault types exercised through generic editor defaults");
 }
 void all_macros(const ImageBuffer& source, const FaultRegistry& registry) {
     require(fault_macro_names().size() == 7U, "seven ordinary-genome macros include v1 comparator");

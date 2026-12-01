@@ -35,6 +35,9 @@ This is the retrieval entry point for agents and maintainers. Read the documents
 - [`RAG_RENAISSANCE_TEMPORAL.md`](RAG_RENAISSANCE_TEMPORAL.md) — five finite-history, raster, motion and synthetic-codec operators; streamed CPU replay and resource budgets.
 - [`RAG_RENAISSANCE_EXPLORATION.md`](RAG_RENAISSANCE_EXPLORATION.md) — transparent descriptors, novelty, named map axes, family excavation/crossover, morphs and strict provenance replay.
 - [`RAG_RENAISSANCE_REVIEW.md`](RAG_RENAISSANCE_REVIEW.md) — native/offline owner workflow, bounded foundry, curation, exact review receipts and remaining acceptance.
+- [`RAG_RENAISSANCE_WAVE2_STRUCTURAL.md`](RAG_RENAISSANCE_WAVE2_STRUCTURAL.md) — integer wavelet, scan predictor, chroma reconstruction and source-derived contour faults.
+- [`RAG_SCORE.md`](RAG_SCORE.md) — authored keyframes, explicit source and reset cues, carried finite histories and score-bound frame identity.
+- [`RAG_EXPLORATION_CAMPAIGNS.md`](RAG_EXPLORATION_CAMPAIGNS.md) — inspectable search intent, coverage archives, epoch adaptation and exact checkpoint replay.
 - [`audits/fault-renaissance-001/cloud-qualification.md`](audits/fault-renaissance-001/cloud-qualification.md) — actual cloud execution and browser/sanitizer evidence; native and owner acceptance remain separate.
 
 The research branch is Draft/HOLD. Its additive contracts do not alter the authority of the accepted v1 documents or imply mainline adoption.

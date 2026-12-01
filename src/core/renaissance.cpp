@@ -1,12 +1,14 @@
 #include "faultmine/renaissance.hpp"
 #include "faultmine/renaissance_structural.hpp"
 #include "faultmine/renaissance_temporal.hpp"
+#include "faultmine/renaissance_wave2_structural.hpp"
 #include "faultmine/starter_operators.hpp"
 #include <stdexcept>
 namespace faultmine::core {
 std::optional<OperatorInstance> make_renaissance_operator(std::string_view type,InstanceId id) {
     if(auto op=make_renaissance_structural_operator(type,id)) return op;
-    return make_renaissance_temporal_operator(type,id);
+    if(auto op=make_renaissance_temporal_operator(type,id)) return op;
+    return make_renaissance_wave2_structural_operator(type,id);
 }
 std::vector<std::string_view> fault_macro_names() {return {"v1-reference","broken-decoder","raster-collapse","memory-ghost","chroma-drift","block-fever","morton-orchard"};}
 std::optional<Genome> expand_fault_macro(std::string_view name,RootSeed seed) {

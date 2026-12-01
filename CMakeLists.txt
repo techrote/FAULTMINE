@@ -70,10 +70,13 @@ add_library(faultmine_core STATIC
     src/core/proxy.cpp
     src/core/renaissance_structural.cpp
     src/core/renaissance_temporal.cpp
+    src/core/renaissance_wave2_structural.cpp
     src/core/renaissance.cpp
     src/core/exploration.cpp
+    src/core/exploration_campaign.cpp
     src/core/representation_bit_operators.cpp
     src/core/source_lab.cpp
+    src/core/score.cpp
     src/core/sha256.cpp
     src/core/starter_operators.cpp
     src/core/temporal.cpp
@@ -109,6 +112,11 @@ target_link_libraries(faultmine_session
 
 faultmine_project_defaults(faultmine_session)
 
+add_library(faultmine_research_io STATIC src/io/research_io.cpp)
+target_link_libraries(faultmine_research_io PUBLIC faultmine_core)
+target_include_directories(faultmine_research_io PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+faultmine_project_defaults(faultmine_research_io)
+
 
 if(BUILD_TESTING)
     add_executable(faultmine_renaissance_integration_tests tests/renaissance_integration_tests.cpp)
@@ -118,12 +126,24 @@ if(BUILD_TESTING)
 endif()
 
 if(BUILD_TESTING)
-    foreach(suite IN ITEMS structural temporal exploration end_to_end)
+    foreach(suite IN ITEMS structural temporal exploration end_to_end campaign wave2_structural)
         add_executable(faultmine_renaissance_${suite}_tests tests/renaissance_${suite}_tests.cpp)
         target_link_libraries(faultmine_renaissance_${suite}_tests PRIVATE faultmine_core faultmine_session)
         faultmine_project_defaults(faultmine_renaissance_${suite}_tests)
         add_test(NAME renaissance_${suite}_contracts COMMAND faultmine_renaissance_${suite}_tests)
     endforeach()
+endif()
+
+if(BUILD_TESTING)
+    add_executable(faultmine_score_tests tests/score_tests.cpp)
+    target_link_libraries(faultmine_score_tests PRIVATE faultmine_core)
+    faultmine_project_defaults(faultmine_score_tests)
+    add_test(NAME authored_score_contracts COMMAND faultmine_score_tests)
+    add_executable(faultmine_research_io_tests tests/research_io_tests.cpp)
+    target_include_directories(faultmine_research_io_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(faultmine_research_io_tests PRIVATE faultmine_research_io)
+    faultmine_project_defaults(faultmine_research_io_tests)
+    add_test(NAME research_bundle_contracts COMMAND faultmine_research_io_tests)
 endif()
 
 add_executable(faultmine_foundry src/tools/foundry_cli.cpp)
