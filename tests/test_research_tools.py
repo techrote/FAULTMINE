@@ -13,10 +13,12 @@ import importlib.util
 import json
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
 import time
+import zlib
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -71,6 +73,19 @@ def write_bmp(path, image):
     return REVIEW.normalized_identity((width, height, bytes(rgba)))
 
 
+def equivalent_png(path, bmp):
+    """Encode the same opaque RGBA pixels in a different WIC input container."""
+    width, height, rgba = REVIEW.decode_bmp(bmp.read_bytes())
+    def chunk(kind, data):
+        return (struct.pack(">I", len(data)) + kind + data +
+                struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff))
+    rows = b"".join(b"\x00" + rgba[y * width * 4:(y + 1) * width * 4]
+                    for y in range(height))
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" +
+                     chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)) +
+                     chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+
 class Harness:
     def __init__(self, score, explore, work):
         self.score = score.resolve()
@@ -109,6 +124,8 @@ class Harness:
         before = snapshot(directory)
         process = self.run(name, binary, arguments, success=False)
         check(snapshot(directory) == before, name + ": rejection modified package files")
+        if binary == self.explore:
+            check(not (directory / ".faultmine-writing").exists(), name + ": rejection leaked writer lease")
         if expected:
             check(expected in process.stderr, name + ": wrong rejection boundary")
         return {"unchanged": True, "diagnostic": process.stderr.strip()}
@@ -179,6 +196,21 @@ def campaign_cases(harness, source):
           "Partial campaign was mislabeled complete")
     h.case("campaign_partial_independent_verify",
            lambda: h.verify("campaign_partial_verify", partial, "campaign", h.explore))
+    def changed_partial_recovery():
+        destination = h.work / "campaign-partial-source-recovery"
+        shutil.copytree(partial, destination)
+        retained = destination / "source.bmp"
+        original = retained.read_bytes()
+        retained.write_bytes(original[:122] + bytes((original[122] ^ 1,)) + original[123:])
+        h.reject_unchanged("campaign_partial_changed_source", destination, h.explore,
+                           ["resume", "--out", destination], "retained source identity changed")
+        retained.write_bytes(original)
+        h.run("campaign_partial_source_restored", h.explore,
+              ["resume", "--out", destination, "--workers", "2"])
+        check(contents(destination) == contents(serial),
+              "Restoring the exact retained source did not recover the original campaign")
+        return {"rejected_without_writes": True, "restored_exact_campaign": True}
+    h.case("campaign_partial_changed_source_then_recovery", changed_partial_recovery)
     for field in ("pixel", "descriptor"):
         name = "campaign_resealed_" + field
         h.case(name, lambda name=name, field=field: h.corrupt_case(
@@ -219,6 +251,49 @@ def campaign_cases(harness, source):
     h.case("campaign_changed_source", lambda: h.corrupt_case(
         "campaign_changed_source", serial, "source.bmp", flip_pixel, h.explore,
         ["resume", "--out", "{out}"], "retained source identity changed"))
+    h.case("campaign_changed_source_verify", lambda: h.corrupt_case(
+        "campaign_changed_source_verify", serial, "source.bmp", flip_pixel, h.explore,
+        ["verify", "--out", "{out}"], "retained source identity changed"))
+    def missing_or_relocated_source():
+        directory = h.work / "campaign-source-relocation"
+        shutil.copytree(serial, directory)
+        retained = directory / "source.bmp"
+        moved = directory / "moved-source.bmp"
+        retained.rename(moved)
+        h.reject_unchanged("campaign_missing_source_resume", directory, h.explore,
+                           ["resume", "--out", directory], "retained campaign source.bmp is missing")
+        h.reject_unchanged("campaign_missing_source_verify", directory, h.explore,
+                           ["verify", "--out", directory], "retained campaign source.bmp is missing")
+        moved.rename(retained)
+        h.verify("campaign_relocated_bundle_verify", directory, "campaign", h.explore)
+        h.run("campaign_relocated_bundle_resume", h.explore, ["resume", "--out", directory])
+        check(contents(directory) == contents(serial), "Relocated complete campaign changed bytes")
+        return {"missing_source_rejected": True, "relocated_bundle_exact": True}
+    h.case("campaign_missing_source_and_relocated_bundle", missing_or_relocated_source)
+    def changed_provenance(data):
+        provenance = json.loads(data)
+        provenance["source_identity"] = REVIEW.sha(b"different normalized source")
+        return REVIEW.compact(provenance) + b"\n"
+    h.case("campaign_changed_provenance_identity", lambda: h.corrupt_case(
+        "campaign_changed_provenance_identity", serial, "source.provenance.json",
+        changed_provenance, h.explore, ["resume", "--out", "{out}"],
+        "research output differs"))
+    def same_normalized_source():
+        equivalent = h.work / ("equivalent-source.png" if sys.platform == "win32"
+                               else "equivalent-source.bmp")
+        if sys.platform == "win32":
+            equivalent_png(equivalent, source)
+            check(source.read_bytes() != equivalent.read_bytes(), "PNG fixture is not distinct")
+        else:
+            shutil.copyfile(source, equivalent)
+        directory = h.work / "campaign-equivalent-normalized-source"
+        h.run("campaign_equivalent_source_start", h.explore,
+              ["start", "--out", directory, "--workers", "1", "--source", equivalent, *base[2:]])
+        check(contents(directory) == contents(serial),
+              "Equivalent normalized source did not preserve the campaign")
+        h.verify("campaign_equivalent_source_verify", directory, "campaign", h.explore)
+        return {"container": equivalent.suffix, "exact_campaign_bytes": True}
+    h.case("campaign_equivalent_normalized_source", same_normalized_source)
     h.case("campaign_changed_evaluation", lambda: h.corrupt_case(
         "campaign_changed_evaluation", serial, stem + ".evaluation.json",
         lambda data: data + b" ", h.explore, ["verify", "--out", "{out}"]))
