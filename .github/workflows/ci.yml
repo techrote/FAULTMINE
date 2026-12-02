@@ -11,6 +11,53 @@ permissions:
   contents: read
 
 jobs:
+  portable-core:
+    name: Portable CPU / ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [release, sanitizer]
+    env:
+      MODE: ${{ matrix.mode }}
+      CXX: g++-14
+      ASAN_OPTIONS: halt_on_error=1:detect_leaks=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+      - name: Checkout exact source head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Configure portable CPU and model
+        shell: bash
+        run: |
+          if [ "$MODE" = sanitizer ]; then
+            cmake -S . -B build-portable -DFAULTMINE_CORE_ONLY=ON -DCMAKE_BUILD_TYPE=Debug \
+              "-DCMAKE_CXX_FLAGS=-O1 -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie" \
+              "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined -no-pie"
+          else
+            cmake -S . -B build-portable -DFAULTMINE_CORE_ONLY=ON -DCMAKE_BUILD_TYPE=Release
+          fi
+      - name: Compile exact portable source
+        run: cmake --build build-portable --parallel 2
+      - name: Run portable contracts
+        run: ctest --test-dir build-portable --output-on-failure --parallel 2
+      - name: Qualify score and campaign workflows
+        run: |
+          python3 tests/test_research_tools.py --score build-portable/FAULTMINE-score \
+            --explore build-portable/FAULTMINE-explore --report artifacts/portable-research-tools.json
+      - name: Upload portable qualification receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FAULTMINE-portable-${{ matrix.mode }}-receipts
+          path: |
+            artifacts/portable-research-tools.json
+            build-portable/Testing/Temporary/LastTest.log
+          if-no-files-found: warn
+          retention-days: 30
+
   windows-msvc-x64:
     name: Windows x64 MSVC — compatibility and research gate
     runs-on: windows-latest
