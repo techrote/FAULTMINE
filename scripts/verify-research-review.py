@@ -527,6 +527,55 @@ def verify_source_provenance(package, bank, expected_identity):
             "independent_generator_and_transform_replay": True}
 
 
+def verify_score_trajectory(package, score, score_identity, plan, manifest):
+    expected = plan.get("trajectory_identity")
+    path = package.root / "piece.trajectory.json"
+    if expected is None:
+        require(manifest.get("trajectory") is None and not path.exists() and not path.is_symlink(),
+                "Unbound trajectory sidecar")
+        return {"present": False}
+    require(isinstance(expected, str) and IDENTITY.fullmatch(expected) and
+            manifest.get("trajectory") == {"identity": expected, "file": "piece.trajectory.json"},
+            "Trajectory plan/manifest binding differs")
+    data = package.read("piece.trajectory.json")
+    require(sha(b"FAULTMINE-SCORE-TRAJECTORY-v1\n" + data) == expected,
+            "Trajectory sidecar byte identity differs")
+    record = parse_json(data)
+    require(set(record) == {"format", "schema_version", "policy_version", "score_identity",
+                            "operation", "excavation", "ordered_parents", "keys"} and
+            record["format"] == "faultmine-score-trajectory" and
+            record["schema_version"] == record["policy_version"] == 1 and
+            record["score_identity"] == score_identity, "Trajectory score binding differs")
+    operation = record["operation"]
+    require(operation in ("excavation", "morph") and
+            (record["excavation"] is not None) == (operation == "excavation"),
+            "Trajectory operation and recipe disagree")
+    parents = record["ordered_parents"]
+    require(len(parents) == (1 if operation == "excavation" else 2),
+            "Trajectory parent count differs")
+    for parent in parents:
+        require(set(parent) == {"genome_identity", "genome"} and
+                sha(canonical_genome(parent["genome"])) == parent["genome_identity"],
+                "Trajectory ordered parent genome binding differs")
+    require(parents[0]["genome"] == score["keyframes"][0]["genome"],
+            "Trajectory first parent differs from initial key")
+    require(len(record["keys"]) == len(score["keyframes"]), "Trajectory key count differs")
+    for index, (entry, key) in enumerate(zip(record["keys"], score["keyframes"])):
+        require(set(entry) == {"frame", "derivation"} and entry["frame"] == key["frame"],
+                "Trajectory key placement differs")
+        derivation = entry["derivation"]
+        if operation == "excavation" and index == 0:
+            require(derivation is None, "Excavation anchor must not claim a derivation")
+        else:
+            require(isinstance(derivation, dict) and
+                    derivation["ordered_parent_identities"] == [p["genome_identity"] for p in parents] and
+                    derivation["result_genome_identity"] == key["genome_identity"],
+                    "Trajectory key derivation identity differs")
+    return {"present": True, "identity": expected, "operation": operation,
+            "ordered_parents": len(parents), "keys": len(record["keys"]),
+            "independent_derivation_algorithm_replay": False}
+
+
 def verify_score(package: Package) -> dict:
     score_bytes = package.read("piece.fmscore")
     score = parse_json(score_bytes)
@@ -563,6 +612,7 @@ def verify_score(package: Package) -> dict:
     for keyframe in score["keyframes"]:
         require(sha(canonical_genome(keyframe["genome"])) == keyframe["genome_identity"],
                 "Score keyframe genome identity differs")
+    trajectory = verify_score_trajectory(package, score, identity, plan, manifest)
     output_ids = []
     fields = ("format", "policy_version", "score_identity", "frame_index",
               "source_index", "source_cue_frame", "source_identity",
@@ -596,6 +646,7 @@ def verify_score(package: Package) -> dict:
     return {"kind": "score", "identity": identity, "frames": end - begin,
             "source_count": len(source_ids), "first_frame": begin,
             "end_exclusive": end, "output_identities": output_ids, "source_provenance": provenance,
+            "trajectory": trajectory,
             "independent_checks": ["normalized source pixels", "keyframe genome identities",
                                    "ordered source schedule", "frame pixel identities",
                                    "standalone/manifest receipts", "frame binding hashes"]}
@@ -676,6 +727,24 @@ def verify_campaign(package: Package) -> dict:
     source = package.image("source.bmp")
     require(normalized_identity(source) == request["source_identity"],
             "Campaign normalized source differs")
+    provenance = package.json("source.provenance.json")
+    require(set(provenance) == {"campaign_source_version", "source_identity", "generated_recipe_identity"} and
+            provenance["campaign_source_version"] == 1 and
+            provenance["source_identity"] == request["source_identity"],
+            "Campaign source provenance identity differs")
+    recipe_path = package.root / "source.recipe.json"
+    recipe_id = provenance["generated_recipe_identity"]
+    if recipe_id is None:
+        require(not recipe_path.exists() and not recipe_path.is_symlink(),
+                "Unbound campaign source recipe")
+    else:
+        recipe_bytes = package.read("source.recipe.json", 16 * 1024)
+        require(sha(recipe_bytes) == recipe_id, "Campaign generated recipe identity differs")
+        recipe = parse_json(recipe_bytes)
+        require((recipe["width"], recipe["height"]) == source[:2] and
+                source[0] * source[1] <= package.max_pixels,
+                "Generated recipe exceeds the retained source dimensions or inspection budget")
+        require(generated_source(recipe) == source, "Independent campaign generator replay differs")
     manifest = package.json("campaign.json")
     require(manifest["navigator_version"] == 1 and manifest["campaign_identity"] == identity and
             manifest["source_identity"] == request["source_identity"],
