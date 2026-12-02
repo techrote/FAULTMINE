@@ -1,0 +1,59 @@
+{
+  "viewer_contract": 1,
+  "status": "PASS",
+  "scope": "Chromium headless file://; no owner physical visual acceptance",
+  "fixture": "38 real CPU specimens; count=8,frames=2,default macro/source",
+  "source_identity": "9280583ee00fa5db362280d4cc432e8c7d9d58acb08b8d8bbaa5c4ca3af0398c",
+  "foundry_manifest_sha256": "df37fa11e602d885dda08b28c148fc9b534b8d0834e8142db04c105a183b27d0",
+  "html_header_sha256": "3e01cdf657499438cbbeaf5894385f6763fabe242c703dc97cbfe9f68cef3275",
+  "plates_visible_and_loaded": 12,
+  "default_visible_gallery_count": 28,
+  "plate_links_verified": [
+    ".bmp",
+    ".genome.json",
+    ".fmproj"
+  ],
+  "viewports": [
+    [
+      1440,
+      1100
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "horizontal_overflow": false,
+  "javascript_errors": [],
+  "outside_or_network_requests": 0,
+  "rejected_paths": [
+    "../outside",
+    "./outside",
+    "a/../outside",
+    "a/./outside",
+    "/absolute",
+    "//absolute",
+    "a//b",
+    "C:\\Windows\\bad",
+    "https://example.invalid/x",
+    "%2e%2e/outside",
+    "a/%2f/b",
+    "a\\b",
+    "a b"
+  ],
+  "plate_stems": [
+    "plates/fault.morton-tiles",
+    "plates/fault.tile-geometry",
+    "plates/fault.window-alias",
+    "plates/fault.pixel-width",
+    "plates/fault.fixed-point-lanes",
+    "plates/fault.hadamard-blocks",
+    "plates/fault.predictive-residual",
+    "plates/temporal.channel-time",
+    "plates/temporal.history-combine",
+    "plates/temporal.codec-prediction",
+    "plates/temporal.raster-sync",
+    "plates/temporal.motion-lattice"
+  ],
+  "note": "Initial browser pass crashed during second-page navigation under shared resource pressure after the actual-gallery checks. A fresh low-resource run, omitting full-page screenshots, repeated every check successfully."
+}

@@ -28,6 +28,26 @@ This is the retrieval entry point for agents and maintainers. Read the documents
 
 ## Authority and conflict resolution
 
+### Additive Renaissance research
+
+- [`RAG_FAULT_RENAISSANCE.md`](RAG_FAULT_RENAISSANCE.md) — mission scope, v1 compatibility and deterministic procedural/source transforms.
+- [`RAG_RENAISSANCE_STRUCTURAL.md`](RAG_RENAISSANCE_STRUCTURAL.md) — seven bounded address, geometry, representation and reconstruction operators, shared masks and visual dispositions.
+- [`RAG_RENAISSANCE_TEMPORAL.md`](RAG_RENAISSANCE_TEMPORAL.md) — five finite-history, raster, motion and synthetic-codec operators; streamed CPU replay and resource budgets.
+- [`RAG_RENAISSANCE_EXPLORATION.md`](RAG_RENAISSANCE_EXPLORATION.md) — transparent descriptors, novelty, named map axes, family excavation/crossover, morphs and strict provenance replay.
+- [`RAG_RENAISSANCE_REVIEW.md`](RAG_RENAISSANCE_REVIEW.md) — native/offline owner workflow, bounded foundry, curation, exact review receipts and remaining acceptance.
+- [`RAG_RENAISSANCE_WAVE2_STRUCTURAL.md`](RAG_RENAISSANCE_WAVE2_STRUCTURAL.md) — integer wavelet, scan predictor, chroma reconstruction and source-derived contour faults.
+- [`RAG_SCORE.md`](RAG_SCORE.md) — authored keyframes, explicit source and reset cues, carried finite histories and score-bound frame identity.
+- [`RAG_SCORE_TRAJECTORIES.md`](RAG_SCORE_TRAJECTORIES.md) — exact exploration paths compiled to ordinary scores with replayable ordered-parent derivations.
+- [`RAG_SOURCE_IDENTITY_MEMORY.md`](RAG_SOURCE_IDENTITY_MEMORY.md) — unchanged normalized identities with bounded segmented hashing, independent equivalence and measured memory savings.
+- [`RAG_SOURCE_PROVENANCE.md`](RAG_SOURCE_PROVENANCE.md) — bounded regeneration of source origins, exact transform replay and portable provenance preservation.
+- [`RAG_EXPLORATION_CAMPAIGNS.md`](RAG_EXPLORATION_CAMPAIGNS.md) — inspectable search intent, coverage archives, epoch adaptation and exact checkpoint replay.
+- [`RAG_RESEARCH_WORKFLOWS.md`](RAG_RESEARCH_WORKFLOWS.md) — native score authoring/playback, shared CPU exports, source provenance, headless campaigns and offline review.
+- [`audits/fault-renaissance-001/cloud-qualification.md`](audits/fault-renaissance-001/cloud-qualification.md) — actual cloud execution and browser/sanitizer evidence; native and owner acceptance remain separate.
+
+The research branch is Draft/HOLD. Its additive contracts do not alter the authority of the accepted v1 documents or imply mainline adoption.
+
+### Existing authority order
+
 1. Current accepted code/tests on `main` define implemented reality.
 2. Explicit contracts in `AGENTS.md` and these RAG documents define intended architecture.
 3. A specific issue defines the scope of its change.
@@ -80,3 +100,7 @@ This is the retrieval entry point for agents and maintainers. Read the documents
 ## v1 target
 
 FAULTMINE v1.0.0 is the compact Windows x64 application described above: open and normalize an image, construct/edit a deterministic fault stack, explore seeded descendants, lock/mutate/breed results, retain favourites and durable lineage, drive explicit deterministic temporal faults, save/reopen projects, export provenance-rich canonical stills/contact sheets/frame sequences, run isolated codec/raw-data laboratory experiments, and mine deterministic descendant ranges headlessly. FM-015 freezes the release contract, bounded-resource policy, measured regression budgets and self-contained portable-package gate documented in `RAG_RELEASE_V1.md`.
+
+## Draft research extension
+
+- [`RAG_FAULT_RENAISSANCE.md`](RAG_FAULT_RENAISSANCE.md) — additive second-generation research, v1 search compatibility, source lab and cloud qualification. Draft/HOLD; no owner visual approval implied.

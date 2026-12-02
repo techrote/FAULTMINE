@@ -910,8 +910,9 @@ private:
         schedule_render();
     }
 
-    bool resolve_project_source(const app::ProjectDocument& project, io::LoadedSource& resolved) {
-        const std::filesystem::path recorded{utf8_to_wide(project.source.path_utf8)};
+    bool resolve_project_source(const app::ProjectDocument& project, io::LoadedSource& resolved, const std::filesystem::path& project_directory) {
+        std::filesystem::path recorded{utf8_to_wide(project.source.path_utf8)};
+        if (!recorded.empty() && recorded.is_relative()) recorded = project_directory / recorded;
         if (!recorded.empty()) {
             io::WicLoadResult loaded = io::load_wic_image(recorded);
             if (loaded.ok() && loaded.source->source_identity == project.source.source_identity) {
@@ -967,7 +968,7 @@ private:
             return;
         }
         io::LoadedSource source;
-        if (!resolve_project_source(*parsed.project, source)) return;
+        if (!resolve_project_source(*parsed.project, source, path.parent_path())) return;
         std::string error;
         if (!session_.load_project_state(*parsed.project, std::move(source.image), std::move(source.path), &error)) {
             show_error_box(hwnd_, L"Project session load failed:\n" + utf8_to_wide(error));

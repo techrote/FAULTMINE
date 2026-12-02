@@ -158,19 +158,6 @@ void test_crossover_locks_unmatched_and_invalid_parent() {
     expect(!crossover_genomes(registry.schema_registry(), bad).ok(), "invalid parent is rejected before crossover/rendering");
 }
 
-faultmine::app::SpecimenRecord root_record(
-    const faultmine::core::Genome& genome,
-    const std::string& source,
-    const std::uint64_t ordinal) {
-    faultmine::app::SpecimenRecord record;
-    record.genome = genome;
-    record.genome_identity = faultmine::core::genome_identity_hex(genome);
-    record.source_identity = source;
-    record.derivation = faultmine::app::make_manual_root_derivation();
-    record.creation_ordinal = ordinal;
-    return record;
-}
-
 void test_lineage_dag_duplicates_and_cycle_rejection() {
     using namespace faultmine;
     const core::FaultRegistry registry = core::make_default_fault_registry();

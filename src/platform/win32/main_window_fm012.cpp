@@ -13,6 +13,12 @@ LRESULT temporal_call_window_proc(WNDPROC previous, HWND window, UINT message, W
 #undef CallWindowProcW
 
 #include "faultmine/export.hpp"
+#include "faultmine/renaissance.hpp"
+#include "faultmine/research_recipes.hpp"
+#include "faultmine/score.hpp"
+#include "faultmine/score_authoring.hpp"
+#include "faultmine/score_review.hpp"
+#include "faultmine/source_lab.hpp"
 
 #include <algorithm>
 #include <array>
@@ -21,11 +27,19 @@ LRESULT temporal_call_window_proc(WNDPROC previous, HWND window, UINT message, W
 #include <cwchar>
 #include <filesystem>
 #include <limits>
+#include <memory>
+#include <optional>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
 namespace faultmine::platform::win32 {
 namespace {
+
+void install_score_menu(MainWindow& owner,HMENU research);
+void install_exploration_menu(MainWindow& owner);
+bool exploration_research_command(MainWindow& owner,UINT command);
+bool intercept_exploration_busy(UINT message) noexcept;
 
 constexpr UINT kTemporalTimerId = 0xFA11U;
 constexpr UINT kCommandTemporalPlay = 1601U;
@@ -46,6 +60,7 @@ constexpr int kHotkeyTemporalSeekBackward = 1706;
 constexpr int kHotkeyTemporalRateUp = 1707;
 constexpr int kHotkeyTemporalRateDown = 1708;
 
+constexpr UINT kCommandResearchFirst = 2101U;
 constexpr UINT kCommandExportStill = 1801U;
 constexpr UINT kCommandExportContact = 1802U;
 constexpr UINT kCommandExportSequence = 1803U;
@@ -129,7 +144,9 @@ LRESULT CALLBACK frame_range_proc(
     MainWindow& owner,
     const std::uint64_t initial_begin,
     std::uint64_t& begin,
-    std::uint64_t& end_exclusive) {
+    std::uint64_t& end_exclusive,
+    const std::optional<std::uint64_t> initial_end = std::nullopt,
+    const wchar_t* caption = L"Export frame sequence") {
     WNDCLASSEXW window_class{};
     window_class.cbSize = static_cast<UINT>(sizeof(window_class));
     window_class.lpfnWndProc = frame_range_proc;
@@ -142,9 +159,9 @@ LRESULT CALLBACK frame_range_proc(
 
     FrameRangePromptState state;
     state.begin = initial_begin;
-    state.end_exclusive = initial_begin > std::numeric_limits<std::uint64_t>::max() - 60U
+    state.end_exclusive = initial_end.value_or(initial_begin > std::numeric_limits<std::uint64_t>::max() - 60U
         ? std::numeric_limits<std::uint64_t>::max()
-        : initial_begin + 60U;
+        : initial_begin + 60U);
     if (state.end_exclusive <= state.begin) return false;
 
     RECT owner_rect{};
@@ -158,7 +175,7 @@ LRESULT CALLBACK frame_range_proc(
     HWND prompt = CreateWindowExW(
         WS_EX_DLGMODALFRAME,
         kRangeWindowClass,
-        L"Export frame sequence",
+        caption,
         WS_CAPTION | WS_SYSMENU | WS_POPUP | WS_VISIBLE,
         x, y, width, height,
         owner.hwnd_, nullptr, owner.instance_, &state);
@@ -253,6 +270,14 @@ void install_temporal_ui(MainWindow& owner) {
     if (g_temporal_ui.installed && g_temporal_ui.window == owner.hwnd_) return;
     g_temporal_ui = TemporalUiState{owner.hwnd_, true, false};
 
+    const HMENU research = CreatePopupMenu();
+    const auto macros = core::fault_macro_names();
+    for (std::size_t index = 0; index < macros.size(); ++index) {
+        const std::wstring label = utf8_to_wide(std::string(macros[index])) + L" (replace stack)";
+        AppendMenuW(research, MF_STRING, kCommandResearchFirst + static_cast<UINT>(index), label.c_str());
+    }
+    AppendMenuW(owner.menu_, MF_POPUP, reinterpret_cast<UINT_PTR>(research), L"&Renaissance [candidate]");
+
     HMENU timeline = CreatePopupMenu();
     AppendMenuW(timeline, MF_STRING, kCommandTemporalPlay, L"&Play / pause\tCtrl+Alt+Space");
     AppendMenuW(timeline, MF_STRING, kCommandTemporalStepBackward, L"Step &back one frame\tCtrl+Alt+,");
@@ -274,6 +299,8 @@ void install_temporal_ui(MainWindow& owner) {
     AppendMenuW(g_temporal_ui.export_menu, MF_STRING, kCommandExportOverwrite, L"Allow explicit &overwrite");
     AppendMenuW(owner.menu_, MF_POPUP, reinterpret_cast<UINT_PTR>(g_temporal_ui.export_menu), L"E&xport");
     sync_export_menu_checks();
+    install_score_menu(owner,research);
+    install_exploration_menu(owner);
     DrawMenuBar(owner.hwnd_);
 
     constexpr UINT modifiers = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT;
@@ -544,6 +571,27 @@ void export_sequence_ui(MainWindow& owner) {
     }
 }
 
+[[nodiscard]] bool handle_research_command(MainWindow& owner, const UINT command) {
+    const auto macros = core::fault_macro_names();
+    if (command < kCommandResearchFirst || command >= kCommandResearchFirst + macros.size()) return false;
+    if (!owner.session_.has_source()) {
+        show_error_box(owner.hwnd_, L"Load an image before choosing a fault macro.");
+        return true;
+    }
+    const auto genome = core::expand_fault_macro(macros[command - kCommandResearchFirst], owner.session_.genome().root_seed);
+    std::string error;
+    if (!genome || !owner.session_.promote_exploration_genome(*genome, &error)) {
+        show_error_box(owner.hwnd_, L"Macro could not be applied: " + utf8_to_wide(error));
+        return true;
+    }
+    g_temporal_ui.playing = false;
+    update_timer(owner);
+    owner.session_.reset_timeline();
+    owner.refresh_editor_controls();
+    schedule_frame(owner);
+    return true;
+}
+
 [[nodiscard]] bool handle_temporal_command(MainWindow& owner, const UINT command) {
     switch (command) {
         case kCommandTemporalPlay: toggle_play(owner); return true;
@@ -597,7 +645,7 @@ LRESULT temporal_call_window_proc(
         install_temporal_ui(*owner);
         if (message == WM_COMMAND) {
             const UINT command = static_cast<UINT>(LOWORD(w_param));
-            if (handle_export_command(*owner, command) || handle_temporal_command(*owner, command)) return 0;
+            if (handle_export_command(*owner, command) || handle_research_command(*owner, command) || handle_temporal_command(*owner, command)) return 0;
         }
         if (message == WM_KEYDOWN &&
             (GetKeyState(VK_CONTROL) & 0x8000) != 0 &&
@@ -630,3 +678,6 @@ LRESULT temporal_call_window_proc(
 }
 
 }  // namespace faultmine::platform::win32
+
+#include "score_ui.inl"
+#include "exploration_ui.inl"

@@ -1,0 +1,1840 @@
+{
+  "research_tools_qualification_version": 1,
+  "status": "PASS",
+  "elapsed_seconds": 0.942,
+  "binary_sha256": {
+    "score": "cbccdda7f326d141c05b6c5a8c571791bfc96e8afd9d241e181083e7a6d770ab",
+    "explore": "c20399a9d70516757cde0e121b2a09f40e05cd16e24c97dcce727ddcf73dc168"
+  },
+  "checks": [
+    {
+      "name": "campaign_serial_parallel_directory_equality",
+      "status": "PASS",
+      "details": {
+        "files": 82,
+        "workers": [
+          1,
+          4
+        ]
+      }
+    },
+    {
+      "name": "campaign_independent_and_readonly_verify",
+      "status": "PASS",
+      "details": {
+        "kind": "campaign",
+        "identity": "5fc5a061e57e521428cb244c4d6c31483c277446e0486a6b16ba8a01bd2c731d",
+        "candidates": 12,
+        "candidate_budget": 12,
+        "complete": true,
+        "completed_epochs": 3,
+        "occupied_cells": 2,
+        "first_ordinal": "9007199254740990",
+        "independent_checks": [
+          "checkpoint/campaign hashes",
+          "normalized source pixels",
+          "current/reference pixel identities",
+          "all 48 descriptor components",
+          "named axes",
+          "distance components and constraints",
+          "fixed archive bins and representatives",
+          "project source/genome bindings",
+          "ordered parent derivation bindings",
+          "primary locks and scaffold"
+        ],
+        "status": "PASS",
+        "fresh_cpu_replay": true,
+        "files_checked": 82,
+        "images_checked": 27,
+        "pixels_inspected": 20736,
+        "native_read_only": true
+      }
+    },
+    {
+      "name": "campaign_partial_independent_verify",
+      "status": "PASS",
+      "details": {
+        "kind": "campaign",
+        "identity": "5fc5a061e57e521428cb244c4d6c31483c277446e0486a6b16ba8a01bd2c731d",
+        "candidates": 3,
+        "candidate_budget": 12,
+        "complete": false,
+        "completed_epochs": 0,
+        "occupied_cells": 1,
+        "first_ordinal": "9007199254740990",
+        "independent_checks": [
+          "checkpoint/campaign hashes",
+          "normalized source pixels",
+          "current/reference pixel identities",
+          "all 48 descriptor components",
+          "named axes",
+          "distance components and constraints",
+          "fixed archive bins and representatives",
+          "project source/genome bindings",
+          "ordered parent derivation bindings",
+          "primary locks and scaffold"
+        ],
+        "status": "PASS",
+        "fresh_cpu_replay": true,
+        "files_checked": 28,
+        "images_checked": 9,
+        "pixels_inspected": 6912,
+        "native_read_only": true
+      }
+    },
+    {
+      "name": "campaign_resealed_pixel",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-explore: fresh CPU receipt disagrees at ordinal 9007199254740990"
+      }
+    },
+    {
+      "name": "campaign_resealed_descriptor",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-explore: fresh CPU receipt disagrees at ordinal 9007199254740990"
+      }
+    },
+    {
+      "name": "campaign_crash_before_checkpoint_directory_equality",
+      "status": "PASS",
+      "details": {
+        "simulated_boundary": "three candidate files written before checkpoint receipt"
+      }
+    },
+    {
+      "name": "campaign_partial_resume_directory_equality",
+      "status": "PASS",
+      "details": {
+        "checkpoint_and_all_outputs_equal": true
+      }
+    },
+    {
+      "name": "campaign_full_resume_idempotent",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "campaign_large_ordinals",
+      "status": "PASS",
+      "details": {
+        "last_ordinal": "9007199254741001"
+      }
+    },
+    {
+      "name": "campaign_changed_bitmap",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-explore: research output differs: /tmp/faultmine-research-tests-2k1c8g66/campaign_changed_bitmap/specimens/9007199254740990.bmp"
+      }
+    },
+    {
+      "name": "campaign_changed_source",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-explore: retained source identity changed"
+      }
+    },
+    {
+      "name": "campaign_changed_evaluation",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-explore: research input exceeds its byte ceiling: /tmp/faultmine-research-tests-2k1c8g66/campaign_changed_evaluation/specimens/9007199254740990.evaluation.json"
+      }
+    },
+    {
+      "name": "campaign_request_override_rejected",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-explore: resume/verify use the retained request; cannot override --count"
+      }
+    },
+    {
+      "name": "campaign_second_start_refuses_collision",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-explore: new campaign requires a new or empty output directory"
+      }
+    },
+    {
+      "name": "score_partial_has_exact_receipts",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "score_partial_resume_directory_equality",
+      "status": "PASS",
+      "details": {
+        "frames": 8,
+        "files": 39
+      }
+    },
+    {
+      "name": "score_complete_resume_idempotent",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "score_independent_and_readonly_verify",
+      "status": "PASS",
+      "details": {
+        "kind": "score",
+        "identity": "c3b2e37f48e57ce7fcc475a5012d6ff13745fe3e23b7808ba0867df3c71fa329",
+        "frames": 8,
+        "source_count": 16,
+        "first_frame": 0,
+        "end_exclusive": 8,
+        "source_provenance": {
+          "present": true,
+          "identity": "b5d88f389a0927393f38bc3647f03dd3086a9f317285496b9eb5d11b5c19566f",
+          "origin_records": 2,
+          "unique_origins": 2,
+          "transforms": 16,
+          "generation_pixels": 10752,
+          "transform_pixels": 12288,
+          "independent_generator_and_transform_replay": true
+        },
+        "independent_checks": [
+          "normalized source pixels",
+          "keyframe genome identities",
+          "ordered source schedule",
+          "frame pixel identities",
+          "standalone/manifest receipts",
+          "frame binding hashes"
+        ],
+        "status": "PASS",
+        "fresh_cpu_replay": true,
+        "files_checked": 39,
+        "images_checked": 26,
+        "pixels_inspected": 29184,
+        "native_read_only": true
+      }
+    },
+    {
+      "name": "score_interrupted_frame_directory_equality",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "score_subrange_independent_readonly_verify",
+      "status": "PASS",
+      "details": {
+        "kind": "score",
+        "identity": "c3b2e37f48e57ce7fcc475a5012d6ff13745fe3e23b7808ba0867df3c71fa329",
+        "frames": 4,
+        "source_count": 16,
+        "first_frame": 3,
+        "end_exclusive": 7,
+        "source_provenance": {
+          "present": true,
+          "identity": "b5d88f389a0927393f38bc3647f03dd3086a9f317285496b9eb5d11b5c19566f",
+          "origin_records": 2,
+          "unique_origins": 2,
+          "transforms": 16,
+          "generation_pixels": 10752,
+          "transform_pixels": 12288,
+          "independent_generator_and_transform_replay": true
+        },
+        "independent_checks": [
+          "normalized source pixels",
+          "keyframe genome identities",
+          "ordered source schedule",
+          "frame pixel identities",
+          "standalone/manifest receipts",
+          "frame binding hashes"
+        ],
+        "status": "PASS",
+        "fresh_cpu_replay": true,
+        "files_checked": 31,
+        "images_checked": 22,
+        "pixels_inspected": 26112,
+        "native_read_only": true
+      }
+    },
+    {
+      "name": "score_subrange_replays_complete_prior_history",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "score_changed_bitmap",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-score: research output differs: /tmp/faultmine-research-tests-2k1c8g66/score_changed_bitmap/frames/frame-000002.bmp"
+      }
+    },
+    {
+      "name": "score_changed_receipt",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-score: research input exceeds its byte ceiling: /tmp/faultmine-research-tests-2k1c8g66/score_changed_receipt/frames/frame-000002.receipt.json"
+      }
+    },
+    {
+      "name": "score_changed_source",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-score: $.sources[0].identity: normalized source identity mismatch; changed or reordered sources are not accepted"
+      }
+    },
+    {
+      "name": "score_resealed_observation",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-score: research output differs: /tmp/faultmine-research-tests-2k1c8g66/score-resealed-observation/frames/frame-000000.bmp",
+        "consistent_hashes_do_not_replace_fresh_cpu_replay": true
+      }
+    },
+    {
+      "name": "score_ordered_duplicate_sources",
+      "status": "PASS",
+      "details": {
+        "unique_sources": 2,
+        "ordered_indices": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "score_ordered_source_replay",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "score_ordered_independent_verify",
+      "status": "PASS",
+      "details": {
+        "kind": "score",
+        "identity": "6cc9c472ae68ab81334b906df02503a000e36ab8832528181d744cf8d87bb78a",
+        "frames": 6,
+        "source_count": 2,
+        "first_frame": 0,
+        "end_exclusive": 6,
+        "source_provenance": {
+          "present": false
+        },
+        "independent_checks": [
+          "normalized source pixels",
+          "keyframe genome identities",
+          "ordered source schedule",
+          "frame pixel identities",
+          "standalone/manifest receipts",
+          "frame binding hashes"
+        ],
+        "status": "PASS",
+        "fresh_cpu_replay": true,
+        "files_checked": 18,
+        "images_checked": 8,
+        "pixels_inspected": 6144,
+        "native_read_only": true
+      }
+    },
+    {
+      "name": "score_source_cut_reset_pair",
+      "status": "PASS",
+      "details": {
+        "first_pixel_difference": 4,
+        "different_frames": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "only_definition_difference": "source_cues[1].reset_history"
+      }
+    },
+    {
+      "name": "source_provenance_copied_exactly",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "source_changed_original",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-score: source provenance a83951600d17b3d0a7e7ea3d5b0a8192cb968dd40b3f8838d85f60b0ae1a8d23: materialized origin dimensions or normalized identity disagree"
+      }
+    },
+    {
+      "name": "source_changed_recipe",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-score: source provenance a83951600d17b3d0a7e7ea3d5b0a8192cb968dd40b3f8838d85f60b0ae1a8d23: CPU generator recipe does not reconstruct the materialized origin"
+      }
+    },
+    {
+      "name": "source_changed_transform",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-score: source provenance 87548156a5a9624d50eed920d32b071d25917bbd23a9fb49b781e4eac5033d28: CPU source transform does not reconstruct its normalized bank image"
+      }
+    },
+    {
+      "name": "source_changed_ledger_bytes",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-score: research output differs: /tmp/faultmine-research-tests-2k1c8g66/source_changed_ledger_bytes/render.plan.json"
+      }
+    },
+    {
+      "name": "source_reject_ledger",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-score: destination contains source provenance absent from the requested score export"
+      }
+    },
+    {
+      "name": "source_reject_origin",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-score: source provenance /tmp/faultmine-research-tests-2k1c8g66/source_reject_origin/origins: one or more origin BMPs are missing"
+      }
+    },
+    {
+      "name": "source_reject_extra-origin",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-score: source provenance /tmp/faultmine-research-tests-2k1c8g66/source_reject_extra-origin/origins/unlisted.txt: unexpected file in the origins namespace"
+      }
+    },
+    {
+      "name": "source_unrelated_destination_ledger",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-score: destination contains source provenance absent from the requested score export"
+      }
+    },
+    {
+      "name": "source_pattern_independent_relay-garden",
+      "status": "PASS",
+      "details": {
+        "kind": "score",
+        "identity": "201acba60fdde0e3fc1ac6448b9bac2217b29ad049c8057f696c53cf80f1d759",
+        "frames": 2,
+        "source_count": 16,
+        "first_frame": 0,
+        "end_exclusive": 2,
+        "source_provenance": {
+          "present": true,
+          "identity": "5b9eccd8bb65ed1eb3171ce270188f140a7d44b4af8396a9bf57d665098b762f",
+          "origin_records": 2,
+          "unique_origins": 2,
+          "transforms": 16,
+          "generation_pixels": 7290,
+          "transform_pixels": 3536,
+          "independent_generator_and_transform_replay": true
+        },
+        "independent_checks": [
+          "normalized source pixels",
+          "keyframe genome identities",
+          "ordered source schedule",
+          "frame pixel identities",
+          "standalone/manifest receipts",
+          "frame binding hashes"
+        ],
+        "status": "PASS",
+        "fresh_cpu_replay": true,
+        "files_checked": 27,
+        "images_checked": 20,
+        "pixels_inspected": 11268,
+        "native_read_only": true
+      }
+    },
+    {
+      "name": "source_pattern_independent_test-chart",
+      "status": "PASS",
+      "details": {
+        "kind": "score",
+        "identity": "e28077954ff0a55de8b88300d8865b6d5c73be40e9399434212cc165880d9ce1",
+        "frames": 2,
+        "source_count": 16,
+        "first_frame": 0,
+        "end_exclusive": 2,
+        "source_provenance": {
+          "present": true,
+          "identity": "895966b416f97ad3605e26f8894d3864d66251acfd5c5c2286e93a1955e168ab",
+          "origin_records": 2,
+          "unique_origins": 2,
+          "transforms": 16,
+          "generation_pixels": 7290,
+          "transform_pixels": 3536,
+          "independent_generator_and_transform_replay": true
+        },
+        "independent_checks": [
+          "normalized source pixels",
+          "keyframe genome identities",
+          "ordered source schedule",
+          "frame pixel identities",
+          "standalone/manifest receipts",
+          "frame binding hashes"
+        ],
+        "status": "PASS",
+        "fresh_cpu_replay": true,
+        "files_checked": 27,
+        "images_checked": 20,
+        "pixels_inspected": 11268,
+        "native_read_only": true
+      }
+    },
+    {
+      "name": "source_pattern_independent_contour-field",
+      "status": "PASS",
+      "details": {
+        "kind": "score",
+        "identity": "c7b2d84e097b9fc4549d1ba50de54391ad400649a921c825ee75288ad7d0a6b5",
+        "frames": 2,
+        "source_count": 16,
+        "first_frame": 0,
+        "end_exclusive": 2,
+        "source_provenance": {
+          "present": true,
+          "identity": "b38662cf1265d6d513fd0b0614ed42a3a70e6d2a92bbcb00370cf602e90f42e0",
+          "origin_records": 2,
+          "unique_origins": 2,
+          "transforms": 16,
+          "generation_pixels": 7290,
+          "transform_pixels": 3536,
+          "independent_generator_and_transform_replay": true
+        },
+        "independent_checks": [
+          "normalized source pixels",
+          "keyframe genome identities",
+          "ordered source schedule",
+          "frame pixel identities",
+          "standalone/manifest receipts",
+          "frame binding hashes"
+        ],
+        "status": "PASS",
+        "fresh_cpu_replay": true,
+        "files_checked": 27,
+        "images_checked": 20,
+        "pixels_inspected": 11268,
+        "native_read_only": true
+      }
+    },
+    {
+      "name": "source_pattern_independent_glyph-grid",
+      "status": "PASS",
+      "details": {
+        "kind": "score",
+        "identity": "fc5561fda31d8154208d68957e077518f9698855e83320e3b7502ab82b335cb0",
+        "frames": 2,
+        "source_count": 8,
+        "first_frame": 0,
+        "end_exclusive": 2,
+        "source_provenance": {
+          "present": true,
+          "identity": "5e06e88cbfa3eba0d7bac2d6541038d3e9810944373eb04f7f586ac27166cada",
+          "origin_records": 2,
+          "unique_origins": 1,
+          "transforms": 16,
+          "generation_pixels": 7290,
+          "transform_pixels": 3536,
+          "independent_generator_and_transform_replay": true
+        },
+        "independent_checks": [
+          "normalized source pixels",
+          "keyframe genome identities",
+          "ordered source schedule",
+          "frame pixel identities",
+          "standalone/manifest receipts",
+          "frame binding hashes"
+        ],
+        "status": "PASS",
+        "fresh_cpu_replay": true,
+        "files_checked": 18,
+        "images_checked": 11,
+        "pixels_inspected": 5855,
+        "native_read_only": true
+      }
+    },
+    {
+      "name": "source_pattern_independent_noise",
+      "status": "PASS",
+      "details": {
+        "kind": "score",
+        "identity": "e0a0c4e376b9857bc08650f850c6965b3e1cb445c98f5811c5cf8e3a13d54c1b",
+        "frames": 2,
+        "source_count": 16,
+        "first_frame": 0,
+        "end_exclusive": 2,
+        "source_provenance": {
+          "present": true,
+          "identity": "6dfbc7c3889be0dcdbb9ec0441fd57f7e61a38a846616d3f0048c6b70a5257a0",
+          "origin_records": 2,
+          "unique_origins": 2,
+          "transforms": 16,
+          "generation_pixels": 7290,
+          "transform_pixels": 3536,
+          "independent_generator_and_transform_replay": true
+        },
+        "independent_checks": [
+          "normalized source pixels",
+          "keyframe genome identities",
+          "ordered source schedule",
+          "frame pixel identities",
+          "standalone/manifest receipts",
+          "frame binding hashes"
+        ],
+        "status": "PASS",
+        "fresh_cpu_replay": true,
+        "files_checked": 27,
+        "images_checked": 20,
+        "pixels_inspected": 11268,
+        "native_read_only": true
+      }
+    },
+    {
+      "name": "source_transform_independent_cross_language",
+      "status": "PASS",
+      "details": {
+        "kind": "score",
+        "identity": "44f890c3e3e25e6399c2e90c36379eab792a3535cd1d7e06e2174a389ca2914d",
+        "frames": 8,
+        "source_count": 5,
+        "first_frame": 0,
+        "end_exclusive": 8,
+        "source_provenance": {
+          "present": true,
+          "identity": "c0a0e59998794ad9d267640e2e1009068e0de4ade8102db2dce0e8f12c8d48a4",
+          "origin_records": 1,
+          "unique_origins": 1,
+          "transforms": 5,
+          "generation_pixels": 143,
+          "transform_pixels": 1105,
+          "independent_generator_and_transform_replay": true
+        },
+        "independent_checks": [
+          "normalized source pixels",
+          "keyframe genome identities",
+          "ordered source schedule",
+          "frame pixel identities",
+          "standalone/manifest receipts",
+          "frame binding hashes"
+        ],
+        "status": "PASS",
+        "fresh_cpu_replay": true,
+        "files_checked": 27,
+        "images_checked": 14,
+        "pixels_inspected": 3016,
+        "native_read_only": true
+      }
+    },
+    {
+      "name": "source_provenance_output_budget_included",
+      "status": "PASS",
+      "details": {
+        "bytes_without_provenance": 922756,
+        "provenance_bytes": 203247,
+        "ceiling_bytes": 1048576
+      }
+    },
+    {
+      "name": "campaign_reject_count_zero",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: campaign needs 1..1024 candidates and 1..64 tasks per epoch"
+      }
+    },
+    {
+      "name": "campaign_reject_count_over",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: invalid or excessive unsigned integer: 1025"
+      }
+    },
+    {
+      "name": "campaign_reject_epoch_zero",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: campaign needs 1..1024 candidates and 1..64 tasks per epoch"
+      }
+    },
+    {
+      "name": "campaign_reject_epoch_over",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: invalid or excessive unsigned integer: 65"
+      }
+    },
+    {
+      "name": "campaign_reject_workers_zero",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: resource counts must be positive"
+      }
+    },
+    {
+      "name": "campaign_reject_workers_over",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: invalid or excessive unsigned integer: 5"
+      }
+    },
+    {
+      "name": "campaign_reject_frame_over",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: invalid or excessive unsigned integer: 4096"
+      }
+    },
+    {
+      "name": "campaign_reject_negative_number",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: invalid or excessive unsigned integer: -1"
+      }
+    },
+    {
+      "name": "campaign_reject_fractional_number",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: invalid or excessive unsigned integer: 1.5"
+      }
+    },
+    {
+      "name": "campaign_reject_ordinal_overflow",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: campaign mutation address range overflows the reserved anchor address"
+      }
+    },
+    {
+      "name": "campaign_reject_ordinal_out_of_u64",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: invalid or excessive unsigned integer: 18446744073709551616"
+      }
+    },
+    {
+      "name": "campaign_reject_bins_zero",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: illumination axis bins must be 2..32"
+      }
+    },
+    {
+      "name": "campaign_reject_bins_one",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: illumination axis bins must be 2..32"
+      }
+    },
+    {
+      "name": "campaign_reject_bins_over",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: invalid or excessive unsigned integer: 33"
+      }
+    },
+    {
+      "name": "campaign_reject_identical_axes",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: illumination needs two different supported phenotype axes"
+      }
+    },
+    {
+      "name": "campaign_reject_temporal_without_reference",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: temporal archive/constraint axes need an explicit reference frame"
+      }
+    },
+    {
+      "name": "campaign_reject_inverted_interval",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: illumination axis bounds must be increasing within 0..65535"
+      }
+    },
+    {
+      "name": "campaign_reject_duplicate_constraint",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: phenotype constraints need unique supported axes and intervals within 0..65535"
+      }
+    },
+    {
+      "name": "campaign_reject_zero_weights",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: phenotype weights need at least one nonzero value and each must be 0..1024"
+      }
+    },
+    {
+      "name": "campaign_reject_short_weights",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: exactly eight distance weights are required"
+      }
+    },
+    {
+      "name": "campaign_reject_unknown_family",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: unknown gene family"
+      }
+    },
+    {
+      "name": "campaign_reject_unknown_axis",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: unknown phenotype axis: quality"
+      }
+    },
+    {
+      "name": "campaign_reject_unknown_direction",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: direction must be up or down"
+      }
+    },
+    {
+      "name": "campaign_reject_unknown_option",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: unknown option: --mystery"
+      }
+    },
+    {
+      "name": "campaign_reject_duplicate_option",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: duplicate option: --workers"
+      }
+    },
+    {
+      "name": "campaign_reject_missing_value",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: option needs a value: --epoch"
+      }
+    },
+    {
+      "name": "campaign_reject_output_resource_preflight",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: campaign exceeds --max-output-mib before writing"
+      }
+    },
+    {
+      "name": "campaign_reject_memory_resource_preflight",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: worker count exceeds --memory-mib working-set admission estimate"
+      }
+    },
+    {
+      "name": "campaign_reject_work_resource_preflight",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-explore: campaign exceeds declared --max-work-mpix admission ceiling"
+      }
+    },
+    {
+      "name": "campaign_verify_stop_after",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-explore: verify replays every retained evaluation"
+      }
+    },
+    {
+      "name": "campaign_resume_fixed_policy",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-explore: resume cannot change radius policy"
+      }
+    },
+    {
+      "name": "score_reject_demo_duration_zero",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: frame, dimension and resource counts must be positive"
+      }
+    },
+    {
+      "name": "score_reject_demo_duration_too_short",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: demo duration must be8..256 frames"
+      }
+    },
+    {
+      "name": "score_reject_demo_duration_over",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: demo duration must be8..256 frames"
+      }
+    },
+    {
+      "name": "score_reject_demo_width_zero",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: frame, dimension and resource counts must be positive"
+      }
+    },
+    {
+      "name": "score_reject_demo_width_over",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: invalid or excessive unsigned integer: 1025"
+      }
+    },
+    {
+      "name": "score_reject_demo_unknown_recipe",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: unknown score demonstration recipe"
+      }
+    },
+    {
+      "name": "score_reject_demo_wrong_command_flag",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: option does not apply to this command: --source-every"
+      }
+    },
+    {
+      "name": "score_reject_demo_source_forbidden",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: --source applies only to create"
+      }
+    },
+    {
+      "name": "score_reject_demo_unknown_option",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: unknown option: --mystery"
+      }
+    },
+    {
+      "name": "score_reject_demo_duplicate_option",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: duplicate option: --frames"
+      }
+    },
+    {
+      "name": "score_reject_demo_negative_number",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: invalid or excessive unsigned integer: -8"
+      }
+    },
+    {
+      "name": "score_reject_demo_fractional_number",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: invalid or excessive unsigned integer: 1.5"
+      }
+    },
+    {
+      "name": "score_reject_render_empty_range",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: score review requires a directory and an in-range nonempty selection of at most512 frames"
+      }
+    },
+    {
+      "name": "score_reject_render_outside_score",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: score review requires a directory and an in-range nonempty selection of at most512 frames"
+      }
+    },
+    {
+      "name": "score_reject_render_stop_zero",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: frame, dimension and resource counts must be positive"
+      }
+    },
+    {
+      "name": "score_reject_render_resource_zero",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: frame, dimension and resource counts must be positive"
+      }
+    },
+    {
+      "name": "score_reject_render_resume_and_verify",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: choose one of resume or verify"
+      }
+    },
+    {
+      "name": "score_reject_render_wrong_command_flag",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: option does not apply to this command: --frames"
+      }
+    },
+    {
+      "name": "score_reject_render_missing_value",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: option needs a value: --end"
+      }
+    },
+    {
+      "name": "score_reject_create_unknown_mode",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: unknown source mode"
+      }
+    },
+    {
+      "name": "score_reject_create_zero_source_period",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: frame, dimension and resource counts must be positive"
+      }
+    },
+    {
+      "name": "score_output_resource_preflight",
+      "status": "PASS",
+      "details": {
+        "output_untouched": true,
+        "diagnostic": "FAULTMINE-score: declared score export exceeds its output byte ceiling before any output is written"
+      }
+    },
+    {
+      "name": "score_verify_stop_after",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-score: verify must inspect its complete declared range"
+      }
+    },
+    {
+      "name": "score_resume_changed_range",
+      "status": "PASS",
+      "details": {
+        "unchanged": true,
+        "diagnostic": "FAULTMINE-score: research output differs: /tmp/faultmine-research-tests-2k1c8g66/score-serial/render.plan.json"
+      }
+    },
+    {
+      "name": "score_binary_stable_during_qualification",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "explore_binary_stable_during_qualification",
+      "status": "PASS",
+      "details": null
+    }
+  ],
+  "authority": "Independent Python pixel/descriptor/identity validation plus fresh native CPU replay",
+  "owner_visual_acceptance": false,
+  "environment": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "python": "3.12.14",
+    "primary_fixture_dimensions": [
+      32,
+      24
+    ],
+    "largest_normalized_source_fixture_dimensions": [
+      128,
+      96
+    ],
+    "build": "Release portable CPU"
+  },
+  "test_script_sha256": "0629c1d0906b4aa721f1f288d3ba77e6521ed3392eb2353fde475d3dda66ead1",
+  "verifier_sha256": "7019a7e2f83771c1326645af221c0b5c6109d4d8817a4a84a9d779bbe118e724",
+  "full_transient_report_sha256": "b2383e94ebe950432086363d30e9957ffe2774ce8b23788a178826daf75089f8",
+  "commands": [
+    {
+      "name": "campaign_serial",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0159,
+      "stderr": ""
+    },
+    {
+      "name": "campaign_parallel",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0109,
+      "stderr": ""
+    },
+    {
+      "name": "campaign_verify",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0124,
+      "stderr": ""
+    },
+    {
+      "name": "campaign_partial",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0049,
+      "stderr": ""
+    },
+    {
+      "name": "campaign_partial_verify",
+      "exit_code": 0,
+      "elapsed_seconds": 0.005,
+      "stderr": ""
+    },
+    {
+      "name": "campaign_resealed_pixel",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0038,
+      "stderr": "FAULTMINE-explore: fresh CPU receipt disagrees at ordinal 9007199254740990\n"
+    },
+    {
+      "name": "campaign_resealed_descriptor",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0035,
+      "stderr": "FAULTMINE-explore: fresh CPU receipt disagrees at ordinal 9007199254740990\n"
+    },
+    {
+      "name": "campaign_resume_staged_files",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0139,
+      "stderr": ""
+    },
+    {
+      "name": "campaign_resume",
+      "exit_code": 0,
+      "elapsed_seconds": 0.013,
+      "stderr": ""
+    },
+    {
+      "name": "campaign_full_resume",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0106,
+      "stderr": ""
+    },
+    {
+      "name": "campaign_changed_bitmap",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0043,
+      "stderr": "FAULTMINE-explore: research output differs: /tmp/faultmine-research-tests-2k1c8g66/campaign_changed_bitmap/specimens/9007199254740990.bmp\n"
+    },
+    {
+      "name": "campaign_changed_source",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0034,
+      "stderr": "FAULTMINE-explore: retained source identity changed\n"
+    },
+    {
+      "name": "campaign_changed_evaluation",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0046,
+      "stderr": "FAULTMINE-explore: research input exceeds its byte ceiling: /tmp/faultmine-research-tests-2k1c8g66/campaign_changed_evaluation/specimens/9007199254740990.evaluation.json\n"
+    },
+    {
+      "name": "campaign_request_override_rejected",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0017,
+      "stderr": "FAULTMINE-explore: resume/verify use the retained request; cannot override --count\n"
+    },
+    {
+      "name": "campaign_second_start_refuses_collision",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0017,
+      "stderr": "FAULTMINE-explore: new campaign requires a new or empty output directory\n"
+    },
+    {
+      "name": "score_demo",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0038,
+      "stderr": ""
+    },
+    {
+      "name": "score_serial",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0067,
+      "stderr": ""
+    },
+    {
+      "name": "score_partial",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0059,
+      "stderr": ""
+    },
+    {
+      "name": "score_resume",
+      "exit_code": 0,
+      "elapsed_seconds": 0.007,
+      "stderr": ""
+    },
+    {
+      "name": "score_complete_resume",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0074,
+      "stderr": ""
+    },
+    {
+      "name": "score_verify",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0075,
+      "stderr": ""
+    },
+    {
+      "name": "score_resume_interrupted_frame",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0352,
+      "stderr": ""
+    },
+    {
+      "name": "score_subrange_export",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0158,
+      "stderr": ""
+    },
+    {
+      "name": "score_subrange_verify",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0068,
+      "stderr": ""
+    },
+    {
+      "name": "score_changed_bitmap",
+      "exit_code": 2,
+      "elapsed_seconds": 0.01,
+      "stderr": "FAULTMINE-score: research output differs: /tmp/faultmine-research-tests-2k1c8g66/score_changed_bitmap/frames/frame-000002.bmp\n"
+    },
+    {
+      "name": "score_changed_receipt",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0057,
+      "stderr": "FAULTMINE-score: research input exceeds its byte ceiling: /tmp/faultmine-research-tests-2k1c8g66/score_changed_receipt/frames/frame-000002.receipt.json\n"
+    },
+    {
+      "name": "score_changed_source",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0033,
+      "stderr": "FAULTMINE-score: $.sources[0].identity: normalized source identity mismatch; changed or reordered sources are not accepted\n"
+    },
+    {
+      "name": "score_resealed_observation",
+      "exit_code": 2,
+      "elapsed_seconds": 0.006,
+      "stderr": "FAULTMINE-score: research output differs: /tmp/faultmine-research-tests-2k1c8g66/score-resealed-observation/frames/frame-000000.bmp\n"
+    },
+    {
+      "name": "score_ordered_create",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0036,
+      "stderr": ""
+    },
+    {
+      "name": "score_ordered_render",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0034,
+      "stderr": ""
+    },
+    {
+      "name": "score_ordered_verify",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0029,
+      "stderr": ""
+    },
+    {
+      "name": "ghost-cut_demo",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0037,
+      "stderr": ""
+    },
+    {
+      "name": "ghost-cut_render",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0077,
+      "stderr": ""
+    },
+    {
+      "name": "ghost-reset_demo",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0046,
+      "stderr": ""
+    },
+    {
+      "name": "ghost-reset_render",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0063,
+      "stderr": ""
+    },
+    {
+      "name": "source_changed_original",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0039,
+      "stderr": "FAULTMINE-score: source provenance a83951600d17b3d0a7e7ea3d5b0a8192cb968dd40b3f8838d85f60b0ae1a8d23: materialized origin dimensions or normalized identity disagree\n"
+    },
+    {
+      "name": "source_changed_recipe",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0031,
+      "stderr": "FAULTMINE-score: source provenance a83951600d17b3d0a7e7ea3d5b0a8192cb968dd40b3f8838d85f60b0ae1a8d23: CPU generator recipe does not reconstruct the materialized origin\n"
+    },
+    {
+      "name": "source_changed_transform",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0031,
+      "stderr": "FAULTMINE-score: source provenance 87548156a5a9624d50eed920d32b071d25917bbd23a9fb49b781e4eac5033d28: CPU source transform does not reconstruct its normalized bank image\n"
+    },
+    {
+      "name": "source_changed_ledger_bytes",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0038,
+      "stderr": "FAULTMINE-score: research output differs: /tmp/faultmine-research-tests-2k1c8g66/source_changed_ledger_bytes/render.plan.json\n"
+    },
+    {
+      "name": "source_reject_ledger",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0028,
+      "stderr": "FAULTMINE-score: destination contains source provenance absent from the requested score export\n"
+    },
+    {
+      "name": "source_reject_origin",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0026,
+      "stderr": "FAULTMINE-score: source provenance /tmp/faultmine-research-tests-2k1c8g66/source_reject_origin/origins: one or more origin BMPs are missing\n"
+    },
+    {
+      "name": "source_reject_extra-origin",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0115,
+      "stderr": "FAULTMINE-score: source provenance /tmp/faultmine-research-tests-2k1c8g66/source_reject_extra-origin/origins/unlisted.txt: unexpected file in the origins namespace\n"
+    },
+    {
+      "name": "source_unrelated_destination_ledger",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0021,
+      "stderr": "FAULTMINE-score: destination contains source provenance absent from the requested score export\n"
+    },
+    {
+      "name": "source_pattern_demo_relay-garden",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0034,
+      "stderr": ""
+    },
+    {
+      "name": "source_pattern_render_relay-garden",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0044,
+      "stderr": ""
+    },
+    {
+      "name": "source_pattern_verify_relay-garden",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0039,
+      "stderr": ""
+    },
+    {
+      "name": "source_pattern_demo_test-chart",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0032,
+      "stderr": ""
+    },
+    {
+      "name": "source_pattern_render_test-chart",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0041,
+      "stderr": ""
+    },
+    {
+      "name": "source_pattern_verify_test-chart",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0038,
+      "stderr": ""
+    },
+    {
+      "name": "source_pattern_demo_contour-field",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0032,
+      "stderr": ""
+    },
+    {
+      "name": "source_pattern_render_contour-field",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0047,
+      "stderr": ""
+    },
+    {
+      "name": "source_pattern_verify_contour-field",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0036,
+      "stderr": ""
+    },
+    {
+      "name": "source_pattern_demo_glyph-grid",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0042,
+      "stderr": ""
+    },
+    {
+      "name": "source_pattern_render_glyph-grid",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0039,
+      "stderr": ""
+    },
+    {
+      "name": "source_pattern_verify_glyph-grid",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0036,
+      "stderr": ""
+    },
+    {
+      "name": "source_pattern_demo_noise",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0043,
+      "stderr": ""
+    },
+    {
+      "name": "source_pattern_render_noise",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0043,
+      "stderr": ""
+    },
+    {
+      "name": "source_pattern_verify_noise",
+      "exit_code": 0,
+      "elapsed_seconds": 0.004,
+      "stderr": ""
+    },
+    {
+      "name": "source_transform_reference_create",
+      "exit_code": 0,
+      "elapsed_seconds": 0.002,
+      "stderr": ""
+    },
+    {
+      "name": "source_transform_reference_render",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0036,
+      "stderr": ""
+    },
+    {
+      "name": "source_transform_reference_verify",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0033,
+      "stderr": ""
+    },
+    {
+      "name": "source_provenance_budget_demo",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0226,
+      "stderr": ""
+    },
+    {
+      "name": "source_provenance_output_preflight",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0251,
+      "stderr": "FAULTMINE-score: declared score export exceeds its output byte ceiling before any output is written\n"
+    },
+    {
+      "name": "campaign_reject_count_zero",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0033,
+      "stderr": "FAULTMINE-explore: campaign needs 1..1024 candidates and 1..64 tasks per epoch\n"
+    },
+    {
+      "name": "campaign_reject_count_over",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0017,
+      "stderr": "FAULTMINE-explore: invalid or excessive unsigned integer: 1025\n"
+    },
+    {
+      "name": "campaign_reject_epoch_zero",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0017,
+      "stderr": "FAULTMINE-explore: campaign needs 1..1024 candidates and 1..64 tasks per epoch\n"
+    },
+    {
+      "name": "campaign_reject_epoch_over",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0016,
+      "stderr": "FAULTMINE-explore: invalid or excessive unsigned integer: 65\n"
+    },
+    {
+      "name": "campaign_reject_workers_zero",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0014,
+      "stderr": "FAULTMINE-explore: resource counts must be positive\n"
+    },
+    {
+      "name": "campaign_reject_workers_over",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0019,
+      "stderr": "FAULTMINE-explore: invalid or excessive unsigned integer: 5\n"
+    },
+    {
+      "name": "campaign_reject_frame_over",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0016,
+      "stderr": "FAULTMINE-explore: invalid or excessive unsigned integer: 4096\n"
+    },
+    {
+      "name": "campaign_reject_negative_number",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0017,
+      "stderr": "FAULTMINE-explore: invalid or excessive unsigned integer: -1\n"
+    },
+    {
+      "name": "campaign_reject_fractional_number",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0016,
+      "stderr": "FAULTMINE-explore: invalid or excessive unsigned integer: 1.5\n"
+    },
+    {
+      "name": "campaign_reject_ordinal_overflow",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0017,
+      "stderr": "FAULTMINE-explore: campaign mutation address range overflows the reserved anchor address\n"
+    },
+    {
+      "name": "campaign_reject_ordinal_out_of_u64",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0018,
+      "stderr": "FAULTMINE-explore: invalid or excessive unsigned integer: 18446744073709551616\n"
+    },
+    {
+      "name": "campaign_reject_bins_zero",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0017,
+      "stderr": "FAULTMINE-explore: illumination axis bins must be 2..32\n"
+    },
+    {
+      "name": "campaign_reject_bins_one",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0022,
+      "stderr": "FAULTMINE-explore: illumination axis bins must be 2..32\n"
+    },
+    {
+      "name": "campaign_reject_bins_over",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0015,
+      "stderr": "FAULTMINE-explore: invalid or excessive unsigned integer: 33\n"
+    },
+    {
+      "name": "campaign_reject_identical_axes",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0022,
+      "stderr": "FAULTMINE-explore: illumination needs two different supported phenotype axes\n"
+    },
+    {
+      "name": "campaign_reject_temporal_without_reference",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0019,
+      "stderr": "FAULTMINE-explore: temporal archive/constraint axes need an explicit reference frame\n"
+    },
+    {
+      "name": "campaign_reject_inverted_interval",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0017,
+      "stderr": "FAULTMINE-explore: illumination axis bounds must be increasing within 0..65535\n"
+    },
+    {
+      "name": "campaign_reject_duplicate_constraint",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0019,
+      "stderr": "FAULTMINE-explore: phenotype constraints need unique supported axes and intervals within 0..65535\n"
+    },
+    {
+      "name": "campaign_reject_zero_weights",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0019,
+      "stderr": "FAULTMINE-explore: phenotype weights need at least one nonzero value and each must be 0..1024\n"
+    },
+    {
+      "name": "campaign_reject_short_weights",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0015,
+      "stderr": "FAULTMINE-explore: exactly eight distance weights are required\n"
+    },
+    {
+      "name": "campaign_reject_unknown_family",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0013,
+      "stderr": "FAULTMINE-explore: unknown gene family\n"
+    },
+    {
+      "name": "campaign_reject_unknown_axis",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0016,
+      "stderr": "FAULTMINE-explore: unknown phenotype axis: quality\n"
+    },
+    {
+      "name": "campaign_reject_unknown_direction",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0014,
+      "stderr": "FAULTMINE-explore: direction must be up or down\n"
+    },
+    {
+      "name": "campaign_reject_unknown_option",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0013,
+      "stderr": "FAULTMINE-explore: unknown option: --mystery\n"
+    },
+    {
+      "name": "campaign_reject_duplicate_option",
+      "exit_code": 2,
+      "elapsed_seconds": 0.003,
+      "stderr": "FAULTMINE-explore: duplicate option: --workers\n"
+    },
+    {
+      "name": "campaign_reject_missing_value",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0015,
+      "stderr": "FAULTMINE-explore: option needs a value: --epoch\n"
+    },
+    {
+      "name": "campaign_reject_output_resource_preflight",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0018,
+      "stderr": "FAULTMINE-explore: campaign exceeds --max-output-mib before writing\n"
+    },
+    {
+      "name": "campaign_reject_memory_resource_preflight",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0016,
+      "stderr": "FAULTMINE-explore: worker count exceeds --memory-mib working-set admission estimate\n"
+    },
+    {
+      "name": "campaign_reject_work_resource_preflight",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0016,
+      "stderr": "FAULTMINE-explore: campaign exceeds declared --max-work-mpix admission ceiling\n"
+    },
+    {
+      "name": "campaign_verify_stop_after",
+      "exit_code": 2,
+      "elapsed_seconds": 0.002,
+      "stderr": "FAULTMINE-explore: verify replays every retained evaluation\n"
+    },
+    {
+      "name": "campaign_resume_fixed_policy",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0023,
+      "stderr": "FAULTMINE-explore: resume cannot change radius policy\n"
+    },
+    {
+      "name": "score_reject_demo_duration_zero",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0017,
+      "stderr": "FAULTMINE-score: frame, dimension and resource counts must be positive\n"
+    },
+    {
+      "name": "score_reject_demo_duration_too_short",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0017,
+      "stderr": "FAULTMINE-score: demo duration must be8..256 frames\n"
+    },
+    {
+      "name": "score_reject_demo_duration_over",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0017,
+      "stderr": "FAULTMINE-score: demo duration must be8..256 frames\n"
+    },
+    {
+      "name": "score_reject_demo_width_zero",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0013,
+      "stderr": "FAULTMINE-score: frame, dimension and resource counts must be positive\n"
+    },
+    {
+      "name": "score_reject_demo_width_over",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0014,
+      "stderr": "FAULTMINE-score: invalid or excessive unsigned integer: 1025\n"
+    },
+    {
+      "name": "score_reject_demo_unknown_recipe",
+      "exit_code": 2,
+      "elapsed_seconds": 0.002,
+      "stderr": "FAULTMINE-score: unknown score demonstration recipe\n"
+    },
+    {
+      "name": "score_reject_demo_wrong_command_flag",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0014,
+      "stderr": "FAULTMINE-score: option does not apply to this command: --source-every\n"
+    },
+    {
+      "name": "score_reject_demo_source_forbidden",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0014,
+      "stderr": "FAULTMINE-score: --source applies only to create\n"
+    },
+    {
+      "name": "score_reject_demo_unknown_option",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0015,
+      "stderr": "FAULTMINE-score: unknown option: --mystery\n"
+    },
+    {
+      "name": "score_reject_demo_duplicate_option",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0015,
+      "stderr": "FAULTMINE-score: duplicate option: --frames\n"
+    },
+    {
+      "name": "score_reject_demo_negative_number",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0016,
+      "stderr": "FAULTMINE-score: invalid or excessive unsigned integer: -8\n"
+    },
+    {
+      "name": "score_reject_demo_fractional_number",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0013,
+      "stderr": "FAULTMINE-score: invalid or excessive unsigned integer: 1.5\n"
+    },
+    {
+      "name": "score_reject_render_empty_range",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0035,
+      "stderr": "FAULTMINE-score: score review requires a directory and an in-range nonempty selection of at most512 frames\n"
+    },
+    {
+      "name": "score_reject_render_outside_score",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0038,
+      "stderr": "FAULTMINE-score: score review requires a directory and an in-range nonempty selection of at most512 frames\n"
+    },
+    {
+      "name": "score_reject_render_stop_zero",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0016,
+      "stderr": "FAULTMINE-score: frame, dimension and resource counts must be positive\n"
+    },
+    {
+      "name": "score_reject_render_resource_zero",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0018,
+      "stderr": "FAULTMINE-score: frame, dimension and resource counts must be positive\n"
+    },
+    {
+      "name": "score_reject_render_resume_and_verify",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0025,
+      "stderr": "FAULTMINE-score: choose one of resume or verify\n"
+    },
+    {
+      "name": "score_reject_render_wrong_command_flag",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0014,
+      "stderr": "FAULTMINE-score: option does not apply to this command: --frames\n"
+    },
+    {
+      "name": "score_reject_render_missing_value",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0013,
+      "stderr": "FAULTMINE-score: option needs a value: --end\n"
+    },
+    {
+      "name": "score_reject_create_unknown_mode",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0013,
+      "stderr": "FAULTMINE-score: unknown source mode\n"
+    },
+    {
+      "name": "score_reject_create_zero_source_period",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0019,
+      "stderr": "FAULTMINE-score: frame, dimension and resource counts must be positive\n"
+    },
+    {
+      "name": "score_resource_definition",
+      "exit_code": 0,
+      "elapsed_seconds": 0.0021,
+      "stderr": ""
+    },
+    {
+      "name": "score_output_resource_preflight",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0025,
+      "stderr": "FAULTMINE-score: declared score export exceeds its output byte ceiling before any output is written\n"
+    },
+    {
+      "name": "score_verify_stop_after",
+      "exit_code": 2,
+      "elapsed_seconds": 0.0018,
+      "stderr": "FAULTMINE-score: verify must inspect its complete declared range\n"
+    },
+    {
+      "name": "score_resume_changed_range",
+      "exit_code": 2,
+      "elapsed_seconds": 0.004,
+      "stderr": "FAULTMINE-score: research output differs: /tmp/faultmine-research-tests-2k1c8g66/score-serial/render.plan.json\n"
+    }
+  ]
+}
