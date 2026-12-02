@@ -570,6 +570,45 @@ def source_provenance_cases(h, authored, rendered, plain_score, plain_rendered, 
     h.case("source_provenance_output_budget_included", provenance_budget)
 
 
+def trajectory_cases(h, source, campaign):
+    anchor = campaign / "specimens" / "anchor.genome.json"
+    manifest = json.loads((campaign / "campaign.json").read_bytes())
+    target = campaign / (manifest["items"][1]["stem"] + ".genome.json")
+    for operation, tail in (("excavation", ["--family", "structure", "--seed", "20261201"]),
+                            ("morph", ["--toward", target])):
+        definition = h.work / ("trajectory-definition-" + operation) / "piece.fmscore"
+        output = h.work / ("trajectory-review-" + operation)
+        h.run("trajectory_create_" + operation, h.score,
+              ["trajectory", "--out", definition, "--source", source, "--genome", anchor,
+               "--frames", "8", "--keys", "4", *tail])
+        h.run("trajectory_partial_" + operation, h.score,
+              ["render", "--score", definition, "--out", output, "--stop-after", "3"])
+        h.run("trajectory_resume_" + operation, h.score,
+              ["render", "--score", definition, "--out", output, "--resume"])
+        def inspect(operation=operation, output=output):
+            report = h.verify("trajectory_verify_" + operation, output, "score", h.score)
+            check(report["trajectory"]["present"] and
+                  report["trajectory"]["operation"] == operation and
+                  report["trajectory"]["keys"] == 4, "Trajectory report lost its authored binding")
+            return report
+        h.case("trajectory_independent_and_native_" + operation, inspect)
+        def reject(operation=operation, output=output):
+            tampered = h.work / ("trajectory-tampered-" + operation)
+            shutil.copytree(output, tampered)
+            sidecar = tampered / "piece.trajectory.json"
+            sidecar.write_bytes(sidecar.read_bytes() + b" ")
+            try:
+                REVIEW.verify_review(tampered, "score")
+            except REVIEW.ReviewError as error:
+                check("Trajectory sidecar byte identity differs" in str(error),
+                      "Independent verifier rejected at an unrelated boundary")
+            else:
+                raise AssertionError("Independent verifier admitted changed trajectory bytes")
+            return h.reject_unchanged("trajectory_tamper_" + operation, tampered, h.score,
+                ["render", "--score", tampered / "piece.fmscore", "--out", tampered, "--verify"])
+        h.case("trajectory_changed_sidecar_" + operation, reject)
+
+
 def negative_cases(h, source, genome, score_file, campaign, score_render):
     def fresh_rejection(name, binary, arguments):
         output = h.work / name
@@ -689,6 +728,7 @@ def main(argv=None):
         input_bmp(source_b, 1)
         campaign = campaign_cases(harness, source_a)
         score_file, score_render = score_cases(harness, source_a, source_b, campaign)
+        trajectory_cases(harness, source_a, campaign)
         negative_cases(harness, source_a, campaign / "specimens" / "anchor.genome.json",
                        score_file, campaign, score_render)
         for name, binary in (("score", harness.score), ("explore", harness.explore)):
