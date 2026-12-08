@@ -258,6 +258,35 @@ export and the separate malformed-codec worker retain their previous contracts.
 Changing any mapping, rounding, purpose string, identity words, traversal rule,
 mask meaning or bound after adoption requires a new explicit version decision.
 
+## Independent default identity witnesses
+
+The separate reference
+[tests/reference/temporal_corruption_structural_defaults.js](../tests/reference/temporal_corruption_structural_defaults.js)
+uses ordinary integer coordinates and BigInt for the existing unsigned64
+entropy equations. It does not call the C++ implementation. Its SHA-256 is
+checked against the empty-string and "abc" vectors before producing these
+expectations; the C++ contract suite independently checks the same identities.
+
+The source is 17x13. For row-major pixel ordinal p, RGB is
+((47p+5) mod 256, (31p+91) mod 256, (83p+173) mod 256), and alpha cycles
+through [0,1,127,255]. Root seed is 0123456789abcdef; instance ID is
+0000000012345678000000009abcdef0. All operators use the explicit defaults
+documented above. These are source-domain pixel identities, not file hashes.
+
+| Witness | Canonical pixel identity |
+| --- | --- |
+| Source | a43cd6551fe32ac18a6fa2de4619f516df788a7df89d1122103693afd4465990 |
+| fault.address-fracture | 54a75cb4b084597256471d748d37db9dac5b69567e88a11d2d24286c0f40f97a |
+| fault.bitplane-coupling | d73fb60a9f24a0c309795e4d87253bc9f146d14fd8d79e8cbebaa705868f6a03 |
+| fault.erasure-reconstruction | 3bf2350f60d55b4aacbf2625c4e476a980b3bcab4c6ff3aae8298c1e01f71efe |
+
+The optional structural probe and its matching Python packager in
+tests/reference render matched source/seed/extent studies, retain every
+attempted condition and record all three render timings. Individual PNG
+packaging requires byte-exact decoded RGBA equality and source/genome/output
+identity checks; contact sheets remain presentation images. Those studies do
+not establish temporal motion or native interaction qualification.
+
 ## Qualification
 
 The dedicated suite has hand-derived routing, binary-plane, missing-packet,

@@ -188,6 +188,11 @@ void test_private_state_and_edges(const FaultRegistry& registry) {
     expect(next.private_field->bytes[1U] == 88U && next.private_field->bytes[5U] == 12U, "neighbor diffusion reads a synchronous old field with signed division toward zero");
     expect(old.private_field == original_field && *old.private_field == field && *old.previous_output == input, "a transition cannot mutate previous state or source pixels");
     expect(next.private_field != old.private_field && next.history.empty(), "new state has private ownership and no hidden chronological queue");
+    expect(execute(input, *old.previous_output, op, RootSeed{1U}, 1U, &old, next).has_value() && *old.previous_output == input,
+        "direct executor refuses output aliases into prior retained pixels");
+    expect(execute(input, output, op, RootSeed{1U}, 1U, &old, old).has_value() && old.private_field == original_field,
+        "direct executor refuses previous/next state aliases before modifying state");
+
     auto bad = old;
     bad.private_field = std::make_shared<const ImageBuffer>(solid(0U));
     expect(execute(input, output, op, RootSeed{1U}, 1U, &bad, next).has_value(), "wrong private canvas is rejected");
@@ -253,6 +258,11 @@ void test_parameters_masks_and_replay(const FaultRegistry& registry) {
     for (const auto* type : {kFaultExcitableFracture, kFaultMemoryReconstruction}) {
         const auto instance = make(type);
         const auto genes = genome(instance);
+        const auto executor = registry.find_temporal_executor(type);
+        auto input_alias = source;
+        OperatorTemporalState alias_state;
+        expect(executor != nullptr && executor(input_alias, input_alias, instance, genes.root_seed, 0U, nullptr, alias_state).has_value() && input_alias == source,
+            "direct executor refuses source/output aliasing without modifying the source");
         const auto* descriptor = registry.schema_registry().find(type);
         expect(descriptor != nullptr && descriptor->minimum_topology_mutation_policy == 3U, "experimental type insertion is excluded from historical topology pools");
         const auto parsed = parse_genome(serialize_canonical_genome(genes), registry.schema_registry());

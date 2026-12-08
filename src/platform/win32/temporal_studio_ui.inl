@@ -80,7 +80,7 @@ std::wstring score_analysis_inspector() {
     if(!g_score_ui.analysis.analyzer) return text+L"Not measured. Analyze/resume evaluates every exact frame.\r\nLag "+std::to_wstring(g_score_ui.analysis_spec.recurrence_lag)+L"; RGB threshold "+std::to_wstring(g_score_ui.analysis_spec.change_threshold)+L".\r\n";
     const auto& analysis=g_score_ui.analysis;
     const auto& report=analysis.analyzer->report();
-    text+=analysis.failed?L"FAILED / partial ":analysis.running?L"RUNNING ":report.complete?L"COMPLETE ":L"PAUSED / partial ";
+    text+=analysis.failed?(report.complete?L"VIEW FAILED / MEASUREMENTS COMPLETE ":L"FAILED / partial "):analysis.running?L"RUNNING ":report.complete?L"COMPLETE ":L"PAUSED / partial ";
     text+=std::to_wstring(report.frames.size())+L" / "+std::to_wstring(report.spec.frame_end_exclusive)+L" frames\r\n";
     text+=L"Values 0..65535; reference frame 0. Recurrence measures luminance at lag "+std::to_wstring(report.spec.recurrence_lag)+L".\r\n";
     const core::TemporalFrameObservation* current=g_score_ui.frame<report.frames.size()?&report.frames[static_cast<std::size_t>(g_score_ui.frame)]:nullptr;
@@ -94,7 +94,7 @@ std::wstring score_analysis_inspector() {
     const auto replay=g_score_ui.cursor->memory_estimate();
     text+=L"\r\nCPU PAYLOAD ADMISSION\r\nReplay source/history/private fields/working KiB: "+std::to_wstring(replay.source_bytes/1024U)+L" / "+std::to_wstring(replay.retained_history_bytes/1024U)+L" / "+std::to_wstring(replay.private_field_bytes/1024U)+L" / "+std::to_wstring(replay.working_bytes/1024U)+L"\r\n";
     text+=L"Analysis retained/working/input KiB: "+std::to_wstring(report.memory.retained_image_bytes/1024U)+L" / "+std::to_wstring(report.memory.working_image_bytes/1024U)+L" / "+std::to_wstring(report.memory.caller_input_bytes/1024U)+L"\r\n";
-    text+=L"Combined conservative peak "+std::to_wstring(analysis.combined_peak_bytes/1024U)+L" KiB / 524288 KiB. Includes editor pixel snapshots and presentation reserve; excludes allocator, OS and D3D memory.\r\n";
+    text+=L"Combined conservative peak "+std::to_wstring(analysis.combined_peak_bytes/1024U)+L" KiB / 524288 KiB. Includes editor pixel snapshots and presentation reserve; excludes allocator, score-plan container overhead, OS and D3D memory.\r\n";
     return text;
 }
 std::wstring score_analysis_cues() {
@@ -182,12 +182,19 @@ void score_analysis_step(MainWindow& owner) {
         }
         if(analysis.analyzer->report().complete) { score_analysis_stop(owner); analysis.cursor.reset(); }
         if(capture&&g_score_ui.show_contact) score_upload(owner); else score_update_inspector(owner);
-    } catch(...) { analysis.failed=true; score_analysis_stop(owner); throw; }
+    } catch(...) { analysis.failed=true; score_analysis_stop(owner); analysis.cursor.reset(); throw; }
 }
 std::string score_analysis_json() {
     if(!g_score_ui.cursor||!g_score_ui.analysis.analyzer) throw std::runtime_error("analyze at least one score frame before saving measurements");
     auto report=core::serialize_temporal_analysis(g_score_ui.analysis.analyzer->report()); report.pop_back();
-    return "{\"format\":\"faultmine-score-temporal-analysis\",\"version\":1,\"score_identity\":\""+std::string{g_score_ui.cursor->identity()}+"\",\"combined_peak_bytes\":"+std::to_string(g_score_ui.analysis.combined_peak_bytes)+",\"analysis\":"+report+"}\n";
+    const auto replay=g_score_ui.cursor->memory_estimate();
+    const auto number=[](const auto value) { return std::to_string(value); };
+    std::string text="{\"format\":\"faultmine-score-temporal-analysis\",\"version\":1,\"score_identity\":\""+std::string{g_score_ui.cursor->identity()}+"\",\"combined_peak_bytes\":"+number(g_score_ui.analysis.combined_peak_bytes);
+    text+=",\"combined_limit_bytes\":"+number(kScoreStudioMemoryLimit)+",\"presentation_reserve_bytes\":"+number(kScoreStudioPreviewReserve)+",\"replay_cursor_count_at_admission\":2";
+    text+=",\"replay_memory\":{\"source_bytes\":"+number(replay.source_bytes)+",\"retained_history_bytes\":"+number(replay.retained_history_bytes)+",\"private_field_bytes\":"+number(replay.private_field_bytes);
+    text+=",\"working_bytes\":"+number(replay.working_bytes)+",\"peak_bytes\":"+number(replay.peak_bytes)+",\"strict_peak_limit\":";
+    text+=replay.strict_peak_limit?"true}":"false}"; text+=",\"analysis\":"+report+"}\n";
+    return text;
 }
 void save_score_analysis_ui(MainWindow& owner) {
     const auto report=score_analysis_json();

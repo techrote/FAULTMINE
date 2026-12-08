@@ -115,6 +115,15 @@ std::optional<std::string> validate_state(const ImageBuffer& input, const Operat
     }
     return std::nullopt;
 }
+std::optional<std::string> validate_ownership(const ImageBuffer& input, const ImageBuffer& output,
+    const OperatorTemporalState* previous, const OperatorTemporalState& next) {
+    if (&input == &output) return "temporal-corruption requires distinct immutable input and output buffers";
+    if (previous != nullptr && (previous == &next ||
+        (previous->previous_output && &*previous->previous_output == &output) || previous->private_field.get() == &output)) {
+        return "temporal-corruption requires distinct previous and next state ownership";
+    }
+    return std::nullopt;
+}
 void retain(const ImageBuffer& output, ImageBuffer field, OperatorTemporalState& next) {
     next.history.clear();
     next.previous_output = output;
@@ -166,6 +175,7 @@ bool seed_fracture(const ImageBuffer& input, const std::uint64_t x, const std::u
 std::optional<std::string> excitable_fracture(const ImageBuffer& input, ImageBuffer& output,
     const OperatorInstance& instance, const RootSeed seed, const std::uint64_t frame,
     const OperatorTemporalState* previous, OperatorTemporalState& next) {
+    if (const auto invalid = validate_ownership(input, output, previous, next)) return invalid;
     Arguments args(instance);
     const auto p = read_fracture(args);
     if (args.error) return args.error;
@@ -264,6 +274,7 @@ Memory read_memory(Arguments& args) {
 std::optional<std::string> memory_reconstruction(const ImageBuffer& input, ImageBuffer& output,
     const OperatorInstance& instance, const RootSeed seed, const std::uint64_t frame,
     const OperatorTemporalState* previous, OperatorTemporalState& next) {
+    if (const auto invalid = validate_ownership(input, output, previous, next)) return invalid;
     Arguments args(instance);
     const auto p = read_memory(args);
     if (args.error) return args.error;

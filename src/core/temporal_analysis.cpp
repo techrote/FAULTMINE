@@ -261,7 +261,9 @@ std::string serialize_temporal_analysis(const TemporalAnalysisReport& report) {
     validate_report(report);
     const auto capacity = 8192U + report.frames.size() * 768U;
     if(capacity > kMaximumTemporalAnalysisJsonBytes) throw std::length_error("temporal analysis JSON exceeds 4 MiB");
-    std::string text; text.reserve(kMaximumTemporalAnalysisJsonBytes);
+    // 4 MiB minus one is already at the MSVC string allocation mask boundary.
+    // Keep its terminator and any allowed capacity inside serialization_bytes.
+    std::string text; text.reserve(kMaximumTemporalAnalysisJsonBytes - 1U);
     if(text.capacity() > kMaximumTemporalAnalysisJsonBytes) throw std::length_error("temporal analysis string allocator exceeds its admitted JSON allowance");
     const auto number = [&](const auto value) { text += std::to_string(value); };
     const auto field = [&](const std::string_view name, const auto value) { text += ",\""; text += name; text += "\":"; number(value); };

@@ -109,6 +109,8 @@ void score_update_inspector(MainWindow& owner) {
     SetWindowTextW(g_score_ui.buttons[7],g_score_ui.analysis.running?L"Analyzing...":L"Analyze/resume");
     EnableWindow(g_score_ui.buttons[7],g_score_ui.analysis.running?FALSE:TRUE);
     EnableWindow(g_score_ui.buttons[8],g_score_ui.analysis.running?TRUE:FALSE);
+    EnableWindow(g_score_ui.buttons[10],g_score_ui.comparison_a?TRUE:FALSE);
+    EnableWindow(g_score_ui.buttons[11],g_score_ui.analysis.contact?TRUE:FALSE);
     score_status(owner);
 }
 void score_upload(MainWindow& owner) {
