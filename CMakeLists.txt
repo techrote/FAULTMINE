@@ -82,6 +82,11 @@ add_library(faultmine_core STATIC
     src/core/sha256.cpp
     src/core/starter_operators.cpp
     src/core/temporal.cpp
+    src/core/temporal_analysis.cpp
+    src/core/temporal_corruption_recipes.cpp
+    src/core/temporal_corruption_sources.cpp
+    src/core/temporal_corruption_structural.cpp
+    src/core/temporal_corruption_temporal.cpp
     src/core/temporal_timeline.cpp
 )
 
@@ -120,6 +125,15 @@ target_link_libraries(faultmine_research_io PUBLIC faultmine_core)
 target_include_directories(faultmine_research_io PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 faultmine_project_defaults(faultmine_research_io)
 
+
+if(BUILD_TESTING)
+    foreach(suite IN ITEMS temporal_analysis temporal_corruption_structural temporal_corruption_temporal)
+        add_executable(faultmine_${suite}_tests tests/${suite}_tests.cpp)
+        target_link_libraries(faultmine_${suite}_tests PRIVATE faultmine_core faultmine_session)
+        faultmine_project_defaults(faultmine_${suite}_tests)
+        add_test(NAME ${suite}_contracts COMMAND faultmine_${suite}_tests)
+    endforeach()
+endif()
 
 if(BUILD_TESTING)
     add_executable(faultmine_renaissance_integration_tests tests/renaissance_integration_tests.cpp)
@@ -180,6 +194,12 @@ set_target_properties(faultmine_score PROPERTIES OUTPUT_NAME "FAULTMINE-score")
 target_include_directories(faultmine_score PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(faultmine_score PRIVATE faultmine_research_io)
 faultmine_project_defaults(faultmine_score)
+
+add_executable(faultmine_temporal src/tools/temporal_cli.cpp)
+set_target_properties(faultmine_temporal PROPERTIES OUTPUT_NAME "FAULTMINE-temporal")
+target_include_directories(faultmine_temporal PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(faultmine_temporal PRIVATE faultmine_research_io faultmine_session)
+faultmine_project_defaults(faultmine_temporal)
 
 add_executable(faultmine_explore src/tools/explore_cli.cpp)
 set_target_properties(faultmine_explore PROPERTIES OUTPUT_NAME "FAULTMINE-explore")
@@ -418,6 +438,7 @@ install(TARGETS
     faultmine_foundry
     faultmine_score
     faultmine_explore
+    faultmine_temporal
     RUNTIME DESTINATION .
 )
 install(FILES README.md DESTINATION .)
