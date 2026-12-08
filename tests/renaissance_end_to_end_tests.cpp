@@ -62,9 +62,13 @@ void verify_project(const Genome& genome, const ImageBuffer& source, const Fault
 }
 void all_editor_defaults(const ImageBuffer& source, const FaultRegistry& registry) {
     std::size_t new_count = 0U;
+    std::size_t renaissance_count = 0U;
+    std::size_t temporal_corruption_count = 0U;
     for (const auto& descriptor : registry.schema_registry().descriptors()) {
         if (descriptor.minimum_topology_mutation_policy <= 1U) continue;
         ++new_count;
+        if (descriptor.minimum_topology_mutation_policy == 2U) ++renaissance_count;
+        if (descriptor.minimum_topology_mutation_policy == 3U) ++temporal_corruption_count;
         app::EditorModel editor{Genome{}};
         const auto added = editor.add_operator(descriptor.type_id, 0U);
         require(added.ok(), "generic native editor can add each Renaissance type");
@@ -78,7 +82,9 @@ void all_editor_defaults(const ImageBuffer& source, const FaultRegistry& registr
         require(editor.genome() == initial, "undo restores exact original genome independently of locks");
         verify_project(initial, source, registry, 4U);
     }
-    require(new_count == 16U, "all sixteen research fault types exercised through generic editor defaults");
+    require(renaissance_count == 16U, "all sixteen historical Renaissance types retain their policy exclusion and generic editor qualification");
+    require(temporal_corruption_count == 5U, "all five temporal-corruption types are excluded from historical selection and exercised through generic editor defaults");
+    require(new_count == 21U, "every explicitly registered research type completes the same editor, project and pixel replay checks");
 }
 void all_macros(const ImageBuffer& source, const FaultRegistry& registry) {
     require(fault_macro_names().size() == 7U, "seven ordinary-genome macros include v1 comparator");

@@ -333,7 +333,8 @@ void hand_vectors() {
     instance.parameters["retained_bits"] = U{0}; instance.parameters["axes"] = S{"horizontal"};
     instance.parameters["tile_width"] = U{2};
     const auto partial = gray(5U, {20U,40U,200U,200U,60U});
-    for (const auto& entry : std::array<std::pair<S, std::uint8_t>, 3U>{{{"fill",20U},{"wrap",30U},{"clamp",50U}}}) {
+    for (const auto& entry : std::array<std::pair<S, std::uint8_t>, 3U>{{
+             {"fill",std::uint8_t{20U}}, {"wrap",std::uint8_t{30U}}, {"clamp",std::uint8_t{50U}}}}) {
         instance.parameters["boundary"] = entry.first;
         expect(render(partial, instance).bytes[12U] == entry.second, "partial donor preserves local coordinate then applies image boundary");
     }

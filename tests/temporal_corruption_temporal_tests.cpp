@@ -174,7 +174,7 @@ void test_private_state_and_edges(const FaultRegistry& registry) {
     if (execute == nullptr) return;
     const auto input = solid(200U, 2U, 1U);
     auto field = solid(0U, 2U, 1U);
-    std::fill(field.bytes.begin(), field.bytes.end(), 0U);
+    std::fill(field.bytes.begin(), field.bytes.end(), std::uint8_t{0U});
     field.bytes[1U] = 100U;
     OperatorTemporalState old;
     old.previous_output = input;
