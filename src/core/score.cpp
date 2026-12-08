@@ -646,7 +646,8 @@ std::optional<ScoreError> estimate_history(const ImageBuffer& source, const Oper
 
 std::optional<ScoreError> preflight_replay(const Score& score, const std::span<const ImageBuffer> sources,
     const FaultRegistry& registry, const std::uint64_t end,
-    std::vector<ScoreFramePlan>* prepared_plans = nullptr) {
+    std::vector<ScoreFramePlan>* prepared_plans = nullptr,
+    PipelineMemoryEstimate* memory_estimate = nullptr) {
     std::size_t maximum_genome_bytes{};
     for (const auto& key : score.keyframes) {
         maximum_genome_bytes = std::max(maximum_genome_bytes, serialize_canonical_genome(key.genome).size());
@@ -669,7 +670,11 @@ std::optional<ScoreError> preflight_replay(const Score& score, const std::span<c
     std::uint64_t total_work{};
     const auto pixels = static_cast<std::uint64_t>(sources.front().bytes.size() / 4U);
     std::vector<std::size_t> maximum_history(score.keyframes.front().genome.operators.size());
+    std::vector<std::size_t> maximum_private_fields(maximum_history.size());
     std::size_t total_history{};
+    std::size_t maximum_workspace{};
+    PipelineMemoryEstimate memory;
+    for (const auto& source : sources) memory.source_bytes += source.bytes.size();
     for (std::uint64_t frame = 0U; frame < end; ++frame) {
         auto evaluated = evaluate_validated_score(score, registry.schema_registry(), frame);
         if (!evaluated.ok()) return evaluated.error;
@@ -689,6 +694,15 @@ std::optional<ScoreError> preflight_replay(const Score& score, const std::span<c
                 total_history += additional;
                 maximum_history[index] = required;
             }
+            if (instance.enabled) {
+                OperatorWorkspaceEstimate workspace;
+                if (const auto invalid = estimate_operator_workspace(sources[plan.source_index], instance, registry, workspace)) return execution_error(frame, index, instance, *invalid, PipelineErrorCode::invalid_parameter);
+                if (workspace.private_field_bytes > required || (workspace.private_field_bytes != 0U && workspace.private_field_bytes != sources[plan.source_index].bytes.size())) return execution_error(frame, index, instance, "private-field estimate must be one retained canvas-sized image");
+                if (workspace.transition_bytes > std::numeric_limits<std::size_t>::max() - workspace.scratch_bytes) return execution_error(frame, index, instance, "operator workspace estimate overflow");
+                maximum_workspace = std::max(maximum_workspace, workspace.scratch_bytes + workspace.transition_bytes);
+                maximum_private_fields[index] = std::max(maximum_private_fields[index], workspace.private_field_bytes);
+                memory.strict_peak_limit = memory.strict_peak_limit || registry.find_workspace_estimator(instance.type_id) != nullptr;
+            }
         }
         const auto work_units = std::max(std::uint64_t{1U}, enabled_count);
         if (pixels > (kMaximumRenaissancePixelOperatorVisits - total_work) / work_units) {
@@ -706,6 +720,17 @@ std::optional<ScoreError> preflight_replay(const Score& score, const std::span<c
             prepared_plans->push_back(std::move(*evaluated.plan));
         }
     }
+    memory.retained_history_bytes = total_history;
+    for (const auto bytes : maximum_private_fields) memory.private_field_bytes += bytes;
+    const auto image_buffers = sources.front().bytes.size() * (prepared_plans == nullptr ? 2U : 4U);
+    // Cursor: old cached output + one seek-result snapshot may coexist with
+    // the next current/output pair. Extra caller-owned snapshots are external.
+    const auto fixed_bytes = memory.source_bytes + memory.retained_history_bytes + image_buffers;
+    if (maximum_workspace > std::numeric_limits<std::size_t>::max() - fixed_bytes) return error(ScoreErrorCode::resource_limit, "$.keyframes", "score peak pixel-memory estimate overflow");
+    memory.working_bytes = image_buffers + maximum_workspace;
+    memory.peak_bytes = fixed_bytes + maximum_workspace;
+    if (memory_estimate != nullptr) *memory_estimate = memory;
+    if (memory.strict_peak_limit && memory.peak_bytes > kMaximumTemporalWorkingSetBytes) return error(ScoreErrorCode::resource_limit, "$.keyframes", "temporal-corruption score peak pixel buffers exceed 512 MiB, including source bank, retained state, working buffers and cursor images");
     return std::nullopt;
 }
 
@@ -719,13 +744,16 @@ std::optional<std::string> valid_score_output(const ImageBuffer& image, const Im
 
 std::optional<std::string> valid_score_state(const OperatorTemporalState& state,
     const ImageBuffer& source, const std::size_t declared_bytes) {
-    const auto frames = state.history.size() + (state.previous_output ? 1U : 0U);
-    if (state.history.size() > kMaximumTemporalHistoryFrames ||
+    const auto frames = state.history.size() + (state.previous_output ? 1U : 0U) + (state.private_field ? 1U : 0U);
+    if (state.history.size() > kMaximumTemporalHistoryFrames || frames > kMaximumTemporalHistoryFrames ||
         frames > declared_bytes / source.bytes.size()) {
         return "score operator returned more temporal state than its preflight declaration";
     }
     if (state.previous_output) {
         if (const auto invalid = valid_score_output(*state.previous_output, source)) return invalid;
+    }
+    if (state.private_field) {
+        if (const auto invalid = valid_score_output(*state.private_field, source)) return invalid;
     }
     for (const auto& retained : state.history) {
         if (!retained) return "score operator retained a null history frame";
@@ -793,8 +821,12 @@ ScoreTickResult render_score_tick(const ScoreFramePlan& plan, const ImageBuffer&
                 states[index].reset();
             } else if (states[index]) {
                 auto& retained = states[index]->history;
-                const auto capacity_for_history = capacity - (states[index]->previous_output ? 1U : 0U);
-                if (retained.size() > capacity_for_history) retained.resize(capacity_for_history);
+                const auto fixed_slots = (states[index]->previous_output ? 1U : 0U) + (states[index]->private_field ? 1U : 0U);
+                if (fixed_slots > capacity) states[index].reset();
+                else {
+                    const auto capacity_for_history = capacity - fixed_slots;
+                    if (retained.size() > capacity_for_history) retained.resize(capacity_for_history);
+                }
             }
             OperatorTemporalState next_state;
             const auto* previous = states[index] ? &*states[index] : nullptr;
@@ -803,6 +835,7 @@ ScoreTickResult render_score_tick(const ScoreFramePlan& plan, const ImageBuffer&
             }
             if (const auto invalid = valid_score_output(output, source)) return {std::nullopt, execution_error(frame, index, instance, *invalid)};
             if (const auto invalid = valid_score_state(next_state, source, declared_bytes)) return {std::nullopt, execution_error(frame, index, instance, *invalid)};
+            if (next_state.private_field && registry.find_workspace_estimator(instance.type_id) == nullptr) return {std::nullopt, execution_error(frame, index, instance, "temporal private field requires an explicit workspace estimator")};
             states[index] = std::move(next_state);
         } else {
             const auto executor = registry.find_executor(instance.type_id);
@@ -884,6 +917,7 @@ struct ScoreCursor::Impl {
     std::optional<ImageBuffer> output;
     std::optional<ScoreFrameReceipt> receipt;
     ScoreCursorStats statistics;
+    PipelineMemoryEstimate memory;
     bool active{};
 
     void restart_history() noexcept {
@@ -903,6 +937,7 @@ const ScoreFramePlan* ScoreCursor::frame_plan(const std::uint64_t frame_index) c
 }
 std::optional<std::uint64_t> ScoreCursor::current_frame() const noexcept { return impl_->frame; }
 ScoreCursorStats ScoreCursor::stats() const noexcept { return impl_->statistics; }
+PipelineMemoryEstimate ScoreCursor::memory_estimate() const noexcept { return impl_->memory; }
 void ScoreCursor::reset() {
     if (impl_->active) throw std::logic_error("cannot reset an active score cursor from its callback");
     impl_->restart_history();
@@ -984,7 +1019,7 @@ ScoreCursorCreateResult create_score_cursor(Score score, std::vector<ImageBuffer
     if (const auto invalid = validate_score(score, registry.schema_registry())) return {nullptr, invalid};
     if (const auto invalid = validate_score_sources(score, sources)) return {nullptr, invalid};
     auto implementation = std::make_unique<ScoreCursor::Impl>();
-    if (const auto invalid = preflight_replay(score, sources, registry, score.frame_count, &implementation->plans)) return {nullptr, invalid};
+    if (const auto invalid = preflight_replay(score, sources, registry, score.frame_count, &implementation->plans, &implementation->memory)) return {nullptr, invalid};
     implementation->score_identity = score_identity_hex(score);
     implementation->genome_identities.reserve(implementation->plans.size());
     for (const auto& plan : implementation->plans) implementation->genome_identities.push_back(genome_identity_hex(plan.genome));

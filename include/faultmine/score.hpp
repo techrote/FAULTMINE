@@ -196,6 +196,9 @@ public:
     [[nodiscard]] const ScoreFramePlan* frame_plan(std::uint64_t frame_index) const noexcept;
     [[nodiscard]] std::optional<std::uint64_t> current_frame() const noexcept;
     [[nodiscard]] ScoreCursorStats stats() const noexcept;
+    // Whole source bank + per-instance peak state + transient work + cached
+    // output + one returned snapshot. Pixel payload, not process RSS.
+    [[nodiscard]] PipelineMemoryEstimate memory_estimate() const noexcept;
 
     // Clears retained output/history, preserving validated immutable inputs.
     void reset();
