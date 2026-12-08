@@ -475,6 +475,20 @@ void metadata_and_rejection() {
     }
 }
 
+void independent_default_goldens() {
+    // Authored by the separate integer/BigInt JavaScript reference, not copied
+    // from C++ output. The reference SHA-256 was checked with "" and "abc".
+    const auto input = fixture(17U, 13U);
+    expect(source_identity_hex(input) == "a43cd6551fe32ac18a6fa2de4619f516df788a7df89d1122103693afd4465990",
+           "default witness source identity stays exact");
+    constexpr std::array<std::string_view, 3U> identities{
+        "54a75cb4b084597256471d748d37db9dac5b69567e88a11d2d24286c0f40f97a",
+        "d73fb60a9f24a0c309795e4d87253bc9f146d14fd8d79e8cbebaa705868f6a03",
+        "3bf2350f60d55b4aacbf2625c4e476a980b3bcab4c6ff3aae8298c1e01f71efe"};
+    for (std::size_t n = 0U; n < types.size(); ++n)
+        expect(source_identity_hex(render(input, op(types[n]))) == identities[n], "new default matches independently authored exact pixel identity");
+}
+
 void resource_contract() {
     const auto input = fixture(13U, 9U); const auto faults = registry();
     TemporalCorruptionStructuralCost cost;
@@ -526,7 +540,7 @@ void resource_contract() {
 int main() {
     try {
         hand_vectors(); independent_joint_cases(); masks_and_tiny_sources();
-        metadata_and_rejection(); resource_contract();
+        metadata_and_rejection(); resource_contract(); independent_default_goldens();
     } catch (const std::exception& error) {
         std::cerr << "ERROR: " << error.what() << '\n'; return 2;
     }

@@ -1,4 +1,7 @@
 // Thin native presentation and authoring controls; all pixels remain CPU-owned.
+#include "faultmine/temporal_analysis.hpp"
+#include "faultmine/temporal_corruption_recipes.hpp"
+
 namespace faultmine::platform::win32 {
 namespace {
 constexpr UINT kScoreOpen=2301U,kScoreClose=2302U,kScoreExportStill=2303U,kScoreExportSequence=2304U;
@@ -6,6 +9,21 @@ constexpr UINT kScoreDraftBegin=2310U,kScoreDraftMorph=2311U,kScoreDraftHold=231
 constexpr UINT kScoreDraftResetAll=2315U,kScoreDraftResetSelected=2316U,kScoreDraftSave=2317U,kScoreDraftPreview=2318U,kScoreDraftDuration=2319U;
 constexpr UINT kScoreTrajectoryFirst=2320U;
 constexpr UINT kWave2MacroFirst=2340U,kGeneratedSourceFirst=2350U,kScoreScroll=2370U;
+constexpr UINT kScoreAnalyze=2380U,kScoreAnalysisStop=2381U,kScoreAnalysisClear=2382U,kScoreAnalysisSave=2383U;
+constexpr UINT kScorePinA=2384U,kScoreCompare=2385U,kScoreContact=2386U,kScoreLagFirst=2390U,kScoreThresholdFirst=2395U;
+constexpr UINT kTemporalCorruptionMacroFirst=2410U;
+constexpr std::size_t kScoreStudioMemoryLimit=512U*1024U*1024U;
+constexpr std::size_t kScoreStudioPreviewReserve=16U*1024U*1024U;
+struct ScoreStripSample { std::uint64_t frame{}; core::ImageBuffer thumbnail; std::string frame_identity; };
+struct ScoreAnalysisUi {
+    std::unique_ptr<core::ScoreCursor> cursor;
+    std::unique_ptr<core::TemporalAnalyzer> analyzer;
+    std::vector<ScoreStripSample> strip;
+    std::optional<core::ImageBuffer> contact;
+    UINT_PTR timer_id{};
+    bool running{},failed{};
+    std::size_t replay_peak_bytes{},combined_peak_bytes{};
+};
 struct SavedScoreControl { HWND window{}; bool enabled{},visible{}; };
 struct ScoreUiState {
     std::unique_ptr<core::ScoreCursor> cursor;
@@ -15,23 +33,32 @@ struct ScoreUiState {
     std::optional<core::ScoreTrajectoryDerivation> trajectory;
     std::filesystem::path saved_project_path,score_path;
     std::uint64_t frame{};
-    bool show_source{};
+    bool show_source{},show_contact{},show_comparison{};
+    core::TemporalAnalysisSpec analysis_spec;
+    ScoreAnalysisUi analysis;
+    std::optional<ScoreStripSample> comparison_a;
     std::vector<SavedScoreControl> controls;
     std::vector<UINT> disabled_menu_items;
     HWND inspector{},band{},scroll{};
-    std::array<HWND,7U> buttons{};
+    std::array<HWND,12U> buttons{};
 };
 ScoreUiState g_score_ui;
 app::ScoreAuthoringModel g_score_draft;
+std::wstring score_analysis_inspector();
+std::wstring score_analysis_cues();
+core::ImageBuffer score_comparison_image();
+void score_analysis_stop(MainWindow& owner);
 
 void score_status(MainWindow& owner,const std::wstring& extra={}) {
     if(!g_score_ui.cursor) return;
     const auto& score=g_score_ui.cursor->score();
     std::wstring title=L"FAULTMINE | SCORE "+g_score_ui.score_path.filename().wstring()+L" | frame "+std::to_wstring(g_score_ui.frame)+L" / "+std::to_wstring(score.frame_count-1U);
-    title+=g_temporal_ui.playing?L" | PLAY":L" | PAUSE"; title+=L" | CPU canonical | Draft/HOLD";
+    title+=g_temporal_ui.playing?L" | PLAY":L" | PAUSE";
+    title+=(g_score_ui.show_contact||g_score_ui.show_comparison)?L" | presentation comparison | Draft/HOLD":L" | CPU canonical | Draft/HOLD";
     SetWindowTextW(owner.hwnd_,title.c_str());
     std::wstring status=L"Authored score | "+std::to_wstring(score.frame_count)+L" frames | "+std::to_wstring(score.keyframes.size())+L" keys | "+std::to_wstring(score.sources.size())+L" identified sources";
     status+=extra.empty()?L" | Space plays, arrows seek, B shows source, Close restores the editor":L" | "+extra;
+    if(g_score_ui.analysis.running&&g_score_ui.analysis.analyzer) status+=L" | Analysis "+std::to_wstring(g_score_ui.analysis.analyzer->report().frames.size())+L"/"+std::to_wstring(score.frame_count)+L"; Stop or Esc pauses";
     SetWindowTextW(owner.status_,status.c_str());
 }
 void score_layout(MainWindow& owner) {
@@ -40,11 +67,11 @@ void score_layout(MainWindow& owner) {
     const int width=std::max<LONG>(1L,client.right),height=std::max<LONG>(1L,client.bottom);
     const int canvas=std::max(1,width-kEditorWidth),top=std::max(0,height-kTrayHeight-kStatusHeight);
     MoveWindow(g_score_ui.inspector,canvas+12,12,kEditorWidth-24,std::max(1,height-kStatusHeight-24),TRUE);
-    MoveWindow(g_score_ui.band,12,top+8,std::max(1,canvas-24),120,TRUE);
-    MoveWindow(g_score_ui.scroll,12,top+134,std::max(1,canvas-24),22,TRUE);
-    int x=12,y=top+168;
+    MoveWindow(g_score_ui.band,12,top+8,std::max(1,canvas-24),80,TRUE);
+    MoveWindow(g_score_ui.scroll,12,top+96,std::max(1,canvas-24),22,TRUE);
+    int x=12,y=top+128;
     for(std::size_t i=0U;i<g_score_ui.buttons.size();++i) {
-        const int button_width=i==5U?110:70;
+        const int button_width=(i==5U||i==7U)?110:70;
         if(x>12&&x+button_width>canvas-8) { x=12; y+=34; }
         MoveWindow(g_score_ui.buttons[i],x,y,button_width,28,TRUE); x+=button_width+8;
     }
@@ -55,6 +82,8 @@ void score_update_inspector(MainWindow& owner) {
     const auto& score=g_score_ui.cursor->score();
     const auto* plan=g_score_ui.cursor->frame_plan(receipt.frame_index);
     std::wstring text=L"AUTHORED SCORE\r\n\r\nFrame "+std::to_wstring(receipt.frame_index)+L" / "+std::to_wstring(score.frame_count-1U)+L"\r\nSource index "+std::to_wstring(receipt.source_index);
+    const auto replay=g_score_ui.cursor->stats();
+    text+=L"\r\nReplay ticks "+std::to_wstring(replay.executed_ticks)+L"; history restarts "+std::to_wstring(replay.history_restarts)+L"\r\n"+score_analysis_inspector();
     const auto digest=[](const std::string& value) { return utf8_to_wide(value.substr(0U,32U))+L"\r\n"+utf8_to_wide(value.substr(32U)); };
     text+=L"\r\nSource cue at "+std::to_wstring(receipt.source_cue_frame)+L"\r\n\r\nScore\r\n"+digest(receipt.score_identity);
     text+=L"\r\n\r\nCurrent genome\r\n"+digest(receipt.genome_identity)+L"\r\n\r\nFrame identity\r\n"+digest(receipt.frame_identity);
@@ -69,19 +98,31 @@ void score_update_inspector(MainWindow& owner) {
     cues+=L"\r\nHISTORY RESETS  ";
     if(score.reset_cues.empty()) cues+=L"none";
     for(const auto& cue:score.reset_cues) cues+=std::to_wstring(cue.frame)+(cue.operators.empty()?L" all   ":L" selected   ");
-    cues+=L"\r\n\r\n"; cues+=g_score_ui.show_source?L"Showing the exact current normalized source.":L"Showing the authoritative CPU frame. D3D11 only presents it.";
+    cues+=L"\r\n\r\n";
+    if(!g_score_ui.show_contact&&!g_score_ui.show_comparison) cues+=g_score_ui.show_source?L"Showing the exact current normalized source.":L"Showing the authoritative CPU frame. D3D11 only presents it.";
+    cues+=score_analysis_cues();
     SetWindowTextW(g_score_ui.band,cues.c_str());
     SCROLLINFO scroll{sizeof(SCROLLINFO),SIF_RANGE|SIF_PAGE|SIF_POS,0,static_cast<int>(score.frame_count-1U),1U,static_cast<int>(g_score_ui.frame),0};
     SetScrollInfo(g_score_ui.scroll,SB_CTL,&scroll,TRUE);
     SetWindowTextW(g_score_ui.buttons[3],g_temporal_ui.playing?L"Pause":L"Play");
     SetWindowTextW(g_score_ui.buttons[4],g_score_ui.show_source?L"Result":L"Source");
+    SetWindowTextW(g_score_ui.buttons[7],g_score_ui.analysis.running?L"Analyzing...":L"Analyze/resume");
+    EnableWindow(g_score_ui.buttons[7],g_score_ui.analysis.running?FALSE:TRUE);
+    EnableWindow(g_score_ui.buttons[8],g_score_ui.analysis.running?TRUE:FALSE);
     score_status(owner);
 }
 void score_upload(MainWindow& owner) {
     if(!g_score_ui.cursor||!g_score_ui.rendered) return;
     const auto& result=*g_score_ui.rendered;
-    const auto& image=g_score_ui.show_source?g_score_ui.cursor->sources()[result.receipt->source_index]:*result.image;
-    if(const auto error=owner.renderer_.upload_image(image)) throw std::runtime_error(*error);
+    if(g_score_ui.show_contact&&g_score_ui.analysis.contact) {
+        if(const auto error=owner.renderer_.upload_image(*g_score_ui.analysis.contact)) throw std::runtime_error(*error);
+    } else if(g_score_ui.show_comparison&&g_score_ui.comparison_a) {
+        const auto comparison=score_comparison_image();
+        if(const auto error=owner.renderer_.upload_image(comparison)) throw std::runtime_error(*error);
+    } else {
+        const auto& image=g_score_ui.show_source?g_score_ui.cursor->sources()[result.receipt->source_index]:*result.image;
+        if(const auto error=owner.renderer_.upload_image(image)) throw std::runtime_error(*error);
+    }
     score_update_inspector(owner); InvalidateRect(owner.hwnd_,nullptr,FALSE);
 }
 void score_seek(MainWindow& owner,const std::uint64_t requested) {
@@ -109,6 +150,7 @@ void score_seek(MainWindow& owner,const std::uint64_t requested) {
     score_upload(owner);
     if(cancelled) score_status(owner,L"Seek stopped at complete canonical frame "+std::to_wstring(*current)+L".");
 }
+#include "temporal_studio_ui.inl"
 BOOL CALLBACK collect_score_control(const HWND child,const LPARAM context) {
     auto& controls=*reinterpret_cast<std::vector<SavedScoreControl>*>(context);
     controls.push_back({child,IsWindowEnabled(child)!=FALSE,(GetWindowLongPtrW(child,GWL_STYLE)&WS_VISIBLE)!=0});
@@ -128,6 +170,7 @@ void score_hide_editor(MainWindow& owner) {
     for(UINT command=kCommandExportStill;command<=kCommandExportOverwrite;++command) disable(command);
     for(UINT command=kCommandResearchFirst;command<kCommandResearchFirst+core::fault_macro_names().size();++command) disable(command);
     for(UINT command=kWave2MacroFirst;command<kWave2MacroFirst+core::wave2_macro_names().size();++command) disable(command);
+    for(UINT command=kTemporalCorruptionMacroFirst;command<kTemporalCorruptionMacroFirst+core::temporal_corruption_macro_names().size();++command) disable(command);
     for(UINT command=kGeneratedSourceFirst;command<kGeneratedSourceFirst+core::generated_source_patterns().size();++command) disable(command);
     for(UINT command=kScoreDraftBegin;command<=kScoreDraftDuration;++command) disable(command);
     for(UINT command=kScoreTrajectoryFirst;command<kScoreTrajectoryFirst+4U;++command) disable(command);
@@ -142,13 +185,14 @@ void score_create_controls(MainWindow& owner) {
     g_score_ui.inspector=make(L"EDIT",L"",ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|WS_VSCROLL,0U);
     g_score_ui.band=make(L"EDIT",L"",ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|WS_VSCROLL,0U);
     g_score_ui.scroll=make(L"SCROLLBAR",L"",SBS_HORZ,kScoreScroll);
-    const std::array<UINT,7U> commands{kCommandTemporalReset,kCommandTemporalStepBackward,kCommandTemporalStepForward,kCommandTemporalPlay,command_before,kScoreExportStill,kScoreClose};
-    const std::array<const wchar_t*,7U> labels{L"Frame 0",L"-1",L"+1",L"Play",L"Source",L"Export frame",L"Close"};
+    const std::array<UINT,12U> commands{kCommandTemporalReset,kCommandTemporalStepBackward,kCommandTemporalStepForward,kCommandTemporalPlay,command_before,kScoreExportStill,kScoreClose,kScoreAnalyze,kScoreAnalysisStop,kScorePinA,kScoreCompare,kScoreContact};
+    const std::array<const wchar_t*,12U> labels{L"Frame 0",L"-1",L"+1",L"Play",L"Source",L"Export frame",L"Close",L"Analyze/resume",L"Stop",L"Pin A",L"A/B",L"Strip"};
     for(std::size_t i=0U;i<commands.size();++i) g_score_ui.buttons[i]=make(L"BUTTON",labels[i],BS_PUSHBUTTON,commands[i]);
     score_layout(owner);
 }
 void close_score_document(MainWindow& owner) {
     if(!g_score_ui.cursor) return;
+    score_analysis_stop(owner);
     g_temporal_ui.playing=false; update_timer(owner);
     DestroyWindow(g_score_ui.inspector); DestroyWindow(g_score_ui.band); DestroyWindow(g_score_ui.scroll);
     for(const auto button:g_score_ui.buttons) if(button) DestroyWindow(button);
@@ -301,6 +345,9 @@ void install_score_menu(MainWindow& owner,const HMENU research) {
         const auto label=utf8_to_wide(std::string{macros[i]})+L" (reconstruction macro)";
         AppendMenuW(research,MF_STRING,kWave2MacroFirst+static_cast<UINT>(i),label.c_str());
     }
+    const auto temporal=CreatePopupMenu(); const auto temporal_macros=core::temporal_corruption_macro_names();
+    for(std::size_t i=0U;i<temporal_macros.size();++i) AppendMenuW(temporal,MF_STRING,kTemporalCorruptionMacroFirst+static_cast<UINT>(i),utf8_to_wide(std::string{temporal_macros[i]}).c_str());
+    AppendMenuW(research,MF_POPUP,reinterpret_cast<UINT_PTR>(temporal),L"Temporal corruption compositions [Draft/HOLD]");
     const auto sources=CreatePopupMenu(); const auto patterns=core::generated_source_patterns();
     for(std::size_t i=0U;i<patterns.size();++i) AppendMenuW(sources,MF_STRING,kGeneratedSourceFirst+static_cast<UINT>(i),utf8_to_wide(std::string{patterns[i]}).c_str());
     AppendMenuW(research,MF_POPUP,reinterpret_cast<UINT_PTR>(sources),L"Generate normalized source...");
@@ -325,6 +372,22 @@ void install_score_menu(MainWindow& owner,const HMENU research) {
     AppendMenuW(menu,MF_SEPARATOR,0U,nullptr);
     AppendMenuW(menu,MF_STRING,kScoreExportStill,L"Export current frame review bundle...");
     AppendMenuW(menu,MF_STRING,kScoreExportSequence,L"Export score sequence review bundle...");
+    const auto analysis=CreatePopupMenu();
+    AppendMenuW(analysis,MF_STRING,kScoreAnalyze,L"Analyze / resume exact sequence");
+    AppendMenuW(analysis,MF_STRING,kScoreAnalysisStop,L"Pause analysis after current frame");
+    AppendMenuW(analysis,MF_STRING,kScoreAnalysisClear,L"Clear disposable analysis");
+    AppendMenuW(analysis,MF_STRING,kScoreAnalysisSave,L"Save score-bound measurements...");
+    const auto lag=CreatePopupMenu(); constexpr std::array<unsigned,4U> lags{1U,2U,4U,8U};
+    for(std::size_t i=0U;i<lags.size();++i) AppendMenuW(lag,MF_STRING,kScoreLagFirst+static_cast<UINT>(i),(std::to_wstring(lags[i])+L" exact ticks").c_str());
+    AppendMenuW(analysis,MF_POPUP,reinterpret_cast<UINT_PTR>(lag),L"Luminance recurrence lag");
+    const auto threshold=CreatePopupMenu(); constexpr std::array<unsigned,4U> thresholds{4U,8U,16U,32U};
+    for(std::size_t i=0U;i<thresholds.size();++i) AppendMenuW(threshold,MF_STRING,kScoreThresholdFirst+static_cast<UINT>(i),(std::to_wstring(thresholds[i])+L" RGB levels").c_str());
+    AppendMenuW(analysis,MF_POPUP,reinterpret_cast<UINT_PTR>(threshold),L"Damage / change threshold");
+    AppendMenuW(analysis,MF_SEPARATOR,0U,nullptr);
+    AppendMenuW(analysis,MF_STRING,kScorePinA,L"Pin current exact frame as A");
+    AppendMenuW(analysis,MF_STRING,kScoreCompare,L"Toggle A/B presentation comparison");
+    AppendMenuW(analysis,MF_STRING,kScoreContact,L"Toggle progressive contact strip");
+    AppendMenuW(menu,MF_POPUP,reinterpret_cast<UINT_PTR>(analysis),L"Temporal measurements and comparison");
     AppendMenuW(owner.menu_,MF_POPUP,reinterpret_cast<UINT_PTR>(menu),L"&Score [research]");
 }
 bool score_transport(MainWindow& owner,const UINT command) {
@@ -359,9 +422,10 @@ UINT score_hotkey_command(const int id) {
         default:return 0U;
     }
 }
-void score_toggle_source(MainWindow& owner) { g_score_ui.show_source=!g_score_ui.show_source; score_upload(owner); }
+void score_toggle_source(MainWindow& owner) { g_score_ui.show_source=!g_score_ui.show_source; g_score_ui.show_contact=false; g_score_ui.show_comparison=false; score_upload(owner); }
 bool score_research_command(MainWindow& owner,const UINT command) {
     if(exploration_research_command(owner,command)) return true;
+    if(score_studio_command(owner,command)) return true;
     if(command==kScoreOpen) { open_score_ui(owner); return true; }
     if(command==kScoreClose) { close_score_document(owner); return true; }
     if(command==kScoreExportStill||command==kScoreExportSequence) { export_score_ui(owner,command==kScoreExportSequence); return true; }
@@ -382,6 +446,15 @@ bool score_research_command(MainWindow& owner,const UINT command) {
         if(!preview.ok()) throw std::runtime_error(preview.error->path+": "+preview.error->message);
         open_score_cursor(owner,std::move(preview.cursor),L"Unsaved "+utf8_to_wide(std::string{core::gene_family_name(request.family)})+L" trajectory",std::nullopt,std::move(derived.derivation));
         return true;
+    }
+    const auto temporal_macros=core::temporal_corruption_macro_names();
+    if(command>=kTemporalCorruptionMacroFirst&&command<kTemporalCorruptionMacroFirst+temporal_macros.size()) {
+        if(g_score_ui.cursor) { score_status(owner,L"Close playback to edit a stack."); return true; }
+        if(!owner.session_.has_source()) throw std::runtime_error("load or generate a source before selecting a temporal corruption composition");
+        const auto genome=core::expand_temporal_corruption_macro(temporal_macros[command-kTemporalCorruptionMacroFirst],owner.session_.genome().root_seed);
+        std::string error;
+        if(!genome||!owner.session_.promote_exploration_genome(*genome,&error)) throw std::runtime_error(error.empty()?"unknown temporal corruption composition":error);
+        g_temporal_ui.playing=false; update_timer(owner); owner.session_.reset_timeline(); owner.refresh_editor_controls(); owner.schedule_render(); return true;
     }
     const auto macros=core::wave2_macro_names();
     if(command>=kWave2MacroFirst&&command<kWave2MacroFirst+macros.size()) {
@@ -411,9 +484,12 @@ bool intercept_score_message(const HWND window,const UINT message,const WPARAM w
     try {
         if(message==WM_COMMAND&&score_research_command(*owner,static_cast<UINT>(LOWORD(w_param)))) return true;
         if(!g_score_ui.cursor) return false;
-        if(message==WM_DESTROY) { g_score_ui={}; return false; }
+        if(message==WM_DESTROY) { score_analysis_stop(*owner); g_score_ui={}; return false; }
         if(message==WM_SIZE) { score_layout(*owner); return false; }
         if(message==kRenderMessage) { owner->render_message_pending_=false; score_seek(*owner,g_score_ui.frame); return true; }
+        if(message==WM_TIMER&&g_score_ui.analysis.running&&w_param==g_score_ui.analysis.timer_id) {
+            score_analysis_step(*owner); return true;
+        }
         if(message==WM_TIMER&&w_param==kTemporalTimerId) {
             if(g_temporal_ui.playing) {
                 if(g_score_ui.frame+1U<g_score_ui.cursor->score().frame_count) score_seek(*owner,g_score_ui.frame+1U);
@@ -450,6 +526,9 @@ bool intercept_score_message(const HWND window,const UINT message,const WPARAM w
         }
         if(message==WM_KEYDOWN) {
             const bool control=(GetKeyState(VK_CONTROL)&0x8000)!=0;
+            if(w_param==VK_ESCAPE&&g_score_ui.analysis.running) {
+                score_analysis_stop(*owner); score_update_inspector(*owner); score_status(*owner,L"Analysis paused at a complete frame. Analyze/resume continues its exact history."); return true;
+            }
             if(control&&(w_param=='E'||w_param=='e')) { export_score_ui(*owner,false); return true; }
             if(w_param==VK_SPACE) { (void)score_transport(*owner,kCommandTemporalPlay); return true; }
             if(w_param==VK_LEFT) { (void)score_transport(*owner,kCommandTemporalStepBackward); return true; }
@@ -470,6 +549,7 @@ bool intercept_score_message(const HWND window,const UINT message,const WPARAM w
         }
         return false;
     } catch(const std::exception& error) {
+        score_analysis_stop(*owner);
         g_temporal_ui.playing=false; update_timer(*owner);
         if(g_score_ui.cursor) score_status(*owner,L"ERROR: "+utf8_to_wide(error.what()));
         else owner->set_status_error(error.what());
@@ -529,6 +609,49 @@ int run_score_ui_self_test(const HINSTANCE instance) {
         SendMessageW(window.hwnd_,WM_COMMAND,command_before,0U);
         SendMessageW(window.hwnd_,WM_COMMAND,kCommandTemporalStepForward,0U);
         require(g_score_ui.frame==6U&&!g_score_ui.show_source,"native score step failed");
+        SendMessageW(window.hwnd_,WM_COMMAND,kScoreAnalyze,0U);
+        require(g_score_ui.analysis.running&&g_score_ui.analysis.analyzer&&g_score_ui.analysis.analyzer->report().frames.empty(),"native analysis did not start incrementally");
+        const auto paused_frame_identity=g_score_ui.rendered->receipt->frame_identity;
+        const auto first_timer=g_score_ui.analysis.timer_id;
+        for(unsigned tick=0U;tick<6U;++tick) SendMessageW(window.hwnd_,WM_TIMER,first_timer,0U);
+        require(g_score_ui.analysis.analyzer->report().frames.size()==6U&&g_score_ui.frame==6U&&g_score_ui.rendered->receipt->frame_identity==paused_frame_identity,"analysis changed the paused canonical viewport or skipped ticks");
+        SendMessageW(window.hwnd_,WM_COMMAND,kScoreAnalysisStop,0U);
+        const auto partial_analysis=core::serialize_temporal_analysis(g_score_ui.analysis.analyzer->report());
+        SendMessageW(window.hwnd_,WM_TIMER,first_timer,0U);
+        require(!g_score_ui.analysis.running&&core::serialize_temporal_analysis(g_score_ui.analysis.analyzer->report())==partial_analysis,"stale analysis timer advanced paused history");
+        SendMessageW(window.hwnd_,WM_COMMAND,kScoreAnalyze,0U);
+        require(g_score_ui.analysis.running&&g_score_ui.analysis.timer_id!=first_timer,"analysis resume reused a stale timer identity");
+        SendMessageW(window.hwnd_,WM_TIMER,first_timer,0U);
+        require(g_score_ui.analysis.analyzer->report().frames.size()==6U,"old timer advanced a resumed analysis");
+        SendMessageW(window.hwnd_,WM_HSCROLL,MAKEWPARAM(SB_THUMBPOSITION,3U),reinterpret_cast<LPARAM>(g_score_ui.scroll));
+        for(std::uint64_t tick=6U;tick<score.frame_count;++tick) SendMessageW(window.hwnd_,WM_TIMER,g_score_ui.analysis.timer_id,0U);
+        require(g_score_ui.analysis.analyzer->report().complete&&!g_score_ui.analysis.running&&!g_score_ui.analysis.cursor&&g_score_ui.frame==3U,"analysis did not release its replay cursor or preserve independently scrubbed viewport");
+        require(g_score_ui.analysis.strip.size()==12U&&g_score_ui.analysis.strip.front().frame==0U&&g_score_ui.analysis.strip.back().frame==35U,"native contact strip lost endpoint frames");
+        auto independent_analysis=core::create_temporal_analyzer(64U,48U,g_score_ui.analysis.analyzer->report().spec);
+        require(independent_analysis.ok(),"independent native analysis admission failed");
+        const auto independent_sequence=core::render_score_sequence(score,bank,registry,0U,score.frame_count,
+            [&](const core::ScoreFrameReceipt& receipt,const core::ImageBuffer& image) {
+                if(const auto failure=independent_analysis.analyzer->observe(receipt.frame_index,image)) throw std::runtime_error(*failure);
+                return true;
+            });
+        require(independent_sequence.ok()&&core::serialize_temporal_analysis(independent_analysis.analyzer->report())==core::serialize_temporal_analysis(g_score_ui.analysis.analyzer->report()),"native incremental and independent reference analysis differ");
+        SendMessageW(window.hwnd_,WM_COMMAND,kScorePinA,0U);
+        SendMessageW(window.hwnd_,WM_HSCROLL,MAKEWPARAM(SB_THUMBPOSITION,10U),reinterpret_cast<LPARAM>(g_score_ui.scroll));
+        const auto comparison_frame_identity=g_score_ui.rendered->receipt->frame_identity;
+        SendMessageW(window.hwnd_,WM_COMMAND,kScoreCompare,0U);
+        require(g_score_ui.show_comparison&&g_score_ui.comparison_a->frame==3U&&!window.renderer_.draw(window.session_.view_state()),"native A/B comparison did not present");
+        SendMessageW(window.hwnd_,WM_COMMAND,kScoreContact,0U);
+        require(g_score_ui.show_contact&&!g_score_ui.show_comparison&&g_score_ui.rendered->receipt->frame_identity==comparison_frame_identity&&!window.renderer_.draw(window.session_.view_state()),"native contact presentation changed the authoritative frame");
+        const auto analysis_text=score_analysis_json();
+        const auto analysis_path=temporary/L"measurements-\u03bb.json";
+        research::write_file(analysis_path,analysis_text,research::WriteMode::create);
+        require(read_text_file(analysis_path)==analysis_text&&analysis_text.find(std::string{g_score_ui.cursor->identity()})!=std::string::npos,"Unicode analysis export lost exact bytes or score identity");
+        SendMessageW(window.hwnd_,WM_COMMAND,command_before,0U);
+        require(g_score_ui.show_source&&!g_score_ui.show_contact&&!g_score_ui.show_comparison,"source view did not leave presentation comparison honestly");
+        SendMessageW(window.hwnd_,WM_COMMAND,kScoreAnalysisClear,0U);
+        SendMessageW(window.hwnd_,WM_COMMAND,kScoreLagFirst+3U,0U);
+        SendMessageW(window.hwnd_,WM_COMMAND,kScoreThresholdFirst+2U,0U);
+        require(!g_score_ui.analysis.analyzer&&g_score_ui.analysis_spec.recurrence_lag==8U&&g_score_ui.analysis_spec.change_threshold==16U,"analysis cache clear or native metric controls failed");
         research::ScoreReviewRequest output; output.directory=temporary/L"review"; output.frame_begin=2U; output.frame_end_exclusive=5U;
         const auto exported=research::export_score_review(score,bank,registry,output);
         require(exported.ok()&&exported.complete&&exported.delivered_frames==3U,"native shared score review export failed");
@@ -549,10 +672,57 @@ int run_score_ui_self_test(const HINSTANCE instance) {
             close_score_document(window);
             require(window.session_.genome_identity()==original_genome&&window.session_.current_frame()==7U&&window.session_.proxy_enabled()&&window.session_.locks()==original_locks,"trajectory preview mutated the original editable specimen");
         }
+        require(window.session_.set_source(*first_source.image,core::source_identity_hex(*first_source.image),temporary/L"native-\u03bb-source.png",&error),"new native composition source failed");
+        require(score_research_command(window,kTemporalCorruptionMacroFirst),"new temporal composition menu did not dispatch");
+        require(window.session_.genome().operators.size()==2U&&window.session_.genome().operators[0U].type_id=="fault.address-fracture"&&window.session_.genome().operators[1U].type_id=="temporal.excitable-fracture","native temporal composition expanded the wrong stack");
+        SendMessageW(window.stack_list_,LB_SETCURSEL,1U,0U);
+        SendMessageW(window.hwnd_,WM_COMMAND,MAKEWPARAM(command_stack_list,LBN_SELCHANGE),reinterpret_cast<LPARAM>(window.stack_list_));
+        const auto parameter_index=SendMessageW(window.parameter_combo_,CB_FINDSTRINGEXACT,static_cast<WPARAM>(-1),reinterpret_cast<LPARAM>(L"recovery_256"));
+        require(parameter_index!=CB_ERR,"new temporal parameter missing from ordinary editor");
+        SendMessageW(window.parameter_combo_,CB_SETCURSEL,static_cast<WPARAM>(parameter_index),0U);
+        SendMessageW(window.hwnd_,WM_COMMAND,MAKEWPARAM(command_parameter_combo,CBN_SELCHANGE),reinterpret_cast<LPARAM>(window.parameter_combo_));
+        SetWindowTextW(window.parameter_edit_,L"64");
+        SendMessageW(window.hwnd_,WM_COMMAND,command_apply_parameter,0U);
+        require(std::get<std::uint64_t>(window.session_.genome().operators[1U].parameters.at("recovery_256"))==64U,"ordinary native parameter edit did not reach the new temporal operator");
+        require(score_research_command(window,kScoreDraftBegin),"native temporal score draft did not start");
+        SendMessageW(window.hwnd_,WM_COMMAND,kCommandTemporalSeekForward,0U);
+        SendMessageW(window.hwnd_,WM_COMMAND,kCommandTemporalSeekForward,0U);
+        require(window.session_.current_frame()==20U,"native authoring clock did not use explicit ticks");
+        const auto recovery_index=SendMessageW(window.parameter_combo_,CB_FINDSTRINGEXACT,static_cast<WPARAM>(-1),reinterpret_cast<LPARAM>(L"recovery_256"));
+        require(recovery_index!=CB_ERR,"temporal parameter selection was lost");
+        SendMessageW(window.parameter_combo_,CB_SETCURSEL,static_cast<WPARAM>(recovery_index),0U);
+        SendMessageW(window.hwnd_,WM_COMMAND,MAKEWPARAM(command_parameter_combo,CBN_SELCHANGE),reinterpret_cast<LPARAM>(window.parameter_combo_));
+        SetWindowTextW(window.parameter_edit_,L"160");
+        SendMessageW(window.hwnd_,WM_COMMAND,command_apply_parameter,0U);
+        require(score_research_command(window,kScoreDraftMorph)&&score_research_command(window,kScoreDraftResetAll),"native morph/reset cues did not append");
+        require(g_score_draft.score()&&g_score_draft.score()->keyframes.size()==2U&&g_score_draft.score()->reset_cues.size()==1U,"native temporal authoring lost explicit cues");
+        require(score_research_command(window,kScoreDraftPreview),"native temporal draft preview failed");
+        const auto temporal_initial=g_score_ui.rendered->receipt->frame_identity;
+        SendMessageW(window.hwnd_,WM_HSCROLL,MAKEWPARAM(SB_THUMBPOSITION,25U),reinterpret_cast<LPARAM>(g_score_ui.scroll));
+        const auto temporal_reference=core::render_score_at_frame(g_score_ui.cursor->score(),g_score_ui.cursor->sources(),registry,25U);
+        require(temporal_reference.ok()&&*temporal_reference.image==*g_score_ui.rendered->image,"native structural/temporal score differs from canonical replay");
+        SendMessageW(window.hwnd_,WM_COMMAND,kCommandTemporalReset,0U);
+        require(g_score_ui.frame==0U&&g_score_ui.rendered->receipt->frame_identity==temporal_initial,"native new-operator reset changed frame zero");
+        SendMessageW(window.hwnd_,WM_COMMAND,kScoreAnalyze,0U);
+        for(std::uint64_t tick=0U;tick<96U;++tick) SendMessageW(window.hwnd_,WM_TIMER,g_score_ui.analysis.timer_id,0U);
+        require(g_score_ui.analysis.analyzer&&g_score_ui.analysis.analyzer->report().complete&&g_score_ui.analysis.strip.size()==12U,"native new-operator sequence analysis did not complete");
+        research::ScoreReviewRequest temporal_output; temporal_output.directory=temporary/L"temporal-\u03bb-review";
+        temporal_output.frame_begin=4U; temporal_output.frame_end_exclusive=8U;
+        require(research::export_score_review(g_score_ui.cursor->score(),g_score_ui.cursor->sources(),registry,temporal_output).ok(),"native new-operator canonical sequence export failed");
+        temporal_output.mode=research::WriteMode::verify;
+        require(research::export_score_review(g_score_ui.cursor->score(),g_score_ui.cursor->sources(),registry,temporal_output).ok(),"native new-operator byte-exact export replay failed");
+        auto temporal_reopened=research::load_score_bundle(temporal_output.directory/L"piece.fmscore",registry);
+        auto temporal_cursor=core::create_score_cursor(std::move(temporal_reopened.score),std::move(temporal_reopened.sources),registry);
+        require(temporal_cursor.ok(),"native exported temporal composition cannot reopen");
+        close_score_document(window);
+        open_score_cursor(window,std::move(temporal_cursor.cursor),temporal_output.directory/L"piece.fmscore");
+        score_seek(window,25U);
+        require(*g_score_ui.rendered->image==*temporal_reference.image,"reopened native temporal composition changed canonical pixels");
+        close_score_document(window);
         SendMessageW(window.hwnd_,kRenderMessage,0U,0U);
         DestroyWindow(window.hwnd_);
         std::filesystem::remove_all(temporary);
-        report<<"PASS: native score open, shuffled seek, read-only guard, source toggle, step, scrollbar, CPU export/replay, four typed trajectory previews with retained proof and exact editor restoration\n";
+        report<<"PASS: native score open, shuffled seek, read-only guard, source toggle, step, scrollbar, CPU export/replay, four typed trajectory previews with retained proof, exact editor restoration, incremental analysis pause/resume/stale timers, independent measurement replay, contact/A-B presentation, Unicode receipts, new temporal macro/parameter/morph/reset controls and reopened exact sequence export\n";
         return EXIT_SUCCESS;
     } catch(const std::exception& error) {
         report<<"FAIL: "<<error.what()<<'\n';

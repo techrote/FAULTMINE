@@ -391,6 +391,159 @@ void test_stream_cursor_and_sources(const FaultRegistry& registry) {
     expect(!render_score_at_frame(score, std::span<const ImageBuffer>{sources.data(), 1U}, registry, 0U).ok(), "missing source-bank entry is explicit");
 }
 
+std::optional<std::string> probe(const ImageBuffer& input, ImageBuffer& output, const OperatorInstance&, RootSeed) {
+    ++executor_calls; output = input; return std::nullopt;
+}
+std::optional<std::string> huge_workspace(const ImageBuffer&, const OperatorInstance&, OperatorWorkspaceEstimate& estimate) {
+    estimate = {kMaximumTemporalWorkingSetBytes + 1U, 0U, 0U}; return std::nullopt;
+}
+std::optional<std::string> overflowing_workspace(const ImageBuffer&, const OperatorInstance&, OperatorWorkspaceEstimate& estimate) {
+    estimate = {std::numeric_limits<std::size_t>::max(), 1U, 0U}; return std::nullopt;
+}
+std::optional<std::string> no_workspace(const ImageBuffer&, const OperatorInstance&, OperatorWorkspaceEstimate& estimate) {
+    estimate = {}; return std::nullopt;
+}
+std::optional<std::string> two_state_workspace(const ImageBuffer& input, const OperatorInstance&, OperatorWorkspaceEstimate& estimate) {
+    estimate = {0U, input.bytes.size() * 2U, input.bytes.size()}; return std::nullopt;
+}
+std::optional<std::string> undeclared_field_workspace(const ImageBuffer& input, const OperatorInstance&, OperatorWorkspaceEstimate& estimate) {
+    estimate = {0U, input.bytes.size() * 2U, 0U}; return std::nullopt;
+}
+std::optional<std::string> two_history(const ImageBuffer& input, const OperatorInstance&, std::size_t& bytes) {
+    bytes = input.bytes.size() * 2U; return std::nullopt;
+}
+std::optional<std::string> one_history(const ImageBuffer& input, const OperatorInstance&, std::size_t& bytes) {
+    bytes = input.bytes.size(); return std::nullopt;
+}
+std::optional<std::string> eight_history(const ImageBuffer& input, const OperatorInstance&, std::size_t& bytes) {
+    bytes = input.bytes.size() * 8U; return std::nullopt;
+}
+std::optional<std::string> no_history(const ImageBuffer&, const OperatorInstance&, std::size_t& bytes) {
+    bytes = 0U; return std::nullopt;
+}
+std::optional<std::string> fabricated_state(const ImageBuffer& input, ImageBuffer& output, const OperatorInstance& instance,
+    RootSeed, U, const OperatorTemporalState*, OperatorTemporalState& next) {
+    ++executor_calls; output = input; next.previous_output = input;
+    next.private_field = std::make_shared<const ImageBuffer>(instance.type_id == "test.bad-private-canvas" ? solid(0U) : input);
+    if (instance.type_id == "test.too-many-state-images") {
+        for (std::size_t i = 0U; i < 8U; ++i) next.history.push_back(std::make_shared<const ImageBuffer>(input));
+    }
+    return std::nullopt;
+}
+std::optional<std::string> fail_on_three(const ImageBuffer& input, ImageBuffer& output, const OperatorInstance&,
+    RootSeed, const U frame, const OperatorTemporalState*, OperatorTemporalState&) {
+    ++executor_calls;
+    if (frame == 3U) return "intentional later-operator failure";
+    output = input; return std::nullopt;
+}
+OperatorInstance test_operator(const char* type, const U ordinal = 900U) {
+    OperatorInstance op; op.type_id = type; op.instance_id = {0x54455354424f554eULL, ordinal}; return op;
+}
+
+void test_resource_preflight_and_cleanup(FaultRegistry registry) {
+    const auto source = solid(200U);
+    const auto memory = genome(scalar_memory());
+    PipelineMemoryEstimate report;
+    expect(!estimate_pipeline_memory(source, memory, registry, report), "new operator exposes pure bounded memory preflight");
+    expect(report.source_bytes == 4U && report.retained_history_bytes == 8U && report.private_field_bytes == 4U &&
+        report.working_bytes == 16U && report.peak_bytes == 28U && report.strict_peak_limit,
+        "pipeline counts source, old output/field, new output/field and current/output buffers without double counting private state");
+    const std::vector<ImageBuffer> one{source};
+    auto prepared = create_score_cursor(score_for(one, memory, 4U), one, registry);
+    expect(prepared.ok(), "small cursor memory fixture prepares");
+    if (prepared.ok()) {
+        const auto cursor_report = prepared.cursor->memory_estimate();
+        expect(cursor_report.source_bytes == 4U && cursor_report.retained_history_bytes == 8U &&
+            cursor_report.private_field_bytes == 4U && cursor_report.working_bytes == 24U && cursor_report.peak_bytes == 36U,
+            "cursor also budgets its cached output and one returned snapshot");
+    }
+    const std::array<std::pair<const char*, OperatorWorkspaceEstimator>, 2U> workspaces{{
+        {"test.huge-workspace", huge_workspace}, {"test.overflow-workspace", overflowing_workspace}}};
+    for (const auto& [type, estimator] : workspaces) {
+        OperatorDescriptor descriptor; descriptor.type_id = type;
+        expect(registry.register_operator(descriptor, probe, nullptr, estimator), "workspace test executor registers");
+        const auto genes = genome(test_operator(type)); executor_calls = 0;
+        expect(!render_pipeline(source, genes, registry).ok() && executor_calls == 0, "peak bytes and checked-add overflow reject before any executor runs");
+        expect(!create_score_cursor(score_for(one, genes, 2U), one, registry).ok() && executor_calls == 0, "cursor preflights full peak rather than relying on allocation failure");
+    }
+    OperatorDescriptor bounded; bounded.type_id = "test.bounded-visits";
+    expect(registry.register_operator(bounded, probe, nullptr, no_workspace), "bounded work probe registers");
+    {
+        const auto large = solid(0U, 1024U, 1024U);
+        executor_calls = 0;
+        expect(!render_pipeline_at_frame(large, genome(test_operator("test.bounded-visits")), registry, 512U).ok() && executor_calls == 0,
+            "512 Mi pixel-operator visits reject before the first canonical tick");
+    }
+    struct StateProbe { const char* type; TemporalHistoryEstimator history; OperatorWorkspaceEstimator workspace; };
+    const std::array<StateProbe, 4U> malformed{{
+        {"test.bad-private-canvas", two_history, two_state_workspace},
+        {"test.too-many-state-images", eight_history, two_state_workspace},
+        {"test.underdeclared-state", one_history, two_state_workspace},
+        {"test.undeclared-private", two_history, undeclared_field_workspace}}};
+    const std::vector<ImageBuffer> wide{solid(0U, 2U, 1U)};
+    for (const auto& entry : malformed) {
+        OperatorDescriptor descriptor; descriptor.type_id = entry.type;
+        expect(registry.register_temporal_operator(descriptor, fabricated_state, nullptr, true, entry.history, entry.workspace), "malformed runtime-state probe registers");
+        const auto genes = genome(test_operator(entry.type)); executor_calls = 0;
+        expect(!render_pipeline(wide.front(), genes, registry).ok() && executor_calls == 1,
+            "invalid canvas, too many slots, excess state or undeclared private field fails closed after executor return");
+        executor_calls = 0;
+        const auto score = score_for(wide, genes, 2U);
+        const auto invalid = render_score_at_frame(score, wide, registry, 0U);
+        expect(!invalid.ok() && executor_calls == 1, "score checks the same returned-state contract as pipeline replay");
+    }
+
+    OperatorDescriptor failing; failing.type_id = "test.failure-after-state-update";
+    expect(registry.register_temporal_operator(failing, fail_on_three, nullptr, true, no_history, no_workspace), "post-state failure probe registers");
+    auto cascade = memory;
+    cascade.operators.push_back(test_operator(failing.type_id.c_str(), 901U));
+    auto cursor = create_score_cursor(score_for(one, cascade, 6U), one, registry);
+    expect(cursor.ok(), "failure-injection cursor prepares without executing");
+    if (cursor.ok()) {
+        const auto before = cursor.cursor->seek(2U);
+        expect(before.ok(), "earlier ticks exist before failure");
+        const auto failed = cursor.cursor->seek(3U);
+        expect(!failed.ok() && !cursor.cursor->current_frame(), "later-operator error discards the partially updated whole tick");
+        const auto retry = cursor.cursor->seek(2U);
+        expect(before.ok() && retry.ok() && *before.image == *retry.image, "retry cannot inherit private state advanced by a failed tick");
+        bool caught = false;
+        try {
+            static_cast<void>(cursor.cursor->render_sequence(0U, 3U,
+                [](const ScoreFrameReceipt&, const ImageBuffer&) -> bool { throw std::runtime_error("deliberate callback interruption"); }));
+        } catch (const std::runtime_error&) { caught = true; }
+        expect(caught && !cursor.cursor->current_frame(), "exceptional callback interruption clears private state and releases the reentrancy guard");
+        const auto after = cursor.cursor->seek(2U);
+        expect(before.ok() && after.ok() && *before.image == *after.image, "cursor remains reusable after exception cleanup");
+    }
+    {
+        const auto too_large = solid(0U, 8388609U, 1U);
+        const auto rejected = render_pipeline(too_large, memory, registry);
+        expect(!rejected.ok() && rejected.error->message.find("64 MiB") != std::string::npos,
+            "previous output plus private field share the unchanged 64 MiB per-operator limit");
+    }
+    {
+        const auto maximum = solid(0U, 8388608U, 1U); // F=32 MiB; each operator declares 2F.
+        auto crowd = genome(make(kFaultMemoryReconstruction, 1U));
+        for (U id = 2U; id <= 5U; ++id) crowd.operators.push_back(make(kFaultMemoryReconstruction, id));
+        const auto rejected = render_pipeline(maximum, crowd, registry);
+        expect(!rejected.ok() && rejected.error->message.find("256 MiB") != std::string::npos,
+            "aggregate preflight counts every operator's artificial field with its history");
+    }
+}
+
+void test_global_clock_after_reset(const FaultRegistry& registry) {
+    auto op = scalar_memory();
+    op.parameters["clock_frames"] = U{2};
+    const std::vector<ImageBuffer> sources{solid(200U)};
+    auto score = score_for(sources, genome(op), 7U);
+    score.reset_cues.push_back({3U, {}});
+    constexpr std::array<std::uint8_t, 7U> values{200U, 200U, 100U, 200U, 100U, 100U, 150U};
+    for (std::size_t frame = 0U; frame < values.size(); ++frame) {
+        const auto result = render_score_at_frame(score, sources, registry, static_cast<U>(frame));
+        expect(result.ok() && result.image->bytes[0U] == values[frame], "reset initializes at its cue and preserves the global multirate clock phase");
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -401,6 +554,8 @@ int main() {
         test_private_state_and_edges(registry);
         test_parameters_masks_and_replay(registry);
         test_stream_cursor_and_sources(registry);
+        test_resource_preflight_and_cleanup(registry);
+        test_global_clock_after_reset(registry);
     } catch (const std::exception& exception) {
         ++failures; std::cerr << "Unexpected temporal test exception: " << exception.what() << '\n';
     }

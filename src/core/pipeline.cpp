@@ -312,7 +312,20 @@ RenderResult replay_frames(
                         PipelineErrorCode::execution_failed, index, instance.type_id,
                         "temporal operator history exceeds 8 frames or 64 MiB"}};
                 }
-                if (next_state.private_field && (registry.find_workspace_estimator(instance.type_id) == nullptr || validate_output(*next_state.private_field, source, index, instance).has_value())) return RenderResult{std::nullopt, PipelineError{PipelineErrorCode::execution_failed, index, instance.type_id, "temporal private field lacks a declared estimator or has invalid canvas storage"}};
+                if (next_state.private_field) {
+                    if (registry.find_workspace_estimator(instance.type_id) == nullptr || validate_output(*next_state.private_field, source, index, instance).has_value()) {
+                        return RenderResult{std::nullopt, PipelineError{PipelineErrorCode::execution_failed, index, instance.type_id,
+                            "temporal private field lacks a declared estimator or has invalid canvas storage"}};
+                    }
+                    OperatorWorkspaceEstimate workspace;
+                    if (const auto invalid = estimate_operator_workspace(source, instance, registry, workspace)) {
+                        return RenderResult{std::nullopt, PipelineError{PipelineErrorCode::execution_failed, index, instance.type_id, *invalid}};
+                    }
+                    if (workspace.private_field_bytes != source.bytes.size()) {
+                        return RenderResult{std::nullopt, PipelineError{PipelineErrorCode::execution_failed, index, instance.type_id,
+                            "temporal private field exceeds its declared private-state allocation"}};
+                    }
+                }
                 if (bounded_replay && next_state.previous_output && validate_output(*next_state.previous_output, source, index, instance).has_value()) return RenderResult{std::nullopt, PipelineError{PipelineErrorCode::execution_failed, index, instance.type_id, "temporal previous output contains an invalid canonical frame"}};
                 if (bounded_memory && retained_count > declared_history[index] / source.bytes.size()) return RenderResult{std::nullopt, PipelineError{PipelineErrorCode::execution_failed, index, instance.type_id, "temporal state exceeds its preflight declaration"}};
                 for (const auto& retained : history) {

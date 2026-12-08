@@ -835,7 +835,12 @@ ScoreTickResult render_score_tick(const ScoreFramePlan& plan, const ImageBuffer&
             }
             if (const auto invalid = valid_score_output(output, source)) return {std::nullopt, execution_error(frame, index, instance, *invalid)};
             if (const auto invalid = valid_score_state(next_state, source, declared_bytes)) return {std::nullopt, execution_error(frame, index, instance, *invalid)};
-            if (next_state.private_field && registry.find_workspace_estimator(instance.type_id) == nullptr) return {std::nullopt, execution_error(frame, index, instance, "temporal private field requires an explicit workspace estimator")};
+            if (next_state.private_field) {
+                if (registry.find_workspace_estimator(instance.type_id) == nullptr) return {std::nullopt, execution_error(frame, index, instance, "temporal private field requires an explicit workspace estimator")};
+                OperatorWorkspaceEstimate workspace;
+                if (const auto invalid = estimate_operator_workspace(source, instance, registry, workspace)) return {std::nullopt, execution_error(frame, index, instance, *invalid)};
+                if (workspace.private_field_bytes != source.bytes.size()) return {std::nullopt, execution_error(frame, index, instance, "temporal private field exceeds its declared private-state allocation")};
+            }
             states[index] = std::move(next_state);
         } else {
             const auto executor = registry.find_executor(instance.type_id);

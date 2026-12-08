@@ -47,6 +47,28 @@ jobs:
         run: |
           python3 tests/test_research_tools.py --score build-portable/FAULTMINE-score \
             --explore build-portable/FAULTMINE-explore --report artifacts/portable-research-tools.json
+      - name: Qualify bounded temporal campaign workflows
+        run: |
+          python3 tests/test_temporal_tools.py --temporal build-portable/FAULTMINE-temporal \
+            --report artifacts/portable-temporal-tools.json
+      - name: Generate matched temporal studies and exact replay
+        if: matrix.mode == 'release'
+        run: |
+          build-portable/FAULTMINE-temporal --out artifacts/temporal-studies | tee artifacts/temporal-generation.txt
+          build-portable/FAULTMINE-temporal --out artifacts/temporal-studies --verify | tee artifacts/temporal-replay.txt
+          python3 scripts/temporal-contact-preview.py artifacts/temporal-studies --out artifacts/temporal-previews --log-witness
+      - name: Upload temporal study witnesses
+        if: matrix.mode == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: FAULTMINE-TEMPORAL-002-portable-studies
+          path: |
+            artifacts/temporal-studies
+            artifacts/temporal-previews
+            artifacts/temporal-generation.txt
+            artifacts/temporal-replay.txt
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload portable qualification receipts
         if: always()
         uses: actions/upload-artifact@v4
@@ -54,6 +76,7 @@ jobs:
           name: FAULTMINE-portable-${{ matrix.mode }}-receipts
           path: |
             artifacts/portable-research-tools.json
+            artifacts/portable-temporal-tools.json
             build-portable/Testing/Temporary/LastTest.log
           if-no-files-found: warn
           retention-days: 30
@@ -131,6 +154,14 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "$configuration research workflow qualification failed" }
           }
 
+      - name: Qualify native temporal campaign workflows
+        shell: pwsh
+        run: |
+          foreach ($configuration in @('Debug', 'Release')) {
+            python tests/test_temporal_tools.py --temporal "build/$configuration/FAULTMINE-temporal.exe" --report "artifacts/temporal-tools-$configuration.json"
+            if ($LASTEXITCODE -ne 0) { throw "$configuration temporal workflow qualification failed" }
+          }
+
       - name: Test Release
         shell: pwsh
         run: .\scripts\test.ps1 -Configuration Release
@@ -198,6 +229,7 @@ jobs:
             artifacts/score-ui-*.txt
             artifacts/campaign-ui-*.txt
             artifacts/research-tools-*.json
+            artifacts/temporal-tools-*.json
           if-no-files-found: error
           retention-days: 30
 
@@ -212,6 +244,7 @@ jobs:
             artifacts/score-ui-*.txt
             artifacts/campaign-ui-*.txt
             artifacts/research-tools-*.json
+            artifacts/temporal-tools-*.json
             build/Testing/Temporary/LastTest.log
           if-no-files-found: ignore
           retention-days: 7
