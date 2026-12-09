@@ -202,6 +202,12 @@ target_include_directories(faultmine_temporal PRIVATE ${CMAKE_CURRENT_SOURCE_DIR
 target_link_libraries(faultmine_temporal PRIVATE faultmine_research_io faultmine_session)
 faultmine_project_defaults(faultmine_temporal)
 
+add_executable(faultmine_temporal_exhibition src/tools/temporal_exhibition_cli.cpp)
+set_target_properties(faultmine_temporal_exhibition PROPERTIES OUTPUT_NAME "FAULTMINE-temporal-exhibition")
+target_include_directories(faultmine_temporal_exhibition PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(faultmine_temporal_exhibition PRIVATE faultmine_research_io faultmine_session)
+faultmine_project_defaults(faultmine_temporal_exhibition)
+
 add_executable(faultmine_explore src/tools/explore_cli.cpp)
 set_target_properties(faultmine_explore PROPERTIES OUTPUT_NAME "FAULTMINE-explore")
 target_include_directories(faultmine_explore PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -440,6 +446,7 @@ install(TARGETS
     faultmine_score
     faultmine_explore
     faultmine_temporal
+    faultmine_temporal_exhibition
     RUNTIME DESTINATION .
 )
 install(FILES README.md DESTINATION .)

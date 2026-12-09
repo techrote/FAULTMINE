@@ -104,13 +104,44 @@ def main():
             check("duplicate or zero dimensions/ranges rejected",not broken.exists())
             check("all analysis ranges complete and explicit",
                 all(json.loads(p.read_text())["analysis"]["complete"] for p in output.glob("*/temporal-analysis.json")))
+            # A count-1 partial campaign already contains every source named by its
+            # plan. Benchmark admission must inspect completion and frame records too.
+            partial_benchmark=root/"partial-benchmark"
+            invoke(partial_benchmark,"--stop-after","5",count=1)
+            before=snapshot(partial_benchmark)
+            rejected=invoke(partial_benchmark,"--benchmark",count=1,success=False)
+            check("benchmark rejects an interrupted one-work campaign without writes",
+                  not (partial_benchmark/"campaign.json").exists() and
+                  len(list(partial_benchmark.glob("*/frames/*.bmp")))==5 and
+                  snapshot(partial_benchmark)==before and not rejected.stdout)
+            invoke(partial_benchmark,"--resume",count=1)
+            before=snapshot(partial_benchmark)
+            complete_benchmark=json.loads(invoke(partial_benchmark,"--benchmark",count=1).stdout)
+            check("completed one-work benchmark is admitted without rewriting",
+                  len(complete_benchmark["works"])==1 and snapshot(partial_benchmark)==before)
+            target=partial_benchmark/"01-vault-ignition/frames/frame-000006.bmp"
+            good=target.read_bytes();bad=bytearray(good);bad[-2]^=64;target.write_bytes(bad)
+            before=snapshot(partial_benchmark)
+            rejected=invoke(partial_benchmark,"--benchmark",count=1,success=False)
+            check("benchmark rejects retained pixel tampering without writes",
+                  snapshot(partial_benchmark)==before and not rejected.stdout)
+            target.write_bytes(good)
+            target=partial_benchmark/"campaign.json"
+            good=target.read_bytes();target.write_bytes(good+b"\n ")
+            before=snapshot(partial_benchmark)
+            rejected=invoke(partial_benchmark,"--benchmark",count=1,success=False)
+            check("benchmark rejects altered completion records without writes",
+                  snapshot(partial_benchmark)==before and not rejected.stdout)
+            target.write_bytes(good)
             before=snapshot(output)
             measured=json.loads(invoke(output,"--benchmark").stdout)
             check("CPU benchmark has three explicit trials and exact sequence witnesses",
                 measured["trials"]==3 and len(measured["works"])==20 and
                 all(len(w["canonical_replay_us"])==3 and len(w["output_and_receipt_sequence_sha256"])==64 for w in measured["works"]))
             check("CPU benchmark is read-only and includes all attempted trials",snapshot(output)==before and
-                  measured["total_pixel_operator_visit_bound"]==3*measured["pixel_operator_visit_bound_per_sweep"])
+                  measured["total_pixel_operator_visit_bound"]==3*measured["pixel_operator_visit_bound_per_sweep"] and
+                  measured["untimed_verification_pixel_operator_visit_bound"]==measured["pixel_operator_visit_bound_per_sweep"] and
+                  measured["command_pixel_operator_visit_bound"]==4*measured["pixel_operator_visit_bound_per_sweep"])
             curated=root/"curated"
             invoke(curated,edition=2)
             refined=json.loads((curated/"campaign.json").read_text())

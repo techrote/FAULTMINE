@@ -11,6 +11,8 @@ These additive research contracts do not admit new production defaults or revise
 - [`RAG_TEMPORAL_CORRUPTION_DYNAMICS.md`](RAG_TEMPORAL_CORRUPTION_DYNAMICS.md) — private fields, excitation, hysteresis, clocks and retained/working limits.
 - [`RAG_TEMPORAL_ANALYSIS.md`](RAG_TEMPORAL_ANALYSIS.md) — streaming full-frame temporal measurements and explicit unavailable history.
 - [`RAG_TEMPORAL_CORRUPTION_CURATION.md`](RAG_TEMPORAL_CORRUPTION_CURATION.md) — frozen edition 2 hypotheses, matched structural studies and negative visual evidence.
+- [`RAG_TEMPORAL_EXHIBITION.md`](RAG_TEMPORAL_EXHIBITION.md) — retained extended/photo scores, matched controls and independent verification.
+- [`OWNER_TEMPORAL_STUDIO.md`](OWNER_TEMPORAL_STUDIO.md) — exact native edit, Preview draft, analysis, save/reopen and export workflow.
 
 ## Authoritative documents
 

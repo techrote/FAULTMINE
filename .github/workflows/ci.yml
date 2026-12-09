@@ -55,9 +55,16 @@ jobs:
         run: |
           python3 -m pip install 'numpy>=2,<3' 'pillow>=11,<14'
           python3 tests/test_temporal_verifier.py --temporal build-portable/FAULTMINE-temporal --report artifacts/portable-temporal-verifier.json
+      - name: Qualify retained temporal continuations and photographic studies
+        run: |
+          python3 tests/test_temporal_exhibition.py --exhibition build-portable/FAULTMINE-temporal-exhibition \
+            --temporal build-portable/FAULTMINE-temporal --score build-portable/FAULTMINE-score \
+            --report artifacts/portable-temporal-exhibition.json
       - name: Generate matched temporal studies and exact replay
         if: matrix.mode == 'release'
         run: |
+          lscpu > artifacts/temporal-cpu-platform.txt
+          uname -a >> artifacts/temporal-cpu-platform.txt
           build-portable/FAULTMINE-temporal --out artifacts/temporal-studies --edition 2 | tee artifacts/temporal-generation.txt
           build-portable/FAULTMINE-temporal --out artifacts/temporal-studies --edition 2 --verify | tee artifacts/temporal-replay.txt
           build-portable/FAULTMINE-temporal --out artifacts/temporal-studies --edition 2 --benchmark > artifacts/temporal-cpu-benchmark.json
@@ -67,7 +74,14 @@ jobs:
           artifacts/structural-probe artifacts/structural-studies
           python3 tests/reference/package_temporal_corruption_structural_probe.py artifacts/structural-studies
           mkdir -p artifacts/tools
-          cp build-portable/FAULTMINE-temporal build-portable/FAULTMINE-score build-portable/FAULTMINE-explore artifacts/tools/
+          cp build-portable/FAULTMINE-temporal build-portable/FAULTMINE-temporal-exhibition build-portable/FAULTMINE-score build-portable/FAULTMINE-explore artifacts/tools/
+      - name: Generate extended temporal exhibition and exact replay
+        if: matrix.mode == 'release'
+        run: |
+          build-portable/FAULTMINE-temporal-exhibition --campaign artifacts/temporal-studies --photo docs/audits/temporal-corruption-002/sources/nasa-earthrise-as11-44-6550.bmp --out artifacts/temporal-exhibition --stop-after 5 | tee artifacts/exhibition-interruption.txt
+          build-portable/FAULTMINE-temporal-exhibition --campaign artifacts/temporal-studies --photo docs/audits/temporal-corruption-002/sources/nasa-earthrise-as11-44-6550.bmp --out artifacts/temporal-exhibition --resume | tee artifacts/exhibition-generation.txt
+          build-portable/FAULTMINE-temporal-exhibition --campaign artifacts/temporal-studies --photo docs/audits/temporal-corruption-002/sources/nasa-earthrise-as11-44-6550.bmp --out artifacts/temporal-exhibition --verify | tee artifacts/exhibition-replay.txt
+          python3 scripts/verify-temporal-exhibition.py artifacts/temporal-exhibition --campaign artifacts/temporal-studies --report artifacts/exhibition-independent-verification.json
       - name: Upload temporal study witnesses
         if: matrix.mode == 'release'
         uses: actions/upload-artifact@v4
@@ -79,9 +93,13 @@ jobs:
             artifacts/temporal-generation.txt
             artifacts/temporal-replay.txt
             artifacts/temporal-cpu-benchmark.json
+            artifacts/temporal-cpu-platform.txt
             artifacts/temporal-independent-verification.json
             artifacts/structural-studies
             artifacts/tools
+            artifacts/temporal-exhibition
+            artifacts/exhibition-*.txt
+            artifacts/exhibition-independent-verification.json
           if-no-files-found: error
           retention-days: 30
       - name: Upload portable qualification receipts
@@ -93,6 +111,7 @@ jobs:
             artifacts/portable-research-tools.json
             artifacts/portable-temporal-tools.json
             artifacts/portable-temporal-verifier.json
+            artifacts/portable-temporal-exhibition.json
             build-portable/Testing/Temporary/LastTest.log
           if-no-files-found: warn
           retention-days: 30
@@ -100,7 +119,7 @@ jobs:
   windows-msvc-x64:
     name: Windows x64 MSVC — compatibility and research gate
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
 
     steps:
       - name: Checkout
@@ -190,6 +209,16 @@ jobs:
           python tests/test_temporal_verifier.py --temporal build/Release/FAULTMINE-temporal.exe --report artifacts/temporal-verifier-Release.json
           if ($LASTEXITCODE -ne 0) { throw 'Independent temporal verifier regression failed' }
 
+      - name: Qualify exhibition workflows and shipped inventory verifier
+        shell: pwsh
+        run: |
+          foreach ($configuration in @('Debug', 'Release')) {
+            python tests/test_temporal_exhibition.py --exhibition "build/$configuration/FAULTMINE-temporal-exhibition.exe" --temporal "build/$configuration/FAULTMINE-temporal.exe" --score "build/$configuration/FAULTMINE-score.exe" --report "artifacts/temporal-exhibition-$configuration.json"
+            if ($LASTEXITCODE -ne 0) { throw "$configuration exhibition workflow qualification failed" }
+          }
+          .\tests\test_temporal_inventory.ps1 -ReportPath artifacts/temporal-inventory-tests.json
+          Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed | ConvertTo-Json | Set-Content artifacts/temporal-cpu-platform.json
+
       - name: Verify canonical render CLI Release
         shell: pwsh
         run: .\scripts\test-render-verify.ps1 -Configuration Release
@@ -255,6 +284,8 @@ jobs:
             artifacts/FAULTMINE-TEMPORAL-CORRUPTION-002-win64-review.zip
             artifacts/temporal-extracted-verification.json
             artifacts/temporal-verifier-Release.json
+            artifacts/exhibition-extracted-verification.json
+            artifacts/temporal-inventory-tests.json
           if-no-files-found: error
           retention-days: 30
 
@@ -269,6 +300,9 @@ jobs:
             artifacts/campaign-ui-*.txt
             artifacts/research-tools-*.json
             artifacts/temporal-tools-*.json
+            artifacts/temporal-exhibition-*.json
+            artifacts/temporal-inventory-tests.json
+            artifacts/temporal-native-*.bmp
           if-no-files-found: error
           retention-days: 30
 
@@ -284,6 +318,9 @@ jobs:
             artifacts/campaign-ui-*.txt
             artifacts/research-tools-*.json
             artifacts/temporal-tools-*.json
+            artifacts/temporal-exhibition-*.json
+            artifacts/temporal-inventory-tests.json
+            artifacts/temporal-native-*.bmp
             build/Testing/Temporary/LastTest.log
           if-no-files-found: ignore
           retention-days: 7

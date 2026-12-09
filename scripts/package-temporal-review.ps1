@@ -30,6 +30,28 @@ Invoke-Temporal @('--out',$temporal,'--edition','2','--benchmark') 'temporal-cpu
 if ($LASTEXITCODE -ne 0) { throw 'Independent temporal inspection failed.' }
 & python (Join-Path $repo 'scripts/temporal-contact-preview.py') $temporal --out "$package/temporal-previews"
 if ($LASTEXITCODE -ne 0) { throw 'Temporal exact-frame contact creation failed.' }
+$exhibition = Join-Path $package 'exhibition'
+$photoRelative = 'docs/audits/temporal-corruption-002/sources/nasa-earthrise-as11-44-6550.bmp'
+$photo = Join-Path $repo $photoRelative
+$exhibitionExe = Join-Path $package 'FAULTMINE-temporal-exhibition.exe'
+function Invoke-Exhibition([string[]]$Arguments, [string]$Receipt) {
+    & $exhibitionExe --campaign $temporal --photo $photo --out $exhibition @Arguments | Tee-Object -FilePath (Join-Path $qualification $Receipt)
+    if ($LASTEXITCODE -ne 0) { throw "Exhibition workflow failed: $Arguments" }
+}
+Invoke-Exhibition @('--stop-after','5') 'exhibition-interruption.txt'
+if ((Test-Path "$exhibition/exhibition.json") -or @(Get-ChildItem "$exhibition/01-vault-ignition-extended/frames" -Filter '*.receipt.json').Count -ne 5) {
+    throw 'Interrupted exhibition did not retain exactly five complete frames without a completion claim.'
+}
+Invoke-Exhibition @('--resume') 'exhibition-resume.txt'
+Invoke-Exhibition @('--verify') 'exhibition-replay.txt'
+& python (Join-Path $repo 'scripts/verify-temporal-exhibition.py') $exhibition --campaign $temporal --report "$qualification/exhibition-independent-verification.json"
+if ($LASTEXITCODE -ne 0) { throw 'Independent exhibition inspection failed.' }
+foreach ($work in @('02-vault-attrition-extended','05-photograph-ignition','07-photograph-reconstruction')) {
+    & python (Join-Path $repo 'scripts/temporal-motion-preview.py') "$exhibition/$work" --out "$package/motion-previews/$work.png" --fps 10
+    if ($LASTEXITCODE -ne 0) { throw "Lossless motion presentation roundtrip failed: $work" }
+}
+& python (Join-Path $repo 'scripts/curate-temporal-gallery.py') $package --selection (Join-Path $repo 'docs/audits/temporal-corruption-002/selection.json')
+if ($LASTEXITCODE -ne 0) { throw 'Curated exact-frame review desk failed.' }
 foreach ($file in @(Get-ChildItem (Join-Path $repo $OutputDir) -File | Where-Object { $_.Name -match '^temporal-tools-.*\.json$' })) {
     Copy-Item $file.FullName $qualification
 }
@@ -37,6 +59,14 @@ $audit = Join-Path $package 'docs/audits/temporal-corruption-002'
 New-Item -ItemType Directory -Force -Path $audit | Out-Null
 if (Test-Path (Join-Path $repo 'docs/audits/temporal-corruption-002')) {
     Copy-Item (Join-Path $repo 'docs/audits/temporal-corruption-002/*') $audit -Recurse -Force
+}
+foreach ($file in @(Get-ChildItem (Join-Path $repo $OutputDir) -File | Where-Object { $_.Name -match '^temporal-(exhibition-.*\.json|inventory-tests\.json|native-.*\.bmp|cpu-platform\.json)$' })) {
+    Copy-Item $file.FullName $qualification
+}
+$independent = Join-Path $package 'independent-verifiers'
+New-Item -ItemType Directory -Path $independent | Out-Null
+foreach ($name in @('verify-research-review.py','verify-temporal-review.py','verify-temporal-exhibition.py','verify-renaissance-foundry.py')) {
+    Copy-Item (Join-Path $repo "scripts/$name") $independent
 }
 [ordered]@{
     mission='TEMPORAL-CORRUPTION-RENAISSANCE-002'; disposition='Experimental/Draft/HOLD'
@@ -47,18 +77,19 @@ if (Test-Path (Join-Path $repo 'docs/audits/temporal-corruption-002')) {
     workflow_attempt=$env:GITHUB_RUN_ATTEMPT; canonical_authority='CPU'
     retained_history_contract='8 images and 64 MiB per operator; 256 MiB aggregate'
     new_working_set_contract='512 MiB including retained and working pixel buffers; explicit postprocessing bounds'
-    campaign_edition=2; physical_owner_acceptance=$false; production_admission=$false
+    campaign_edition=2; exhibition_version=1; exhibition_frames=1600
+    physical_owner_acceptance=$false; production_admission=$false
 } | ConvertTo-Json | Set-Content "$package/SOURCE-PROVENANCE.json" -Encoding utf8
 @'
 @echo off
 setlocal
 cd /d "%~dp0"
-start "" "temporal\OPEN-TEMPORAL-STUDIES.html"
+start "" "SELECTED-WORKS.html"
 start "" "FAULTMINE.exe"
-echo Open Score controls, then Open score and choose temporal\WORK\piece.fmscore.
-echo Use the Temporal compositions menu for a new structural and temporal stack.
+echo Open Score controls, then Open score and choose temporal\WORK\piece.fmscore or exhibition\WORK\piece.fmscore.
+echo Use Renaissance - Temporal corruption compositions for a new structural and temporal stack.
 echo Score controls expose exact frame, pause/step, analysis, contact strip and A/B.
-echo To edit a retained work, continue it as an editable draft and save a new bundle.
+echo After editing a key, choose Preview draft before analysis. Save personal work outside this evaluator folder.
 echo The HTML player is an offline review aid; the native CPU score remains authoritative.
 echo Experimental / Draft / HOLD. Physical owner review and admission remain open.
 '@ | Set-Content "$package/START-TEMPORAL.cmd" -Encoding ascii
@@ -69,6 +100,8 @@ cd /d "%~dp0"
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0VERIFY-INVENTORY.ps1"
 if errorlevel 1 goto failed
 FAULTMINE-temporal.exe --out temporal --edition 2 --verify
+if errorlevel 1 goto failed
+FAULTMINE-temporal-exhibition.exe --campaign temporal --photo docs\audits\temporal-corruption-002\sources\nasa-earthrise-as11-44-6550.bmp --out exhibition --verify
 if errorlevel 1 goto failed
 FAULTMINE-foundry.exe --out review --count 48 --frames 16 --verify
 if errorlevel 1 goto failed
@@ -86,23 +119,7 @@ echo Verification failed. Preserve the output for investigation.
 pause
 exit /b 1
 '@ | Set-Content "$package/VERIFY-TEMPORAL.cmd" -Encoding ascii
-@'
-$ErrorActionPreference = 'Stop'
-$root = $PSScriptRoot
-$manifest = Get-Content -LiteralPath (Join-Path $root 'PACKAGE-FILES.json') -Raw | ConvertFrom-Json
-$listed = @{}
-foreach ($entry in $manifest.files) {
-    if ($entry.path -notmatch '^[A-Za-z0-9_. /-]+$' -or $entry.path.StartsWith('/') -or $entry.path.Split('/') -contains '..' -or $listed.ContainsKey($entry.path)) { throw 'Invalid or duplicate package inventory path.' }
-    $path = Join-Path $root $entry.path
-    $file = Get-Item -LiteralPath $path
-    if ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Inventory does not admit linked files.' }
-    if ($file.Length -ne $entry.bytes -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $entry.sha256) { throw "Package file differs: $($entry.path)" }
-    $listed.Add($entry.path, $true)
-}
-$actual = @(Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object { $_.FullName -ne (Join-Path $root 'PACKAGE-FILES.json') })
-if ($actual.Count -ne $listed.Count) { throw 'Package contains missing or additional files.' }
-Write-Output "Read-only inventory verified: $($listed.Count) files."
-'@ | Set-Content "$package/VERIFY-INVENTORY.ps1" -Encoding utf8
+Copy-Item -LiteralPath (Join-Path $repo 'scripts/verify-temporal-inventory.ps1') -Destination "$package/VERIFY-INVENTORY.ps1"
 @'
 FAULTMINE — Temporal Corruption Renaissance 002
 Experimental / Draft / HOLD — exact-source Windows evaluation candidate
@@ -113,16 +130,26 @@ The normal v1 editor, project format, operators and historical148-item foundry
 remain available. The new operators require deliberate research selection.
 
 Ordinary creative workflow:
-1. Load an image, or open temporal/WORK/stack.fmproj with Ctrl+Shift+O.
-2. Choose a Temporal composition. Edit its clocks, masks, fault thresholds,
-   direction and recovery parameters in the ordinary typed operator controls.
-3. Open the Score controls. Open temporal/WORK/piece.fmscore for a retained work.
-   Pause, advance one exact tick, or seek; backward seeks honestly replay state.
-4. Continue a retained score as an editable draft. Replace an existing key or
-   append a later one, preserving the original score and its retained parents.
-5. Start temporal analysis, inspect full-range metrics and twelve exact contacts,
-   pin comparison A, and compare another tick. Missing history is explicit.
-6. Save a new complete score bundle, reopen it, seek and export exact frames.
+1. Open a retained work through Score [research] > Open authored score...
+   and select temporal/WORK/piece.fmscore or exhibition/WORK/piece.fmscore.
+   Play, pause, exact-step and scrub; backward seeks honestly replay state.
+2. Choose Edit draft (or Continue score as editable manual draft). The editor
+   selects the existing key at or immediately before the displayed frame.
+3. Edit a typed operator parameter and apply it, then choose Score [research]
+   > Replace existing key at current frame.
+4. Choose Score [research] > Preview draft. This reconstructs complete score
+   history and exposes Analyze/resume, Strip, Pin A and A/B. Stop/Esc pauses
+   analysis after a complete frame; Analyze/resume continues it exactly.
+5. Close playback to return to editing. Save draft as score... to a new file
+   in a personal folder OUTSIDE this inventoried evaluator directory.
+6. Reopen the saved .fmscore, seek and export an exact frame/sequence review
+   bundle. Original parent snapshots/proofs stay with their original scores.
+
+For a new composition, load an image or Generate normalized source, then use
+Renaissance [candidate] > Temporal corruption compositions [Draft/HOLD].
+Begin a 96-frame draft, seek exact ticks with the Timeline menu, capture morph
+or hold keys and explicit source/reset cues, then Preview draft before analysis.
+The full native walkthrough is in docs/OWNER_TEMPORAL_STUDIO.md.
 
 The initial stack project is editable, but it is not a frozen historical score
 frame. A sequence's .fmscore, source bank and retained trajectory are its replay
@@ -133,7 +160,8 @@ the work; D3D11 and the offline HTML pages present it.
 VERIFY-TEMPORAL.cmd checks the complete inventory and freshly replays all new
 studies plus preserved foundry and earlier campaign/score evidence without
 rewriting them. It requires only Windows components and the included binaries.
-The independent Python inspection receipts are already in qualification.
+The independent Python inspection receipts are already in qualification; their
+read-only source programs are included in independent-verifiers for inspection.
 All CPU benchmark trials are retained there; these timings are separate from
 GPU presentation or physical owner responsiveness measurements.
 
@@ -154,7 +182,7 @@ No merge, production-default promotion or release admission is implied.
 Copy-Item "$package/READ-ME-FIRST.txt" "$package/START-HERE.txt" -Force
 function Get-TemporalInventory([string]$Root) {
     $rootPath = (Get-Item $Root).FullName
-    @(Get-ChildItem -LiteralPath $rootPath -Recurse -File |
+    @(Get-ChildItem -LiteralPath $rootPath -Recurse -Force -File |
         Where-Object { $_.FullName -ne (Join-Path $rootPath 'PACKAGE-FILES.json') } |
         Sort-Object FullName | ForEach-Object {
             [ordered]@{ path=$_.FullName.Substring($rootPath.Length+1).Replace('\','/'); bytes=$_.Length; sha256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
@@ -181,7 +209,11 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Preserved148-item historical replay from temporal ZIP failed.' }
     & python (Join-Path $repo 'scripts/verify-temporal-review.py') "$extracted/temporal" --report (Join-Path $repo "$OutputDir/temporal-extracted-verification.json")
     if ($LASTEXITCODE -ne 0) { throw 'Independent fresh-extraction temporal verification failed.' }
-    Write-Output 'Freshly extracted temporal package: exact inventory, source/tree,1920 CPU frames and148 historical items verified.'
+    & "$extracted/FAULTMINE-temporal-exhibition.exe" --campaign "$extracted/temporal" --photo (Join-Path $extracted $photoRelative) --out "$extracted/exhibition" --verify
+    if ($LASTEXITCODE -ne 0) { throw 'Fresh temporal exhibition ZIP canonical replay failed.' }
+    & python (Join-Path $repo 'scripts/verify-temporal-exhibition.py') "$extracted/exhibition" --campaign "$extracted/temporal" --report (Join-Path $repo "$OutputDir/exhibition-extracted-verification.json")
+    if ($LASTEXITCODE -ne 0) { throw 'Independent fresh-extraction exhibition verification failed.' }
+    Write-Output 'Freshly extracted temporal package: exact inventory, source/tree,3520 CPU frames and148 historical items verified.'
 } finally {
     Remove-Item $check -Recurse -Force -ErrorAction SilentlyContinue
 }

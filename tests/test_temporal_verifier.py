@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import subprocess
 import sys
 import tempfile
@@ -41,6 +41,40 @@ def grey(values, alpha):
 
 
 def analytic_tests(module):
+    # The same path set must hash in UTF-8 byte order on Windows and POSIX.
+    # OPEN-SCORE.html versus campaign.json reproduces the actual case-fold bug;
+    # no case-colliding filenames are needed on case-insensitive filesystems.
+    names = ["OPEN-SCORE.html", "Z.txt", "a.txt", "frames/frame.bmp", "frames.json",
+             "nested/OPEN-SCORE.html", "nested/b.txt", "Å.txt"]
+    for pure_root in (PurePosixPath("/gallery"), PureWindowsPath("C:/gallery")):
+        paths = [pure_root / name for name in reversed(names)]
+        ordered = sorted(paths, key=lambda path: module.evidence_path_key(pure_root, path))
+        expect([path.relative_to(pure_root).as_posix() for path in ordered] == names,
+               "evidence path ordering is explicit relative UTF-8 components on either platform")
+    posix_root = PurePosixPath("/gallery")
+    expect([path.relative_to(posix_root).as_posix() for path in
+            sorted(posix_root / name for name in names)] == names,
+           "portable component ordering preserves historical POSIX evidence hashes")
+    windows_root = PureWindowsPath("C:/gallery")
+    expect([path.relative_to(windows_root).as_posix() for path in
+            sorted(windows_root / name for name in names)] != names,
+           "regression fixture distinguishes Windows native case-fold ordering")
+    import hashlib
+    with tempfile.TemporaryDirectory(prefix="faultmine-evidence-order-") as temporary:
+        root = Path(temporary)
+        expected = hashlib.sha256(b"FAULTMINE-TEMPORAL-EVIDENCE-v1\n")
+        total = 0
+        for name in names:
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            data = ("body/" + name).encode("utf-8")
+            path.write_bytes(data)
+            total += len(data)
+            expected.update(name.encode("utf-8") + b"\0" + str(len(data)).encode("ascii") +
+                            b"\0" + hashlib.sha256(data).hexdigest().encode("ascii") + b"\n")
+        evidence, _ = module.file_evidence(root)
+        expect(evidence == {"sha256": expected.hexdigest(), "file_count": len(names), "stored_bytes": total},
+               "real file evidence matches independently ordered byte manifest")
     spec = {"change_threshold": 8, "edge_threshold": 16, "recurrence_lag": 2, "phase_threshold": 8192}
     images = [grey([0, 0, 0], 10), grey([100, 0, 0], 20),
               grey([100, 100, 0], 20), grey([0, 0, 0], 10)]

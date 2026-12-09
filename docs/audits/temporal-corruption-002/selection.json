@@ -1,0 +1,250 @@
+{
+  "selection_version": 1,
+  "disposition": "Experimental / Draft / HOLD",
+  "status": "Frozen selection after actual edition2 and1600-frame exhibition review; fifteen selected works, four retained shorter lineage parents, controls and negative studies remain available.",
+  "metrics_are_not_aesthetic_fitness": true,
+  "works": [
+    {
+      "path": "temporal/01-vault-ignition",
+      "decision": "lineage parent",
+      "title": "Borrowed Addresses /96-tick parent",
+      "hero_tick": 43,
+      "reason": "Architectural order remains readable while local page fractures spread and recede.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "temporal/02-tidal-fracture",
+      "decision": "rejected",
+      "title": "Contour fracture / negative study",
+      "hero_tick": 43,
+      "reason": "Dense contour detail turns the faults into grain; the temporal mechanism is less legible than on architecture.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "temporal/03-terrace-fever",
+      "decision": "selected",
+      "title": "City with a Fever",
+      "hero_tick": 51,
+      "reason": "The terrace hierarchy survives an expanding local fracture, making damage and recovery easy to locate.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "temporal/04-woven-refractory",
+      "decision": "selected",
+      "title": "A Band of False Recall",
+      "hero_tick": 60,
+      "reason": "A broad directional band transports woven motifs and leaves a layered afterimage; the refined version avoids the earlier narrow seam.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "temporal/05-orchard-afterimage",
+      "decision": "reserve",
+      "title": "Afterimage Orchard",
+      "hero_tick": 43,
+      "reason": "Readable memory trails, but overlaps the architectural and spectral studies; retained as an alternative, not a primary selection.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "temporal/06-spectral-lesion",
+      "decision": "selected",
+      "title": "A Wound in the Spectrum",
+      "hero_tick": 51,
+      "reason": "A simple ring and cross expose a moving lesion and its recovery without camouflage from a busy source.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "temporal/07-vault-attrition",
+      "decision": "lineage parent",
+      "title": "Vault of Forgetting /96-tick parent",
+      "hero_tick": 43,
+      "reason": "Initial erosion reaches near darkness, then patch reconstruction, transported damage and renewed erosion. The complete 96-frame first-edition sequence was reviewed chronologically.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "temporal/08-ramp-reconstruction",
+      "decision": "selected",
+      "title": "Anatomy of a Repair",
+      "hero_tick": 60,
+      "reason": "A bounded annular failure becomes packet-like reconstruction, then returns exactly to the source on tick 95.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "temporal/09-terrace-relapse",
+      "decision": "lineage parent",
+      "title": "Raster / Relapse /96-tick parent",
+      "hero_tick": 60,
+      "reason": "Retained96-tick parent for matched comparison. Raster supplies the folds; the memory-disabled control restores the source, while this composition retains damage, delays reconstruction and fails to return at the same endpoint.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "temporal/10-woven-bitplanes",
+      "decision": "reserve",
+      "title": "Significance Weave",
+      "hero_tick": 51,
+      "reason": "Linear bitplane spacing now breaks the old source commensurability, but peak interference dominates the composition.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "temporal/11-spectral-memory-cut",
+      "decision": "control",
+      "title": "Memory carried across a source cut",
+      "hero_tick": 60,
+      "reason": "Matched source-cut control. The same cut and subsequent keys retain prior memory.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "temporal/12-spectral-memory-reset",
+      "decision": "control",
+      "title": "Memory reset at a source cut",
+      "hero_tick": 60,
+      "reason": "Matched reset control. Its source cut and subsequent keys match the carry case, with explicit reset as the difference.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "temporal/13-vault-fracture-morph",
+      "decision": "selected",
+      "title": "An Arch between Two Parents",
+      "hero_tick": 60,
+      "reason": "An ordered-parent morph moves between architectural/page fractures. Holds remain visible rather than being discarded as low diversity.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "temporal/14-city-repair-morph",
+      "decision": "selected",
+      "title": "Rooms Reconstructed",
+      "hero_tick": 60,
+      "reason": "Window islands survive amid voids and repairs, giving the morph a clear spatial hierarchy.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "temporal/15-spectral-bitplane-morph",
+      "decision": "selected",
+      "title": "Borrowed Significance",
+      "hero_tick": 51,
+      "reason": "A simple spectral source reveals significance bands and an expanding diamond-like rupture; the original woven version was mainly palette cycling.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "temporal/16-contour-relapse-morph",
+      "decision": "rejected",
+      "title": "Contour relapse / negative study",
+      "hero_tick": 51,
+      "reason": "The refined version remains repetitive contour texture. Reduced raster displacement did not make the memory process sufficiently legible.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "temporal/17-vault-excavation",
+      "decision": "selected",
+      "title": "Half an Address Space",
+      "hero_tick": 60,
+      "reason": "Coarse wrong-page carry affects the left arch while the right stays intact. A slower front is more useful here than maximum frame diversity.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "temporal/18-city-excavation",
+      "decision": "lineage parent",
+      "title": "Vacancy and Return /96-tick parent",
+      "hero_tick": 60,
+      "reason": "A retained excavation trajectory creates distinct vacancy, collapse and reconstruction episodes in a structured city.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "temporal/19-spectral-front-excavation",
+      "decision": "control",
+      "title": "A Front and Its Afterimage",
+      "hero_tick": 60,
+      "reason": "A deliberately simple advancing front validates direction and persistence. Useful as a readable mechanism control; less compelling as a standalone artwork.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "temporal/20-contour-excavation",
+      "decision": "reserve",
+      "title": "Contour field / bounded excavation",
+      "hero_tick": 60,
+      "reason": "The bounded ellipse improves structural survival, but fine contour texture still competes with the fault dynamics.",
+      "review_scope": "twelve-tick contacts; additional chronological/adjacent-frame review recorded in the selection trail"
+    },
+    {
+      "path": "exhibition/01-vault-ignition-extended",
+      "decision": "selected",
+      "title": "Borrowed Addresses",
+      "hero_tick": 104,
+      "reason": "The longer 192-tick score lets local fractures develop and recede while the architectural vault stays readable. Explicit keys are retimed; operator clocks remain unchanged.",
+      "review_scope": "twelve-tick contacts; photographic chronological and adjacent-frame scope is recorded in photographic-review.json"
+    },
+    {
+      "path": "exhibition/02-vault-attrition-extended",
+      "decision": "selected",
+      "title": "Vault of Forgetting",
+      "hero_tick": 121,
+      "reason": "Repeated erosion, near-black collapse and partial reconstruction evolve into dense final fragmentation. The endpoint deliberately remains damaged; this is not a complete recovery.",
+      "review_scope": "twelve-tick contacts; photographic chronological and adjacent-frame scope is recorded in photographic-review.json"
+    },
+    {
+      "path": "exhibition/03-terrace-relapse-extended",
+      "decision": "selected",
+      "title": "Raster / Relapse",
+      "hero_tick": 128,
+      "reason": "Raster geometry establishes the waves while memory adds structural extinction and delayed, incomplete rebuilding. The matched 96-tick memory-disabled control is retained separately.",
+      "review_scope": "twelve-tick contacts; photographic chronological and adjacent-frame scope is recorded in photographic-review.json"
+    },
+    {
+      "path": "exhibition/04-city-excavation-extended",
+      "decision": "selected",
+      "title": "Vacancy and Return",
+      "hero_tick": 104,
+      "reason": "A longer retained excavation trajectory develops multiple episodes of vacancy and partial return; city structure survives among missing blocks.",
+      "review_scope": "twelve-tick contacts; photographic chronological and adjacent-frame scope is recorded in photographic-review.json"
+    },
+    {
+      "path": "exhibition/05-photograph-ignition",
+      "decision": "selected",
+      "title": "Earthrise / Borrowed Pages",
+      "hero_tick": 86,
+      "reason": "Diamond-like displacement fronts interact with the Earth and horizon. The ending retains a thin fault outline rather than claiming complete recovery.",
+      "review_scope": "twelve-tick contacts; photographic chronological and adjacent-frame scope is recorded in photographic-review.json"
+    },
+    {
+      "path": "exhibition/06-photograph-attrition",
+      "decision": "selected",
+      "title": "Earthrise / Failure to Return",
+      "hero_tick": 99,
+      "reason": "Selected as a severe-loss counterpoint: sixteen exact black RGB frames give way to partial reconstruction, displaced Earth fragments and final erosion. Dense late texture remains a documented weakness.",
+      "review_scope": "twelve-tick contacts; photographic chronological and adjacent-frame scope is recorded in photographic-review.json"
+    },
+    {
+      "path": "exhibition/07-photograph-reconstruction",
+      "decision": "selected",
+      "title": "Earthrise / A Region Remembers",
+      "hero_tick": 115,
+      "reason": "An explicitly bounded region fails, reconstructs in packets and transports fragments; the final tick returns byte-exactly to the photographic source. The authored ellipse remains visibly part of the composition.",
+      "review_scope": "twelve-tick contacts; photographic chronological and adjacent-frame scope is recorded in photographic-review.json"
+    },
+    {
+      "path": "exhibition/08-photograph-bitplane-morph",
+      "decision": "reserve",
+      "title": "Earthrise / Significance experiment",
+      "hero_tick": 102,
+      "reason": "Triangular delamination is visible, but coloured surface speckle competes with it. The final integer bitmask interpolation jump remains unaltered and is documented as an authoring tradeoff.",
+      "review_scope": "twelve-tick contacts; photographic chronological and adjacent-frame scope is recorded in photographic-review.json"
+    },
+    {
+      "path": "exhibition/09-terrace-raster-control",
+      "decision": "control",
+      "title": "Raster without memory",
+      "hero_tick": 64,
+      "reason": "Same 96-tick source and keys as the original city relapse, with memory disabled. It preserves geometric motion and returns to the source, isolating the added persistence and incomplete repair.",
+      "review_scope": "twelve-tick contacts; photographic chronological and adjacent-frame scope is recorded in photographic-review.json"
+    },
+    {
+      "path": "exhibition/10-vault-neutral-control",
+      "decision": "control",
+      "title": "Vault without memory",
+      "hero_tick": 64,
+      "reason": "Disabling memory leaves one unchanged pixel identity across all 96 ticks. Motion, damage and drift are zero; damage-dependent persistence and recovery are unavailable, not fabricated zeros.",
+      "review_scope": "twelve-tick contacts; photographic chronological and adjacent-frame scope is recorded in photographic-review.json"
+    }
+  ],
+  "physical_playback_review": false,
+  "owner_artistic_acceptance": false
+}

@@ -662,6 +662,8 @@ bool intercept_score_message(const HWND window,const UINT message,const WPARAM w
     }
 }
 
+#include "temporal_capture_ui.inl"
+
 int run_score_ui_self_test(const HINSTANCE instance) {
     std::ofstream report("score-ui-self-test.txt",std::ios::trunc);
     MainWindow window{instance};
@@ -746,6 +748,8 @@ int run_score_ui_self_test(const HINSTANCE instance) {
         require(g_score_ui.show_comparison&&g_score_ui.comparison_a->frame==3U&&!window.renderer_.draw(window.session_.view_state()),"native A/B comparison did not present");
         SendMessageW(window.hwnd_,WM_COMMAND,kScoreContact,0U);
         require(g_score_ui.show_contact&&!g_score_ui.show_comparison&&g_score_ui.rendered->receipt->frame_identity==comparison_frame_identity&&!window.renderer_.draw(window.session_.view_state()),"native contact presentation changed the authoritative frame");
+        (void)capture_temporal_native_window(window,"contact",report);
+        require(g_score_ui.rendered->receipt->frame_identity==comparison_frame_identity,"native capture altered canonical score state");
         const auto analysis_text=score_analysis_json();
         const auto analysis_path=temporary/L"measurements-\u03bb.json";
         research::write_file(analysis_path,analysis_text,research::WriteMode::create);
@@ -855,6 +859,7 @@ int run_score_ui_self_test(const HINSTANCE instance) {
             require(g_score_draft.score()->keyframes[2U].genome==window.session_.genome(),"native Replace did not update the existing exact trajectory key");
         };
         edit_native_fracture();
+        (void)capture_temporal_native_window(window,"editable-draft",report);
         const auto manual_path=temporary/L"manual-\u03bb"/"edited.fmscore";
         save_score_draft_bundle(window,manual_path);
         const auto manual_identity=core::score_identity_hex(*g_score_draft.score());

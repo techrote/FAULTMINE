@@ -800,12 +800,20 @@ def verify_contact_assets(package, width, height, count):
             "Cover is not its declared canonical frame")
 
 
+def evidence_path_key(root, path):
+    # Path comparison is platform dependent: Windows case-folds components.
+    # Preserve historical POSIX component ordering (frames/ children before
+    # frames.json), with explicit case-sensitive UTF-8 bytes on every platform.
+    return tuple(part.encode("utf-8") for part in path.relative_to(root).parts)
+
+
 def file_evidence(root):
     import hashlib
     digest = hashlib.sha256(b"FAULTMINE-TEMPORAL-EVIDENCE-v1\n")
     total = 0
     snapshots = {}
-    files = sorted(path for path in root.rglob("*") if path.is_file())
+    files = sorted((path for path in root.rglob("*") if path.is_file()),
+                   key=lambda path: evidence_path_key(root, path))
     require(len(files) <= 10000, "Campaign exceeds 10000-file ceiling")
     for path in files:
         require(not path.is_symlink(), "Evidence file is a symlink")

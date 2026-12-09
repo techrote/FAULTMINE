@@ -308,6 +308,8 @@ int benchmark(const Options& o,const std::vector<Work>& works,const FaultRegistr
     std::string report="{\"format\":\"faultmine-temporal-cpu-benchmark\",\"version\":1,\"edition\":"+std::to_string(o.edition)
         +",\"canonical_authority\":\"CPU\",\"presentation_timing\":false,\"includes\":\"source validation, plan evaluation, operators, state transitions, canonical hashes and receipts; excludes file IO and descriptor analysis\",\"trials\":3,\"pixel_operator_visit_bound_per_sweep\":"
         +std::to_string(visit_bound)+",\"total_pixel_operator_visit_bound\":"+std::to_string(visit_bound*3U)
+        +",\"untimed_verification_pixel_operator_visit_bound\":"+std::to_string(visit_bound)
+        +",\"command_pixel_operator_visit_bound\":"+std::to_string(visit_bound*4U)
         +",\"peak_working_set_bound\":"+std::to_string(peak_bound)+",\"works\":[";
     for(std::size_t index=0U;index<works.size();++index) {
         const auto& w=works[index];std::array<U,3U> times{};std::string expected_sequence;
@@ -370,7 +372,6 @@ int run(const std::vector<fs::path>& args) {
             if(read_file(o.out/"campaign.plan.json",8U*1024U*1024U)!=plan) throw std::runtime_error("immutable campaign request changed");
             preflight_existing_sources(o.out,works,o.mode);
         }
-        if(o.benchmark)return benchmark(o,works,registry,pixel_visits,source_bytes+maximum_peak);
         std::unique_ptr<OutputLease> lease;
         if(o.mode!=WriteMode::verify)lease=std::make_unique<OutputLease>(o.out);
         write_file(o.out/"campaign.plan.json",plan,o.mode);
@@ -397,10 +398,13 @@ int run(const std::vector<fs::path>& args) {
             if(index)report+=',';
             report+=analyze_work(w,directory,o.mode,o.edition);
             const auto elapsed=std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now()-begin).count();
-            std::cout<<w.name<<" / "<<o.frames<<" frames / "<<elapsed<<" us including export+analysis / "<<w.memory.peak_bytes<<" peak cursor pixel bytes / "<<w.owned_peak<<" peak admitted work bytes / "<<score_identity_hex(w.score)<<'\n';
+            if(!o.benchmark) std::cout<<w.name<<" / "<<o.frames<<" frames / "<<elapsed<<" us including export+analysis / "<<w.memory.peak_bytes<<" peak cursor pixel bytes / "<<w.owned_peak<<" peak admitted work bytes / "<<score_identity_hex(w.score)<<'\n';
         }
         write_file(o.out/"campaign.json",report+"]}\n",o.mode);
         write_file(o.out/"OPEN-TEMPORAL-STUDIES.html",gallery(works),o.mode);
+        // Benchmark admission verifies every retained byte and completion record before
+        // timing fresh CPU trials. Its forced verify mode cannot repair partial output.
+        if(o.benchmark)return benchmark(o,works,registry,pixel_visits,source_bytes+maximum_peak);
         const auto elapsed=std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-started).count();
         std::cout<<(o.mode==WriteMode::verify?"verified ":"completed ")<<works.size()<<" studies / "<<o.frames*works.size()<<" canonical frames / "<<elapsed<<" ms\n";
         return 0;

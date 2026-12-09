@@ -1,0 +1,63 @@
+{
+  "scope": "Observed before volatile executor reset; complete campaigns are reproducible from the retained source and pinned canonical photograph. New hosted source-matched verification is required for the delivery head.",
+  "generation": {
+    "works": 10,
+    "frames": 1600,
+    "milliseconds": 50858
+  },
+  "independent": {
+    "passed": true,
+    "frames": 1600,
+    "metrics_per_frame": 13,
+    "all_metrics_recomputed": true,
+    "full_resolution_metric_pixel_frames": 157286400,
+    "normalized_image_pixel_visits": 171442176,
+    "evidence_sha256": "ba8c38a1b87eedf7438c9c0c8755687be2c3bd80b4e5e272a29047881dc19324",
+    "file_count": 3380,
+    "stored_bytes": 689836012,
+    "seconds": 34.154192
+  },
+  "fresh_cpu_replay": {
+    "passed": true,
+    "frames": 1600,
+    "milliseconds": 59807
+  },
+  "parent_focused_tests": {
+    "passed": true,
+    "checks": 65,
+    "commands": 30,
+    "seconds": 13.203449
+  },
+  "admitted_resources": {
+    "pixel_operator_visits": 251658240,
+    "output_bytes": 715946516,
+    "peak_working_set_bound": 38705153
+  },
+  "lossless_presentations": [
+    {
+      "work": "02-vault-attrition-extended",
+      "frames": 192,
+      "canonical_pixel_roundtrips": 192,
+      "fps": 10,
+      "bytes": 10362587,
+      "sha256": "e289305e8c44d347f147969ddd486798287468226514cb4793ee7b2fe2809b5c"
+    },
+    {
+      "work": "05-photograph-ignition",
+      "frames": 160,
+      "canonical_pixel_roundtrips": 160,
+      "fps": 10,
+      "bytes": 20304976,
+      "sha256": "f2e506839724365f52f16df9287037bda451a54a13248a4aa797d86b77236080"
+    },
+    {
+      "work": "07-photograph-reconstruction",
+      "frames": 160,
+      "canonical_pixel_roundtrips": 160,
+      "fps": 10,
+      "bytes": 16221299,
+      "sha256": "f1e3a42c8c564c03229bd3341c7f5987f76db8a93b111c06a62df6b0258d3fea"
+    }
+  ],
+  "physical_playback_or_owner_acceptance": false
+}
