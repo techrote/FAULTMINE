@@ -83,6 +83,7 @@ add_library(faultmine_core STATIC
     src/core/starter_operators.cpp
     src/core/temporal.cpp
     src/core/temporal_analysis.cpp
+    src/core/temporal_corruption_curation.cpp
     src/core/temporal_corruption_recipes.cpp
     src/core/temporal_corruption_sources.cpp
     src/core/temporal_corruption_structural.cpp
@@ -127,7 +128,7 @@ faultmine_project_defaults(faultmine_research_io)
 
 
 if(BUILD_TESTING)
-    foreach(suite IN ITEMS temporal_analysis temporal_corruption_structural temporal_corruption_temporal)
+    foreach(suite IN ITEMS temporal_analysis temporal_corruption_structural temporal_corruption_temporal temporal_corruption_curation)
         add_executable(faultmine_${suite}_tests tests/${suite}_tests.cpp)
         target_link_libraries(faultmine_${suite}_tests PRIVATE faultmine_core faultmine_session)
         faultmine_project_defaults(faultmine_${suite}_tests)

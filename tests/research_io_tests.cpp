@@ -1,5 +1,7 @@
 #include "faultmine/research_io.hpp"
 #include "faultmine/fault_catalogue.hpp"
+#include "faultmine/score_review.hpp"
+#include "faultmine/temporal.hpp"
 #include "tools/foundry_io.hpp"
 #include <array>
 #include <chrono>
@@ -60,6 +62,16 @@ void files_and_bundle(const fs::path& directory) {
     fs::create_directory(directory/"interrupted.part");
     rejects([&] { research::write_file(directory/"interrupted","x",research::WriteMode::create); }, "partial writer reservation is not silently removed");
     expect(!fs::exists(directory/"interrupted"), "partial writer does not publish a final file");
+    const auto original_directory=directory/"commit-failure";
+    fs::create_directory(original_directory);
+    research::write_file(original_directory/"keep","untouched",research::WriteMode::create);
+    rejects([&]{research::replace_checkpoint(original_directory,"new payload");}, "commit failure after a complete temporary write is reported");
+    expect(fs::is_directory(original_directory)&&research::read_file(original_directory/"keep",32U)=="untouched",
+        "failed checkpoint commit preserves original directory and unrelated contents");
+    auto failed_temporary=original_directory; failed_temporary += ".part";
+    expect(!fs::exists(failed_temporary), "caught commit failure cleans only its owned temporary payload and empty reservation");
+    expect(fs::is_directory(directory/"interrupted.part"), "unowned pre-existing stale reservation is still untouched");
+
 
     const auto image = fixture(); const auto registry = core::make_default_fault_registry();
     core::Score score; score.frame_count=3U;
@@ -89,11 +101,105 @@ void files_and_bundle(const fs::path& directory) {
     rejects([&] { (void)research::load_score_bundle(score_path,registry); }, "source bank cannot redirect through a directory symlink");
 #endif
 }
+
+void manual_origins(const fs::path& directory) {
+    const auto registry = core::make_default_fault_registry(); const auto image = fixture();
+    const std::array sources{image};
+    core::Genome first; first.root_seed = {7U};
+    core::OperatorInstance feedback; feedback.type_id = core::kFaultFeedbackBlend; feedback.instance_id = {2U,3U};
+    feedback.parameters["amount_256"] = std::uint64_t{0U}; first.operators.push_back(feedback);
+    auto second = first; second.operators[0U].parameters["amount_256"] = std::uint64_t{256U};
+    core::ScoreTrajectoryLayout layout; layout.frame_count = 3U; layout.keyframe_frames = {0U,2U};
+    core::ScoreTrajectoryScene scene; scene.sources = {{core::source_identity_hex(image),image.width,image.height}};
+    auto derived = core::make_morph_score_trajectory(first,second,registry.schema_registry(),{},layout,scene);
+    if(!derived.ok()) throw std::runtime_error("manual origin fixture trajectory failed");
+    const auto original_path = directory/"original.fmscore";
+    research::save_score_bundle(original_path,*derived.score,sources,registry,research::WriteMode::create,&*derived.derivation);
+    const auto original_score_bytes = research::read_file(original_path,core::kMaximumScoreJsonBytes);
+    const auto original_proof_bytes = research::read_file(research::score_trajectory_path(original_path),core::kMaximumScoreTrajectoryJsonBytes);
+    research::ManualScoreOrigin origin; origin.ordered_ancestors.push_back({*derived.score,*derived.derivation});
+    auto child = *derived.score; child.keyframes.back().genome.operators[0U].parameters["amount_256"] = std::uint64_t{128U};
+    const auto child_path = directory/fs::path{u8"edited-色.fmscore"};
+    expect(!research::validate_manual_score_origin(child,origin,registry), "manual child retains a valid exact typed ancestor");
+    research::save_score_bundle(child_path,child,sources,registry,research::WriteMode::create,nullptr,&origin);
+    const auto loaded = research::load_score_bundle(child_path,registry);
+    expect(loaded.manual_origin && !loaded.trajectory && loaded.manual_origin->ordered_ancestors.size()==1U &&
+        loaded.manual_origin->ordered_ancestors.front().trajectory.has_value(), "edited child has manual origin while original typed proof stays attached only to its parent");
+    expect(research::serialize_manual_score_origin(child,*loaded.manual_origin)==research::serialize_manual_score_origin(child,origin), "manual origin roundtrip retains ordered identities");
+    expect(research::read_file(original_path,core::kMaximumScoreJsonBytes)==original_score_bytes &&
+        research::read_file(research::score_trajectory_path(original_path),core::kMaximumScoreTrajectoryJsonBytes)==original_proof_bytes, "manual save never rewrites original score or trajectory");
+    research::save_score_bundle(child_path,child,sources,registry,research::WriteMode::verify,nullptr,&origin);
+    const auto receipt_path = research::manual_score_origin_path(child_path), parent_path = research::manual_score_parent_path(child_path,0U);
+    const auto receipt = research::read_file(receipt_path,16384U), parent = research::read_file(parent_path,core::kMaximumScoreJsonBytes);
+    const auto proof_path = research::score_trajectory_path(parent_path);
+    const auto proof = research::read_file(proof_path,core::kMaximumScoreTrajectoryJsonBytes);
+    research::replace_checkpoint(receipt_path,receipt+" ");
+    rejects([&]{ (void)research::load_score_bundle(child_path,registry); }, "altered manual receipt is rejected");
+    research::replace_checkpoint(receipt_path,receipt);
+    auto changed_parent = *derived.score; changed_parent.frame_count = 4U;
+    research::replace_checkpoint(parent_path,core::serialize_canonical_score(changed_parent));
+    rejects([&]{ (void)research::load_score_bundle(child_path,registry); }, "changed parent cannot retain original binding or typed proof");
+    research::replace_checkpoint(parent_path,parent);
+    research::replace_checkpoint(proof_path,proof+" ");
+    rejects([&]{ (void)research::load_score_bundle(child_path,registry); }, "altered parent trajectory bytes are rejected");
+    research::replace_checkpoint(proof_path,proof);
+    research::replace_checkpoint(receipt_path,"{\"parent_file\":\"../../outside.fmscore\"}\n");
+    rejects([&]{ (void)research::load_score_bundle(child_path,registry); }, "receipt cannot redirect through an injected path");
+    research::replace_checkpoint(receipt_path,receipt);
+    fs::rename(parent_path,directory/"missing-parent");
+    rejects([&]{ (void)research::load_score_bundle(child_path,registry); }, "missing manual parent is explicit");
+    fs::rename(directory/"missing-parent",parent_path);
+    research::replace_checkpoint(parent_path,std::string(core::kMaximumScoreJsonBytes+1U,'x'));
+    rejects([&]{ (void)research::load_score_bundle(child_path,registry); }, "oversized manual parent is rejected before parsing");
+    research::replace_checkpoint(parent_path,parent);
+#ifndef _WIN32
+    fs::rename(parent_path,directory/"real-parent");
+    fs::create_symlink(directory/"real-parent",parent_path);
+    rejects([&]{ (void)research::load_score_bundle(child_path,registry); }, "manual parent snapshot never follows a symlink");
+    fs::remove(parent_path); fs::rename(directory/"real-parent",parent_path);
+#endif
+    auto duplicate = origin; duplicate.ordered_ancestors.push_back(origin.ordered_ancestors.front());
+    expect(research::validate_manual_score_origin(child,duplicate,registry).has_value(), "duplicate manual ancestors rejected");
+    auto cyclic = origin; cyclic.ordered_ancestors.push_back({child,std::nullopt});
+    expect(research::validate_manual_score_origin(child,cyclic,registry).has_value(), "manual history cannot cycle back to its child");
+    auto too_many = origin; too_many.ordered_ancestors.resize(9U,origin.ordered_ancestors.front());
+    expect(research::validate_manual_score_origin(child,too_many,registry).has_value(), "ninth ancestor is rejected");
+    auto changed_source_child = child; changed_source_child.sources[0U].identity = std::string(64U,'0');
+    expect(research::validate_manual_score_origin(changed_source_child,origin,registry).has_value(), "manual fork cannot discard or relabel parent source identity");
+    rejects([&]{research::save_score_bundle(directory/"invalid.fmscore",child,sources,registry,research::WriteMode::create,nullptr,&cyclic);}, "cyclic history cannot publish child");
+    expect(!fs::exists(directory/"invalid.fmscore"), "invalid manual save leaves no discoverable child");
+    rejects([&]{research::save_score_bundle(child_path,child,sources,registry,research::WriteMode::verify);}, "verification cannot silently omit existing manual lineage");
+    fs::remove(child_path); fs::remove(receipt_path);
+    research::save_score_bundle(child_path,child,sources,registry,research::WriteMode::resume,nullptr,&origin);
+    expect(research::load_score_bundle(child_path,registry).manual_origin.has_value(), "interrupted parent-first publication resumes exactly");
+    research::ManualScoreOrigin chain = origin;
+    for(std::uint64_t value=1U;value<8U;++value) {
+        auto ancestor = *derived.score; ancestor.keyframes.back().genome.operators[0U].parameters["amount_256"]=value;
+        chain.ordered_ancestors.push_back({std::move(ancestor),std::nullopt});
+    }
+    auto eighth_child = *derived.score; eighth_child.keyframes.back().genome.operators[0U].parameters["amount_256"]=std::uint64_t{8U};
+    const auto chain_path=directory/"eight.fmscore";
+    research::save_score_bundle(chain_path,eighth_child,sources,registry,research::WriteMode::create,nullptr,&chain);
+    expect(research::load_score_bundle(chain_path,registry).manual_origin->ordered_ancestors.size()==8U, "complete eight-ancestor chain reopens");
+    research::write_file(research::manual_score_parent_path(chain_path,8U),parent,research::WriteMode::create);
+    rejects([&]{(void)research::load_score_bundle(chain_path,registry);}, "extra ninth parent on disk is rejected");
+    fs::remove(research::manual_score_parent_path(chain_path,8U));
+    research::ScoreReviewRequest request; request.directory=directory/"review"; request.frame_begin=0U; request.frame_end_exclusive=3U; request.manual_origin=&origin;
+    expect(research::export_score_review(child,sources,registry,request).ok(), "manual score exact sequence export includes origin");
+    request.mode=research::WriteMode::verify;
+    expect(research::export_score_review(child,sources,registry,request).ok(), "manual sequence verification rechecks parent receipts and canonical pixels");
+    expect(research::load_score_bundle(request.directory/"piece.fmscore",registry).manual_origin.has_value(), "manual sequence is reopenable with durable ancestry");
+    request.manual_origin=nullptr;
+    expect(!research::export_score_review(child,sources,registry,request).ok(), "export verification rejects omitted manual history");
+    const auto relocated=directory.parent_path()/fs::path{u8"relocated-色"};
+    fs::copy(directory,relocated,fs::copy_options::recursive);
+    expect(research::load_score_bundle(relocated/child_path.filename(),registry).manual_origin.has_value(), "manual history and exact sources survive relocation");
+}
 }
 int main() {
     const auto nonce=std::chrono::steady_clock::now().time_since_epoch().count();
     const auto directory=fs::temp_directory_path()/("faultmine-research-io-"+std::to_string(nonce));
-    try { fs::create_directory(directory); bmp_contract(); files_and_bundle(directory); }
+    try { fs::create_directory(directory); bmp_contract(); files_and_bundle(directory); manual_origins(directory/"manual"); }
     catch (const std::exception& error) { ++failures; std::cerr<<error.what()<<'\n'; }
     std::error_code ignored; fs::remove_all(directory,ignored);
     if(failures==0) std::cout<<"Research bundle, collision, alpha and identity contracts passed\n";

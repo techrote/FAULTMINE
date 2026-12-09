@@ -1,14 +1,21 @@
 #include "faultmine/research_io.hpp"
 
+#include <algorithm>
 #include <array>
 #include <fstream>
 #include <limits>
+#include <memory>
+#include <cerrno>
 #include <set>
 #include <stdexcept>
 #include <utility>
 
 #ifdef _WIN32
 #include <windows.h>
+#else
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #endif
 
 namespace faultmine::research {
@@ -29,15 +36,92 @@ std::uint32_t get32(const std::string_view bytes, const std::size_t offset) {
 void reject_link(const fs::path& path) {
     if (fs::is_symlink(fs::symlink_status(path))) throw std::runtime_error("research bundle does not follow symbolic links: " + path_utf8(path));
 }
-fs::path write_temporary(const fs::path& temporary, const std::string_view bytes) {
-    reject_link(temporary);
-    if (!fs::create_directory(temporary)) throw std::runtime_error("active writer or incomplete temporary directory; inspect before retrying: " + path_utf8(temporary));
-    const auto payload = temporary / "bytes";
-    std::ofstream file(payload, std::ios::binary);
-    if (!file) throw std::runtime_error("cannot create research output: " + path_utf8(payload));
-    file.write(bytes.data(), static_cast<std::streamsize>(bytes.size())); file.close();
-    if (!file) throw std::runtime_error("research output write did not complete: " + path_utf8(temporary));
-    return payload;
+struct TemporaryIdentity {
+    std::uint64_t device{}, file{};
+    bool valid{};
+    bool operator==(const TemporaryIdentity&) const = default;
+};
+#ifdef _WIN32
+TemporaryIdentity temporary_identity(const HANDLE handle) noexcept {
+    BY_HANDLE_FILE_INFORMATION info{};
+    if(!GetFileInformationByHandle(handle,&info)||(info.dwFileAttributes&FILE_ATTRIBUTE_REPARSE_POINT)!=0U) return {};
+    return {info.dwVolumeSerialNumber,(static_cast<std::uint64_t>(info.nFileIndexHigh)<<32U)|info.nFileIndexLow,true};
+}
+TemporaryIdentity temporary_identity(const fs::path& path) noexcept {
+    const auto handle=CreateFileW(path.c_str(),FILE_READ_ATTRIBUTES,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,nullptr,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
+    if(handle==INVALID_HANDLE_VALUE) return {};
+    const auto identity=temporary_identity(handle); CloseHandle(handle); return identity;
+}
+#else
+TemporaryIdentity temporary_identity(const int descriptor) noexcept {
+    struct stat status{};
+    if(::fstat(descriptor,&status)!=0) return {};
+    return {static_cast<std::uint64_t>(status.st_dev),static_cast<std::uint64_t>(status.st_ino),true};
+}
+TemporaryIdentity temporary_identity(const fs::path& path) noexcept {
+    struct stat status{};
+    if(::lstat(path.c_str(),&status)!=0||S_ISLNK(status.st_mode)) return {};
+    return {static_cast<std::uint64_t>(status.st_dev),static_cast<std::uint64_t>(status.st_ino),true};
+}
+#endif
+struct OwnedTemporary {
+    fs::path directory,payload;
+    TemporaryIdentity directory_identity,payload_identity;
+    bool owns_directory{},owns_payload{};
+    explicit OwnedTemporary(fs::path path):directory(std::move(path)),payload(directory/"bytes") {}
+    ~OwnedTemporary() {
+        // Never recurse into a reservation or remove an unrelated injected
+        // entry. Identity checks protect a replaced path; remove(directory)
+        // succeeds only when it is still our directory and now empty.
+        if(!owns_directory||!directory_identity.valid||temporary_identity(directory)!=directory_identity) return;
+        std::error_code ignored;
+        if(owns_payload&&payload_identity.valid&&temporary_identity(payload)==payload_identity) fs::remove(payload,ignored);
+        if(temporary_identity(directory)==directory_identity) fs::remove(directory,ignored);
+    }
+    OwnedTemporary(const OwnedTemporary&)=delete;
+    OwnedTemporary& operator=(const OwnedTemporary&)=delete;
+};
+std::unique_ptr<OwnedTemporary> write_temporary(const fs::path& path,const std::string_view bytes) {
+    auto temporary=std::make_unique<OwnedTemporary>(path);
+    reject_link(path);
+    if(!fs::create_directory(path)) throw std::runtime_error("active writer or incomplete temporary directory; inspect before retrying: "+path_utf8(path));
+    temporary->owns_directory=true; temporary->directory_identity=temporary_identity(path);
+    if(!temporary->directory_identity.valid) throw std::runtime_error("could not identify owned temporary directory");
+#ifdef _WIN32
+    auto handle=CreateFileW(temporary->payload.c_str(),GENERIC_WRITE|FILE_READ_ATTRIBUTES,0U,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
+    if(handle==INVALID_HANDLE_VALUE) throw std::runtime_error("cannot exclusively create research temporary payload");
+    temporary->owns_payload=true; temporary->payload_identity=temporary_identity(handle);
+    try {
+        if(!temporary->payload_identity.valid) throw std::runtime_error("could not identify owned temporary payload");
+        std::size_t offset{};
+        while(offset<bytes.size()) {
+            const auto amount=static_cast<DWORD>(std::min<std::size_t>(bytes.size()-offset,std::numeric_limits<DWORD>::max()));
+            DWORD written{};
+            if(!WriteFile(handle,bytes.data()+offset,amount,&written,nullptr)||written==0U) throw std::runtime_error("research output write did not complete: "+path_utf8(path));
+            offset+=written;
+        }
+        const auto closed=CloseHandle(handle); handle=INVALID_HANDLE_VALUE;
+        if(!closed) throw std::runtime_error("research temporary payload close failed");
+    } catch(...) { if(handle!=INVALID_HANDLE_VALUE) CloseHandle(handle); throw; }
+#else
+    auto descriptor=::open(temporary->payload.c_str(),O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW,0666);
+    if(descriptor<0) throw std::runtime_error("cannot exclusively create research temporary payload");
+    temporary->owns_payload=true; temporary->payload_identity=temporary_identity(descriptor);
+    try {
+        if(!temporary->payload_identity.valid) throw std::runtime_error("could not identify owned temporary payload");
+        std::size_t offset{};
+        while(offset<bytes.size()) {
+            const auto amount=std::min<std::size_t>(bytes.size()-offset,static_cast<std::size_t>(std::numeric_limits<ssize_t>::max()));
+            const auto written=::write(descriptor,bytes.data()+offset,amount);
+            if(written<0&&errno==EINTR) continue;
+            if(written<=0) throw std::runtime_error("research output write did not complete: "+path_utf8(path));
+            offset+=static_cast<std::size_t>(written);
+        }
+        const auto closed=::close(descriptor); descriptor=-1;
+        if(closed!=0) throw std::runtime_error("research temporary payload close failed");
+    } catch(...) { if(descriptor>=0) ::close(descriptor); throw; }
+#endif
+    return temporary;
 }
 void parent_directory(const fs::path& path) {
     if (!path.parent_path().empty()) fs::create_directories(path.parent_path());
@@ -108,32 +192,168 @@ void write_file(const fs::path& path, const std::string_view bytes, const WriteM
     }
     if (mode == WriteMode::verify) throw std::runtime_error("missing research verification file: " + path_utf8(path));
     parent_directory(path); auto temporary = path; temporary += ".part";
-    const auto payload = write_temporary(temporary, bytes);
+    const auto owned = write_temporary(temporary, bytes);
 #ifdef _WIN32
-    if (!MoveFileExW(payload.c_str(), path.c_str(), MOVEFILE_WRITE_THROUGH)) throw std::runtime_error("research output commit failed without overwrite: " + path_utf8(path));
+    if (!MoveFileExW(owned->payload.c_str(), path.c_str(), MOVEFILE_WRITE_THROUGH)) throw std::runtime_error("research output commit failed without overwrite: " + path_utf8(path));
 #else
     // link() publishes a complete file atomically and refuses a racing writer.
-    fs::create_hard_link(payload, path); fs::remove(payload);
+    fs::create_hard_link(owned->payload, path);
 #endif
-    fs::remove(temporary);
 }
+
 
 void replace_checkpoint(const fs::path& path, const std::string_view bytes) {
     reject_link(path); parent_directory(path); auto temporary = path; temporary += ".part";
-    const auto payload = write_temporary(temporary, bytes);
+    const auto owned = write_temporary(temporary, bytes);
 #ifdef _WIN32
-    if (!MoveFileExW(payload.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) throw std::runtime_error("checkpoint replacement failed: " + path_utf8(path));
+    if (!MoveFileExW(owned->payload.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) throw std::runtime_error("checkpoint replacement failed: " + path_utf8(path));
 #else
-    fs::rename(payload, path);
+    fs::rename(owned->payload, path);
 #endif
-    fs::remove(temporary);
 }
+
 
 fs::path score_trajectory_path(const fs::path& score_path) {
     auto result=score_path;
     result.replace_extension(".trajectory.json");
     return result;
 }
+
+fs::path manual_score_origin_path(const fs::path& score_path) {
+    auto result = score_path; result.replace_extension(".manual-origin.json"); return result;
+}
+fs::path manual_score_parent_path(const fs::path& score_path, const std::size_t index) {
+    // Index8 is probed only to reject an oversized/orphan chain.
+    if(index > kMaximumManualScoreAncestors) throw std::runtime_error("manual score ancestor index exceeds its fixed bound");
+    auto result = score_path; result.replace_extension(".manual-parent-" + std::to_string(index) + ".fmscore"); return result;
+}
+std::optional<std::string> validate_manual_score_origin(const core::Score& child,
+    const ManualScoreOrigin& origin, const core::FaultRegistry& registry) {
+    if(const auto error = core::validate_score(child, registry.schema_registry())) return error->path + ": " + error->message;
+    if(origin.ordered_ancestors.empty() || origin.ordered_ancestors.size() > kMaximumManualScoreAncestors) return "manual score history requires one through eight ordered ancestors";
+    std::set<std::string> identities{core::score_identity_hex(child)};
+    std::size_t bytes{};
+    const core::Score* previous = nullptr;
+    for(const auto& ancestor : origin.ordered_ancestors) {
+        if(const auto error = core::validate_score(ancestor.score, registry.schema_registry())) return error->path + ": " + error->message;
+        if(!identities.insert(core::score_identity_hex(ancestor.score)).second) return "manual score history repeats an identity or cycles back to its child";
+        if(previous && (previous->sources.size() > ancestor.score.sources.size() ||
+            !std::equal(previous->sources.begin(), previous->sources.end(), ancestor.score.sources.begin()))) return "manual continuation lost or reordered an ancestor's identified source bank";
+        const auto score_bytes = core::serialize_canonical_score(ancestor.score).size();
+        if(score_bytes > kMaximumManualScoreOriginBytes - bytes) return "manual score history exceeds its 16 MiB document/proof ceiling";
+        bytes += score_bytes;
+        if(ancestor.trajectory) {
+            if(const auto error = core::validate_score_trajectory(ancestor.score, *ancestor.trajectory, registry.schema_registry())) return error->path + ": " + error->message;
+            const auto proof_bytes = core::serialize_canonical_score_trajectory(*ancestor.trajectory).size();
+            if(proof_bytes > kMaximumManualScoreOriginBytes - bytes) return "manual score history exceeds its 16 MiB document/proof ceiling";
+            bytes += proof_bytes;
+        }
+        previous = &ancestor.score;
+    }
+    if(previous->sources.size() > child.sources.size() || !std::equal(previous->sources.begin(), previous->sources.end(), child.sources.begin())) return "manual child does not retain its parent's exact source bank";
+    return std::nullopt;
+}
+std::string serialize_manual_score_origin(const core::Score& child, const ManualScoreOrigin& origin) {
+    if(origin.ordered_ancestors.empty() || origin.ordered_ancestors.size() > kMaximumManualScoreAncestors) throw std::runtime_error("manual score history count is outside its bound");
+    std::string text = "{\"format\":\"faultmine-manual-score-origin\",\"version\":1,\"child_score_identity\":\"" + core::score_identity_hex(child) + "\",\"ordered_ancestors\":[";
+    for(std::size_t index = 0U; index < origin.ordered_ancestors.size(); ++index) {
+        if(index) text += ',';
+        const auto& ancestor = origin.ordered_ancestors[index];
+        text += "{\"index\":" + std::to_string(index) + ",\"score_identity\":\"" + core::score_identity_hex(ancestor.score) + "\",\"trajectory_identity\":";
+        text += ancestor.trajectory ? "\"" + core::score_trajectory_identity_hex(*ancestor.trajectory) + "\"}" : "null}";
+    }
+    text += "]}\n"; return text;
+}
+std::size_t manual_score_origin_payload_bytes(const core::Score& child, const ManualScoreOrigin& origin) {
+    if(origin.ordered_ancestors.size() > kMaximumManualScoreAncestors) throw std::runtime_error("manual score history count is outside its bound");
+    auto bytes = serialize_manual_score_origin(child, origin).size();
+    for(const auto& ancestor : origin.ordered_ancestors) {
+        bytes += core::serialize_canonical_score(ancestor.score).size();
+        if(ancestor.trajectory) bytes += core::serialize_canonical_score_trajectory(*ancestor.trajectory).size();
+    }
+    return bytes;
+}
+namespace {
+bool manual_entry_exists(const fs::path& path) { return fs::symlink_status(path).type() != fs::file_type::not_found; }
+bool has_manual_companions(const fs::path& score_path) {
+    if(manual_entry_exists(manual_score_origin_path(score_path))) return true;
+    for(std::size_t index = 0U; index <= kMaximumManualScoreAncestors; ++index) {
+        const auto parent = manual_score_parent_path(score_path, index);
+        if(manual_entry_exists(parent) || manual_entry_exists(score_trajectory_path(parent))) return true;
+    }
+    return false;
+}
+std::optional<ManualScoreOrigin> load_manual_origin(const fs::path& score_path,
+    const core::Score& child, const core::FaultRegistry& registry) {
+    const auto receipt_path = manual_score_origin_path(score_path);
+    if(!manual_entry_exists(receipt_path)) {
+        if(has_manual_companions(score_path)) throw std::runtime_error("manual parent snapshot has no child-bound receipt");
+        return std::nullopt;
+    }
+    const auto receipt = read_file(receipt_path, 16384U);
+    ManualScoreOrigin origin; std::size_t bytes{}; bool gap = false;
+    for(std::size_t index = 0U; index <= kMaximumManualScoreAncestors; ++index) {
+        const auto path = manual_score_parent_path(score_path, index), proof_path = score_trajectory_path(path);
+        const bool has_parent = manual_entry_exists(path), has_proof = manual_entry_exists(proof_path);
+        if(!has_parent) {
+            if(has_proof) throw std::runtime_error("manual parent proof has no parent score");
+            gap = true; continue;
+        }
+        if(gap || index == kMaximumManualScoreAncestors) throw std::runtime_error("manual parent snapshots must be contiguous and at most eight");
+        const auto parent_text = read_file(path, std::min(core::kMaximumScoreJsonBytes, kMaximumManualScoreOriginBytes - bytes));
+        bytes += parent_text.size();
+        auto parsed = core::parse_score(parent_text, registry.schema_registry());
+        if(!parsed.ok() || core::serialize_canonical_score(*parsed.score) != parent_text) throw std::runtime_error("manual parent is not an exact canonical score snapshot");
+        ManualScoreAncestor ancestor; ancestor.score = std::move(*parsed.score);
+        if(has_proof) {
+            const auto proof_text = read_file(proof_path, std::min(core::kMaximumScoreTrajectoryJsonBytes, kMaximumManualScoreOriginBytes - bytes));
+            bytes += proof_text.size();
+            auto proof = core::parse_score_trajectory(proof_text, ancestor.score, registry.schema_registry());
+            if(!proof.ok() || core::serialize_canonical_score_trajectory(*proof.derivation) != proof_text) throw std::runtime_error("manual ancestor trajectory is not its exact retained proof");
+            ancestor.trajectory = std::move(*proof.derivation);
+        }
+        origin.ordered_ancestors.push_back(std::move(ancestor));
+    }
+    if(const auto error = validate_manual_score_origin(child, origin, registry)) throw std::runtime_error(*error);
+    if(receipt != serialize_manual_score_origin(child, origin)) throw std::runtime_error("manual origin receipt differs from child/ordered-parent/proof identities");
+    return origin;
+}
+void preflight_manual_origin(const fs::path& score_path, const core::Score& child,
+    const ManualScoreOrigin* origin, const core::FaultRegistry& registry, const WriteMode mode) {
+    if(!origin) {
+        if(has_manual_companions(score_path)) throw std::runtime_error("destination contains manual provenance absent from this score save");
+        return;
+    }
+    if(const auto error = validate_manual_score_origin(child, *origin, registry)) throw std::runtime_error(*error);
+    const auto compare = [&](const fs::path& path, const std::string& expected, const std::size_t limit) {
+        if(manual_entry_exists(path)) {
+            if(mode == WriteMode::create) throw std::runtime_error("refusing to overwrite manual score provenance");
+            if(read_file(path, limit) != expected) throw std::runtime_error("retained manual score provenance differs");
+        } else if(mode == WriteMode::verify) throw std::runtime_error("missing manual score provenance");
+    };
+    compare(manual_score_origin_path(score_path), serialize_manual_score_origin(child, *origin), 16384U);
+    for(std::size_t index = 0U; index <= kMaximumManualScoreAncestors; ++index) {
+        const auto path = manual_score_parent_path(score_path, index), proof_path = score_trajectory_path(path);
+        if(index >= origin->ordered_ancestors.size()) {
+            if(manual_entry_exists(path) || manual_entry_exists(proof_path)) throw std::runtime_error("unrelated or excess manual ancestor at destination");
+            continue;
+        }
+        const auto& ancestor = origin->ordered_ancestors[index];
+        compare(path, core::serialize_canonical_score(ancestor.score), core::kMaximumScoreJsonBytes);
+        if(ancestor.trajectory) compare(proof_path, core::serialize_canonical_score_trajectory(*ancestor.trajectory), core::kMaximumScoreTrajectoryJsonBytes);
+        else if(manual_entry_exists(proof_path)) throw std::runtime_error("unrelated typed proof attached to manual ancestor");
+    }
+}
+void save_manual_origin(const fs::path& score_path, const core::Score& child,
+    const ManualScoreOrigin& origin, const WriteMode mode) {
+    for(std::size_t index = 0U; index < origin.ordered_ancestors.size(); ++index) {
+        const auto& ancestor = origin.ordered_ancestors[index]; const auto path = manual_score_parent_path(score_path, index);
+        if(ancestor.trajectory) write_file(score_trajectory_path(path), core::serialize_canonical_score_trajectory(*ancestor.trajectory), mode);
+        write_file(path, core::serialize_canonical_score(ancestor.score), mode);
+    }
+    write_file(manual_score_origin_path(score_path), serialize_manual_score_origin(child, origin), mode);
+}
+} // namespace
 
 ScoreBundle load_score_bundle(const fs::path& score_path, const core::FaultRegistry& registry) {
     auto parsed = core::parse_score(read_file(score_path, core::kMaximumScoreJsonBytes), registry.schema_registry());
@@ -145,6 +365,8 @@ ScoreBundle load_score_bundle(const fs::path& score_path, const core::FaultRegis
         if(!derivation.ok()) throw std::runtime_error("invalid score trajectory derivation: "+(derivation.error?derivation.error->path+": "+derivation.error->message:"parse failed"));
         bundle.trajectory=std::move(*derivation.derivation);
     }
+    bundle.manual_origin = load_manual_origin(score_path, bundle.score, registry);
+    if(bundle.manual_origin && bundle.trajectory) throw std::runtime_error("manual score child cannot claim an unchanged typed trajectory");
     const auto directory = score_path.parent_path() / "sources"; reject_link(directory);
     std::size_t total = 0U;
     for (const auto& source : bundle.score.sources) {
@@ -160,12 +382,14 @@ ScoreBundle load_score_bundle(const fs::path& score_path, const core::FaultRegis
 
 void save_score_bundle(const fs::path& score_path, const core::Score& score,
     const std::span<const core::ImageBuffer> sources, const core::FaultRegistry& registry, const WriteMode mode,
-    const core::ScoreTrajectoryDerivation* trajectory) {
+    const core::ScoreTrajectoryDerivation* trajectory, const ManualScoreOrigin* manual_origin) {
     if (const auto error = core::validate_score(score, registry.schema_registry())) throw std::runtime_error(error->path + ": " + error->message);
     if (const auto error = core::validate_score_sources(score, sources)) throw std::runtime_error(error->path + ": " + error->message);
     for (const auto& source : sources) if (source.bytes.size() > kMaximumBmpBytes) throw std::runtime_error("score source exceeds 64 MiB bundle image ceiling");
     reject_link(score_path);
     if (mode == WriteMode::create && fs::exists(score_path)) throw std::runtime_error("refusing to overwrite score: " + path_utf8(score_path));
+    if(trajectory && manual_origin) throw std::runtime_error("manual score child cannot claim an unchanged typed trajectory");
+    preflight_manual_origin(score_path, score, manual_origin, registry, mode);
     const auto derivation_path=score_trajectory_path(score_path);
     std::string derivation_bytes;
     if(trajectory) {
@@ -185,6 +409,7 @@ void save_score_bundle(const fs::path& score_path, const core::Score& score,
         write_file(source_directory / (score.sources[i].identity + ".bmp"), encode_bmp(sources[i]), mode == WriteMode::create ? WriteMode::resume : mode);
     }
     if(trajectory) write_file(derivation_path,derivation_bytes,mode);
+    if(manual_origin) save_manual_origin(score_path, score, *manual_origin, mode);
     write_file(score_path, core::serialize_canonical_score(score), mode);
 }
 

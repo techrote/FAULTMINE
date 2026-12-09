@@ -25,6 +25,13 @@ ScoreReviewResult export_score_review(const core::Score& score,const std::span<c
             required+=core::serialize_canonical_score_trajectory(*request.trajectory).size();
             trajectory_identity=cli::quote(core::score_trajectory_identity_hex(*request.trajectory));
         } else if(std::filesystem::symlink_status(request.directory/"piece.trajectory.json").type()!=std::filesystem::file_type::not_found) throw std::runtime_error("destination contains trajectory provenance absent from the requested score export");
+        std::string manual_identity;
+        if(request.manual_origin) {
+            if(request.trajectory) throw std::runtime_error("manual score export cannot relabel a typed trajectory");
+            if(const auto error=validate_manual_score_origin(score,*request.manual_origin,registry)) throw std::runtime_error(*error);
+            required+=manual_score_origin_payload_bytes(score,*request.manual_origin);
+            manual_identity=core::sha256_hex(serialize_manual_score_origin(score,*request.manual_origin));
+        } else if(std::filesystem::symlink_status(manual_score_origin_path(request.directory/"piece.fmscore")).type()!=std::filesystem::file_type::not_found) throw std::runtime_error("destination contains manual provenance absent from this score export");
         for(const auto& source:sources) required+=source.bytes.size()+122U;
         if(request.source_provenance) {
             std::set<std::string> bound,actual;
@@ -38,11 +45,12 @@ ScoreReviewResult export_score_review(const core::Score& score,const std::span<c
         if(required>request.maximum_output_bytes) throw std::runtime_error("declared score export exceeds its output byte ceiling before any output is written");
         const auto identity=core::score_identity_hex(score);
         const auto provenance_identity=request.source_provenance?cli::quote(core::sha256_hex(request.source_provenance->ledger_bytes())):std::string{"null"};
-        const std::string plan="{\"score_export_version\":1,\"score_identity\":"+cli::quote(identity)+",\"begin\":"+std::to_string(begin)+",\"end\":"+std::to_string(end)+",\"format\":\"rgba-bitmap-v4\",\"canonical_authority\":\"CPU\",\"source_provenance_identity\":"+provenance_identity+",\"trajectory_identity\":"+trajectory_identity+"}\n";
+        std::string plan="{\"score_export_version\":1,\"score_identity\":"+cli::quote(identity)+",\"begin\":"+std::to_string(begin)+",\"end\":"+std::to_string(end)+",\"format\":\"rgba-bitmap-v4\",\"canonical_authority\":\"CPU\",\"source_provenance_identity\":"+provenance_identity+",\"trajectory_identity\":"+trajectory_identity+"}\n";
+        if(request.manual_origin) { plan.resize(plan.size()-2U); plan+=",\"manual_origin_identity\":"+cli::quote(manual_identity)+"}\n"; }
         std::unique_ptr<cli::OutputLease> lease;
         if(request.mode!=WriteMode::verify) lease=std::make_unique<cli::OutputLease>(request.directory);
         write_file(request.directory/"render.plan.json",plan,request.mode);
-        save_score_bundle(request.directory/"piece.fmscore",score,sources,registry,request.mode==WriteMode::create?WriteMode::resume:request.mode,request.trajectory);
+        save_score_bundle(request.directory/"piece.fmscore",score,sources,registry,request.mode==WriteMode::create?WriteMode::resume:request.mode,request.trajectory,request.manual_origin);
         if(request.source_provenance) save_generated_source_provenance(request.directory,*request.source_provenance,request.mode==WriteMode::create?WriteMode::resume:request.mode);
         std::string provenance_manifest="null";
         if(request.source_provenance) {
@@ -57,6 +65,10 @@ ScoreReviewResult export_score_review(const core::Score& score,const std::span<c
         }
         const auto trajectory_manifest=request.trajectory?"{\"identity\":"+trajectory_identity+",\"file\":\"piece.trajectory.json\"}":std::string{"null"};
         std::string manifest="{\"score_export_version\":1,\"score_identity\":"+cli::quote(identity)+",\"begin\":"+std::to_string(begin)+",\"end\":"+std::to_string(end)+",\"source_provenance\":"+provenance_manifest+",\"trajectory\":"+trajectory_manifest+",\"frames\":[";
+        if(request.manual_origin) {
+            const auto frames_marker=manifest.rfind(",\"frames\":[");
+            manifest.insert(frames_marker,",\"manual_origin\":{\"identity\":"+cli::quote(manual_identity)+",\"file\":\"piece.manual-origin.json\"}");
+        }
         const auto rendered=core::render_score_sequence(score,sources,registry,begin,end,[&](const core::ScoreFrameReceipt& receipt,const core::ImageBuffer& image) {
             const auto stem="frames/frame-"+cli::padded(receipt.frame_index);
             const auto text=core::serialize_score_frame_receipt(receipt);

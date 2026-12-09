@@ -295,6 +295,10 @@ void inspect(const Options& options,const FaultRegistry& registry) {
       <<"\nsources "<<bundle.sources.size()<<"\nkeyframes "<<bundle.score.keyframes.size()
       <<"\nsource cues "<<bundle.score.source_cues.size()<<"\nreset cues "<<bundle.score.reset_cues.size()<<"\n";
     if(bundle.trajectory) std::cout<<"trajectory "<<score_trajectory_identity_hex(*bundle.trajectory)<<" / "<<bundle.trajectory->ordered_parents.size()<<" ordered parents\n";
+    if(bundle.manual_origin) {
+        std::cout<<"manual continuation / "<<bundle.manual_origin->ordered_ancestors.size()<<" ordered score ancestors (oldest first)\n";
+        for(const auto& ancestor:bundle.manual_origin->ordered_ancestors) std::cout<<"  "<<score_identity_hex(ancestor.score)<<(ancestor.trajectory?" / original typed trajectory retained":" / manual score snapshot")<<'\n';
+    }
 }
 void render(const Options& options,const FaultRegistry& registry) {
     const auto bundle=load_score_bundle(options.score,registry);
@@ -305,6 +309,7 @@ void render(const Options& options,const FaultRegistry& registry) {
     request.maximum_output_bytes=options.maximum_mib*1024U*1024U;
     request.source_provenance=provenance?&*provenance:nullptr;
     request.trajectory=bundle.trajectory?&*bundle.trajectory:nullptr;
+    request.manual_origin=bundle.manual_origin?&*bundle.manual_origin:nullptr;
     const auto started=std::chrono::steady_clock::now();
     const auto result=export_score_review(bundle.score,bundle.sources,registry,request);
     if(!result.ok()) throw std::runtime_error(*result.error);

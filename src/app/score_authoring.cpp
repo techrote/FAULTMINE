@@ -67,9 +67,62 @@ bool ScoreAuthoringModel::begin(const core::Genome& genome, const core::ImageBuf
     std::vector<core::ImageBuffer> candidate_sources{source};
     score_ = std::move(candidate);
     sources_ = std::move(candidate_sources);
+    adopted_origin_.reset(); adopted_origin_identity_.clear(); adoption_peak_pixel_bytes_ = 0U;
     advance_revision(); success(error);
     return true;
 }
+
+bool ScoreAuthoringModel::adopt_score(const core::Score& original,
+    const std::span<const core::ImageBuffer> sources, std::string* error) {
+    if (!validate_candidate(original, error)) return false;
+    if (const auto invalid = core::validate_score_sources(original, sources)) {
+        return fail(invalid->path + ": " + invalid->message, error);
+    }
+    std::size_t input_bytes{}, retained_bytes{};
+    for (const auto& image : sources) input_bytes += image.bytes.size();
+    for (const auto& image : sources_) retained_bytes += image.bytes.size();
+    const bool owns_input = sources.size() == sources_.size() && sources.data() == sources_.data();
+    const auto caller_bytes = owns_input ? 0U : input_bytes;
+    if (retained_bytes > kMaximumScoreAdoptionPixelBytes ||
+        caller_bytes > kMaximumScoreAdoptionPixelBytes - retained_bytes ||
+        input_bytes > kMaximumScoreAdoptionPixelBytes - retained_bytes - caller_bytes) {
+        return fail("Adopting this score would exceed 512 MiB of existing, input and candidate source pixels; release the previous draft or use a smaller source bank.", error);
+    }
+    const auto peak = retained_bytes + caller_bytes + input_bytes;
+    auto candidate = original;
+    std::optional<core::Score> origin = original;
+    auto identity = core::score_identity_hex(original);
+    std::vector<core::ImageBuffer> candidate_sources{sources.begin(), sources.end()};
+    score_ = std::move(candidate); sources_ = std::move(candidate_sources);
+    adopted_origin_ = std::move(origin); adopted_origin_identity_ = std::move(identity);
+    adoption_peak_pixel_bytes_ = peak;
+    advance_revision(); success(error);
+    return true;
+}
+
+bool ScoreAuthoringModel::replace_keyframe(const std::uint64_t frame,
+    const core::Genome& genome, std::string* error) {
+    if (!valid_capture_frame(frame, error)) return false;
+    const auto found = std::find_if(score_->keyframes.begin(), score_->keyframes.end(),
+        [frame](const auto& key) { return key.frame == frame; });
+    if (found == score_->keyframes.end()) {
+        return fail("Replace requires an existing exact key at frame " + std::to_string(frame) +
+            "; seek one of the listed key frames before replacing it.", error);
+    }
+    if (found->genome == genome) { success(error); return true; }
+    auto candidate = *score_;
+    candidate.keyframes[static_cast<std::size_t>(found - score_->keyframes.begin())].genome = genome;
+    if (!validate_candidate(candidate, error)) return false;
+    score_ = std::move(candidate);
+    advance_revision(); success(error);
+    return true;
+}
+
+const core::Score* ScoreAuthoringModel::adopted_origin() const noexcept {
+    return adopted_origin_ ? &*adopted_origin_ : nullptr;
+}
+const std::string& ScoreAuthoringModel::adopted_origin_identity() const noexcept { return adopted_origin_identity_; }
+std::size_t ScoreAuthoringModel::adoption_peak_pixel_bytes() const noexcept { return adoption_peak_pixel_bytes_; }
 
 bool ScoreAuthoringModel::append_keyframe(const std::uint64_t frame, const core::Genome& genome,
     const core::ScoreTransition incoming, std::string* error) {

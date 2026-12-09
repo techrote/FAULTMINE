@@ -2,6 +2,16 @@
 
 This is the retrieval entry point for agents and maintainers. Read the documents below before implementation work; together they define the product and engineering contract.
 
+## Temporal Corruption Renaissance 002 — experimental / Draft / HOLD
+
+These additive research contracts do not admit new production defaults or revise accepted v1 identities.
+
+- [`RAG_TEMPORAL_CORRUPTION_002.md`](RAG_TEMPORAL_CORRUPTION_002.md) — integrated campaign, memory accounting, replay, authoring and delivery boundaries.
+- [`RAG_TEMPORAL_CORRUPTION_STRUCTURAL.md`](RAG_TEMPORAL_CORRUPTION_STRUCTURAL.md) — three safe representation faults, arithmetic and independent reference cases.
+- [`RAG_TEMPORAL_CORRUPTION_DYNAMICS.md`](RAG_TEMPORAL_CORRUPTION_DYNAMICS.md) — private fields, excitation, hysteresis, clocks and retained/working limits.
+- [`RAG_TEMPORAL_ANALYSIS.md`](RAG_TEMPORAL_ANALYSIS.md) — streaming full-frame temporal measurements and explicit unavailable history.
+- [`RAG_TEMPORAL_CORRUPTION_CURATION.md`](RAG_TEMPORAL_CORRUPTION_CURATION.md) — frozen edition 2 hypotheses, matched structural studies and negative visual evidence.
+
 ## Authoritative documents
 
 - [`../README.md`](../README.md) — project charter and top-level product principles.

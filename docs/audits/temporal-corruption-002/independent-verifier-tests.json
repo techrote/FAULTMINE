@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "checks": 68,
+  "metric_backends": [
+    "python",
+    "numpy"
+  ],
+  "native_fixture": {
+    "frames": 240,
+    "works": 20,
+    "relocated_native_replay": true
+  },
+  "seconds": 5.296476
+}

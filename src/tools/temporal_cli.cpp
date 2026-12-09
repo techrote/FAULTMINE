@@ -3,6 +3,7 @@
 #include "faultmine/project.hpp"
 #include "faultmine/score_review.hpp"
 #include "faultmine/temporal_analysis.hpp"
+#include "faultmine/temporal_corruption_curation.hpp"
 #include "faultmine/temporal_corruption_recipes.hpp"
 #include "faultmine/temporal_corruption_sources.hpp"
 #include "tools/research_cli_common.hpp"
@@ -34,11 +35,14 @@ volatile std::sig_atomic_t interrupted=0;
 void interrupt_handler(int) { interrupted=1; }
 constexpr U kCampaignPixelVisits=512ULL*1024U*1024U;
 constexpr U kCampaignOutputBytes=1024ULL*1024U*1024U;
+constexpr U kMetadataReserveBytes=16ULL*1024U*1024U;
 struct Options {
     fs::path out;
     U count{20U},frames{96U},stop_after{512U};
     std::uint32_t width{384U},height{256U};
     RootSeed seed{20261208U};
+    U edition{1U};
+    bool benchmark{};
     WriteMode mode{WriteMode::create};
 };
 Options options(const std::vector<fs::path>& arguments) {
@@ -49,10 +53,12 @@ Options options(const std::vector<fs::path>& arguments) {
             std::cout<<"FAULTMINE-temporal --out DIRECTORY [--count 1..20] [--frames 12..192]\n"
                 <<"  [--width 16..1024 --height 16..1024 --seed UNSIGNED]\n"
                 <<"  [--resume | --verify] [--stop-after 1..512]\n"
+                <<"  [--edition 1|2] [--benchmark] (three read-only CPU replay trials)\n"
                 <<"Deterministic temporal study campaign; CPU pixels, exact source custody.\n";
             return {};
         }
         if(!seen.insert(key).second) throw std::runtime_error("duplicate option: "+key);
+        if(key=="--benchmark") { result.benchmark=true; continue; }
         if(key=="--resume"||key=="--verify") {
             if(result.mode!=WriteMode::create) throw std::runtime_error("choose resume or verify");
             result.mode=key=="--resume"?WriteMode::resume:WriteMode::verify;
@@ -66,11 +72,16 @@ Options options(const std::vector<fs::path>& arguments) {
         else if(key=="--width") result.width=static_cast<std::uint32_t>(number(value,1024U));
         else if(key=="--height") result.height=static_cast<std::uint32_t>(number(value,1024U));
         else if(key=="--seed") result.seed=RootSeed{number(value)};
+        else if(key=="--edition") result.edition=number(value,2U);
         else if(key=="--stop-after") result.stop_after=number(value,512U);
         else throw std::runtime_error("unknown option: "+key);
     }
-    if(result.out.empty()||result.count==0U||result.frames<12U||result.width<16U||result.height<16U||result.stop_after==0U)
+    if(result.out.empty()||result.count==0U||result.frames<12U||result.width<16U||result.height<16U||result.stop_after==0U||result.edition==0U)
         throw std::runtime_error("out required; count1..20, frames12..192, dimensions16..1024, stop-after positive");
+    if(result.benchmark) {
+        if(result.mode==WriteMode::resume||seen.contains("--stop-after")) throw std::runtime_error("benchmark is read-only and requires a complete campaign");
+        result.mode=WriteMode::verify;
+    }
     if(result.mode==WriteMode::verify&&seen.contains("--stop-after")) throw std::runtime_error("verify always replays the complete campaign");
     return result;
 }
@@ -143,13 +154,16 @@ struct Work {
     std::vector<ImageBuffer> sources;
     std::optional<ScoreTrajectoryDerivation> trajectory;
     PipelineMemoryEstimate memory;
+    TemporalAnalysisMemory analysis_memory;
+    U contact_payload_peak{},export_peak{},postprocess_peak{},owned_peak{};
 };
 Work make_work(const Options& o,const U ordinal,const FaultRegistry& registry) {
     const auto& entry=catalogue[static_cast<std::size_t>(ordinal)];
-    Work work; work.name=padded(ordinal+1U,2U)+"-"+entry.name;
-    work.family=entry.family; work.macro=entry.macro;
+    Work work; work.name=padded(ordinal+1U,2U)+"-"+std::string{o.edition==2U?refined_temporal_study_name(ordinal,entry.name):std::string_view{entry.name}};
+    work.family=o.edition==2U?std::string{refined_temporal_source_family(ordinal,entry.family)}:entry.family;
+    work.macro=entry.macro;
     TemporalCorruptionSourceSpec spec;
-    spec.family=entry.family;spec.width=o.width;spec.height=o.height;spec.seed=o.seed;
+    spec.family=work.family;spec.width=o.width;spec.height=o.height;spec.seed=o.seed;
     auto generated=generate_temporal_corruption_source(spec);
     if(!generated.ok()) throw std::runtime_error(generated.error->message);
     work.recipe="{\"source_recipe_version\":1,\"origins\":[";
@@ -168,21 +182,25 @@ Work make_work(const Options& o,const U ordinal,const FaultRegistry& registry) {
     if(work.sources.size()==2U) scene.source_cues.push_back({o.frames/2U,{1U},1U,ScoreSourceMode::hold,ordinal==11U});
     const auto base=expand_temporal_corruption_macro(entry.macro,o.seed);
     if(!base) throw std::runtime_error("unknown temporal composition");
+    const auto shaped=[&](const unsigned phase) {
+        auto genome=envelope(*base,phase);
+        return o.edition==2U?refine_temporal_corruption_study(std::move(genome),ordinal,phase):genome;
+    };
     ScoreTrajectoryLayout layout;layout.frame_count=o.frames;
     layout.keyframe_frames={0U,o.frames/3U,2U*o.frames/3U,o.frames-1U};
     if(entry.kind==0U) {
         work.score.frame_count=o.frames;work.score.sources=scene.sources;work.score.source_cues=scene.source_cues;
         const std::array<U,4U> frames{0U,o.frames/4U,o.frames*5U/8U,o.frames-1U};
         for(unsigned phase=0U;phase<4U;++phase)
-            work.score.keyframes.push_back({frames[phase],envelope(*base,phase),phase==3U?ScoreTransition::hold:ScoreTransition::morph});
+            work.score.keyframes.push_back({frames[phase],shaped(phase),phase==3U?ScoreTransition::hold:ScoreTransition::morph});
     } else {
         ScoreTrajectoryResult result;
-        if(entry.kind==1U) result=make_morph_score_trajectory(envelope(*base,0U),envelope(*base,2U),
+        if(entry.kind==1U) result=make_morph_score_trajectory(shaped(0U),shaped(2U),
             registry.schema_registry(),{},layout,scene);
         else {
             ExcavationRequest request;request.seed=o.seed;request.ordinal=ordinal*1024U;
             request.family=GeneFamily::temporal;request.radius=MutationRadius::low;request.direction=1;
-            const auto anchor=envelope(*base,1U);
+            const auto anchor=shaped(1U);
             for(const auto& op:anchor.operators) for(const auto* name:{"failure_high","recovery_low","clock_frames","seed_mode","initial_stress","initial_variation"})
                 if(op.parameters.contains(name)) request.locks.parameters.push_back({op.instance_id,name});
             result=make_excavation_score_trajectory(anchor,registry.schema_registry(),request,false,layout,scene);
@@ -193,12 +211,21 @@ Work make_work(const Options& o,const U ordinal,const FaultRegistry& registry) {
     auto cursor=create_score_cursor(work.score,work.sources,registry);
     if(!cursor.ok()) throw std::runtime_error(cursor.error?cursor.error->path+": "+cursor.error->message:"score preflight failed");
     work.memory=cursor.cursor->memory_estimate();
-    TemporalAnalysisSpec analysis;analysis.frame_end_exclusive=o.frames;TemporalAnalysisMemory memory;
-    if(const auto invalid=estimate_temporal_analysis_memory(o.width,o.height,analysis,memory)) throw std::runtime_error(*invalid);
+    TemporalAnalysisSpec analysis;analysis.frame_end_exclusive=o.frames;
+    if(const auto invalid=estimate_temporal_analysis_memory(o.width,o.height,analysis,work.analysis_memory)) throw std::runtime_error(*invalid);
+    const U frame_bytes=static_cast<U>(o.width)*o.height*4U;
+    // A twelve-frame contact image, its encoded bytes, and an existing-file
+    // comparison can coexist. Account for all three, including in verify mode.
+    work.contact_payload_peak=36U*frame_bytes;
+    work.export_peak=static_cast<U>(work.memory.peak_bytes)+2U*frame_bytes+kMetadataReserveBytes;
+    work.postprocess_peak=static_cast<U>(work.analysis_memory.peak_bytes)+work.contact_payload_peak+kMetadataReserveBytes;
+    work.owned_peak=std::max(work.export_peak,work.postprocess_peak);
     return work;
 }
 std::string plan_text(const Options& o,const std::vector<Work>& works) {
-    std::string text="{\"temporal_campaign_version\":1,\"source_contract_version\":1,\"macro_contract_version\":1,\"descriptor_version\":1,\"canonical_authority\":\"CPU\",\"width\":";
+    std::string text="{\"temporal_campaign_version\":"+std::to_string(o.edition);
+    if(o.edition==2U) text+=",\"edition\":2";
+    text+=",\"source_contract_version\":1,\"macro_contract_version\":1,\"descriptor_version\":1,\"canonical_authority\":\"CPU\",\"width\":";
     text+=std::to_string(o.width)+",\"height\":"+std::to_string(o.height)+",\"frames\":"+std::to_string(o.frames);
     text+=",\"seed\":"+quote(o.seed.to_string())+",\"count\":"+std::to_string(o.count)+",\"works\":[";
     for(std::size_t i=0U;i<works.size();++i) {
@@ -231,7 +258,7 @@ void save_editor_assets(const Work& w,const fs::path& directory,const FaultRegis
     write_file(directory/"stack.fmproj",faultmine::app::serialize_project_canonical(project),mode);
     write_file(directory/"study-source-recipes.json",w.recipe,mode);
 }
-std::string analyze_work(const Work& w,const fs::path& directory,const WriteMode mode) {
+std::string analyze_work(const Work& w,const fs::path& directory,const WriteMode mode,const U edition) {
     TemporalAnalysisSpec spec;spec.frame_end_exclusive=w.score.frame_count;
     auto analyzer=create_temporal_analyzer(w.sources.front().width,w.sources.front().height,spec);
     if(!analyzer.ok()) throw std::runtime_error(*analyzer.error);
@@ -261,7 +288,7 @@ std::string analyze_work(const Work& w,const fs::path& directory,const WriteMode
     std::string keys="{\"contact_sheet_version\":1,\"columns\":3,\"rows\":4,\"frames\":[";
     for(std::size_t i=0U;i<key_frames.size();++i) {if(i)keys+=',';keys+=std::to_string(key_frames[i]);}
     write_file(directory/"contact-sheet.json",keys+"]}\n",mode);
-    return "{\"directory\":"+quote(w.name)+",\"score_identity\":"+quote(score_identity_hex(w.score))
+    auto result="{\"directory\":"+quote(w.name)+",\"score_identity\":"+quote(score_identity_hex(w.score))
         +",\"distinct_pixel_identities\":"+std::to_string(identities.size())
         +",\"frames\":"+std::to_string(w.score.frame_count)
         +",\"phase_events\":"+std::to_string(report.phase_events)
@@ -269,7 +296,44 @@ std::string analyze_work(const Work& w,const fs::path& directory,const WriteMode
         +",\"retained_bytes\":"+std::to_string(w.memory.retained_history_bytes)
         +",\"private_field_bytes\":"+std::to_string(w.memory.private_field_bytes)
         +",\"working_bytes\":"+std::to_string(w.memory.working_bytes)
-        +",\"cursor_peak_bytes\":"+std::to_string(w.memory.peak_bytes)+"}";
+        +",\"cursor_peak_bytes\":"+std::to_string(w.memory.peak_bytes);
+    if(edition==2U) result+=",\"analysis_peak_bytes\":"+std::to_string(w.analysis_memory.peak_bytes)
+        +",\"contact_payload_peak_bytes\":"+std::to_string(w.contact_payload_peak)
+        +",\"export_peak_bytes\":"+std::to_string(w.export_peak)
+        +",\"postprocess_peak_bytes\":"+std::to_string(w.postprocess_peak)
+        +",\"owned_peak_bytes\":"+std::to_string(w.owned_peak);
+    return result+"}";
+}
+int benchmark(const Options& o,const std::vector<Work>& works,const FaultRegistry& registry,const U visit_bound,const U peak_bound) {
+    std::string report="{\"format\":\"faultmine-temporal-cpu-benchmark\",\"version\":1,\"edition\":"+std::to_string(o.edition)
+        +",\"canonical_authority\":\"CPU\",\"presentation_timing\":false,\"includes\":\"source validation, plan evaluation, operators, state transitions, canonical hashes and receipts; excludes file IO and descriptor analysis\",\"trials\":3,\"pixel_operator_visit_bound_per_sweep\":"
+        +std::to_string(visit_bound)+",\"total_pixel_operator_visit_bound\":"+std::to_string(visit_bound*3U)
+        +",\"peak_working_set_bound\":"+std::to_string(peak_bound)+",\"works\":[";
+    for(std::size_t index=0U;index<works.size();++index) {
+        const auto& w=works[index];std::array<U,3U> times{};std::string expected_sequence;
+        for(std::size_t trial=0U;trial<times.size();++trial) {
+            std::string sequence;sequence.reserve(static_cast<std::size_t>(o.frames)*130U);
+            const auto begin=std::chrono::steady_clock::now();
+            const auto rendered=render_score_sequence(w.score,w.sources,registry,0U,o.frames,
+                [&](const ScoreFrameReceipt& receipt,const ImageBuffer&) {
+                    sequence+=receipt.output_identity;sequence+='\n';sequence+=receipt.frame_identity;sequence+='\n';
+                    return interrupted==0;
+                });
+            times[trial]=static_cast<U>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now()-begin).count());
+            if(!rendered.ok()||rendered.cancelled||rendered.delivered_frames!=o.frames) throw std::runtime_error("CPU benchmark replay failed or was interrupted");
+            if(trial==0U) expected_sequence=sequence;
+            else if(sequence!=expected_sequence) throw std::runtime_error("CPU benchmark canonical sequence changed between trials");
+        }
+        auto ordered=times;std::sort(ordered.begin(),ordered.end());
+        if(index) report+=',';
+        report+="{\"directory\":"+quote(w.name)+",\"score_identity\":"+quote(score_identity_hex(w.score))
+            +",\"output_and_receipt_sequence_sha256\":"+quote(sha256_hex(expected_sequence))
+            +",\"frames\":"+std::to_string(o.frames)+",\"canonical_replay_us\":["+std::to_string(times[0])+','+std::to_string(times[1])+','+std::to_string(times[2])
+            +"],\"median_ns_per_tick\":"+std::to_string(ordered[1]*1000U/o.frames)
+            +",\"retained_bytes\":"+std::to_string(w.memory.retained_history_bytes)
+            +",\"cursor_peak_bytes\":"+std::to_string(w.memory.peak_bytes)+"}";
+    }
+    std::cout<<report+"]}\n";return 0;
 }
 std::string gallery(const std::vector<Work>& works) {
     std::string html=R"HTML(<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
@@ -295,8 +359,8 @@ int run(const std::vector<fs::path>& args) {
             pixel_visits+=static_cast<U>(o.width)*o.height*o.frames*maximum_operators;
             output_bytes+=(o.frames+18U)*(static_cast<U>(o.width)*o.height*4U+4096U)+1024U*1024U;
             for(const auto& source:work.sources)source_bytes+=source.bytes.size();
-            maximum_peak=std::max(maximum_peak,static_cast<U>(work.memory.peak_bytes));
-            if(pixel_visits>kCampaignPixelVisits||output_bytes>kCampaignOutputBytes||source_bytes+maximum_peak+64U*1024U*1024U>512U*1024U*1024U)
+            maximum_peak=std::max(maximum_peak,work.owned_peak);
+            if(pixel_visits>kCampaignPixelVisits||output_bytes>kCampaignOutputBytes||source_bytes+maximum_peak>512U*1024U*1024U)
                 throw std::runtime_error("campaign exceeds explicit 512 Mi pixel-operator visits, 1 GiB output or 512 MiB peak pixel/storage reserve; reduce declared workload");
             works.push_back(std::move(work));
         }
@@ -306,10 +370,15 @@ int run(const std::vector<fs::path>& args) {
             if(read_file(o.out/"campaign.plan.json",8U*1024U*1024U)!=plan) throw std::runtime_error("immutable campaign request changed");
             preflight_existing_sources(o.out,works,o.mode);
         }
+        if(o.benchmark)return benchmark(o,works,registry,pixel_visits,source_bytes+maximum_peak);
         std::unique_ptr<OutputLease> lease;
         if(o.mode!=WriteMode::verify)lease=std::make_unique<OutputLease>(o.out);
         write_file(o.out/"campaign.plan.json",plan,o.mode);
-        std::string report="{\"temporal_campaign_version\":1,\"complete\":true,\"pixel_operator_visit_bound\":"+std::to_string(pixel_visits)+",\"output_byte_bound\":"+std::to_string(output_bytes)+",\"works\":[";
+        std::string report="{\"temporal_campaign_version\":"+std::to_string(o.edition);
+        if(o.edition==2U) report+=",\"edition\":2,\"source_bank_bytes\":"+std::to_string(source_bytes)
+            +",\"peak_working_set_bound\":"+std::to_string(source_bytes+maximum_peak)
+            +",\"metadata_reserve_bytes\":"+std::to_string(kMetadataReserveBytes);
+        report+=",\"complete\":true,\"pixel_operator_visit_bound\":"+std::to_string(pixel_visits)+",\"output_byte_bound\":"+std::to_string(output_bytes)+",\"works\":[";
         const auto started=std::chrono::steady_clock::now();
         for(std::size_t index=0U;index<works.size();++index) {
             const auto& w=works[index];const auto directory=o.out/w.name;
@@ -326,9 +395,9 @@ int run(const std::vector<fs::path>& args) {
             }
             save_editor_assets(w,directory,registry,o.mode);
             if(index)report+=',';
-            report+=analyze_work(w,directory,o.mode);
+            report+=analyze_work(w,directory,o.mode,o.edition);
             const auto elapsed=std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now()-begin).count();
-            std::cout<<w.name<<" / "<<o.frames<<" frames / "<<elapsed<<" us including export+analysis / "<<w.memory.peak_bytes<<" peak cursor pixel bytes / "<<score_identity_hex(w.score)<<'\n';
+            std::cout<<w.name<<" / "<<o.frames<<" frames / "<<elapsed<<" us including export+analysis / "<<w.memory.peak_bytes<<" peak cursor pixel bytes / "<<w.owned_peak<<" peak admitted work bytes / "<<score_identity_hex(w.score)<<'\n';
         }
         write_file(o.out/"campaign.json",report+"]}\n",o.mode);
         write_file(o.out/"OPEN-TEMPORAL-STUDIES.html",gallery(works),o.mode);

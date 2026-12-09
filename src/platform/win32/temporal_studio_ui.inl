@@ -152,7 +152,12 @@ void score_analysis_start(MainWindow& owner) {
     score_count_session_pixels(combined,owner.session_);
     if(g_score_ui.saved_session) score_count_session_pixels(combined,*g_score_ui.saved_session);
     for(const auto& source:g_score_draft.sources()) score_add_studio_payload(combined,source.bytes.size());
-    if(g_score_ui.source_provenance) score_add_studio_payload(combined,g_score_ui.source_provenance->encoded_bytes());
+    const auto* provenance_view=score_source_provenance();
+    if(provenance_view) score_add_studio_payload(combined,provenance_view->encoded_bytes());
+    if(g_score_ui.manual_origin) score_add_studio_payload(combined,research::manual_score_origin_payload_bytes(score,*g_score_ui.manual_origin));
+    if(g_score_draft_origin&&g_score_draft.score()) score_add_studio_payload(combined,research::manual_score_origin_payload_bytes(*g_score_draft.score(),*g_score_draft_origin));
+    if(g_score_draft.adopted_origin()) score_add_studio_payload(combined,core::serialize_canonical_score(*g_score_draft.adopted_origin()).size());
+    if(g_score_draft_source_provenance&&provenance_view!=&*g_score_draft_source_provenance) score_add_studio_payload(combined,g_score_draft_source_provenance->encoded_bytes());
     score_add_studio_payload(combined,g_score_ui.cursor->sources().front().bytes.size()); // Renderer CPU upload copy.
     score_analysis_clear(owner);
     std::vector<core::ImageBuffer> sources(g_score_ui.cursor->sources().begin(),g_score_ui.cursor->sources().end());

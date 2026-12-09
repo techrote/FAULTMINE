@@ -36,10 +36,13 @@ struct Snapshot {
     std::string score;
     std::vector<std::string> source_ids;
     std::uint64_t revision{};
+    std::string origin;
+    std::size_t adoption_peak{};
     bool operator==(const Snapshot&) const = default;
 };
 Snapshot snapshot(const app::ScoreAuthoringModel& model) {
     Snapshot result; result.revision = model.revision();
+    result.origin = model.adopted_origin_identity(); result.adoption_peak = model.adoption_peak_pixel_bytes();
     if (model.score() != nullptr) result.score = core::serialize_canonical_score(*model.score());
     for (const auto& image : model.sources()) result.source_ids.push_back(core::source_identity_hex(image));
     return result;
@@ -166,6 +169,58 @@ void test_count_ceilings() {
     expect(!model.append_reset(256U, {}, &error) && snapshot(model) == reset_limit, "257th reset cue rejected transactionally");
 }
 
+void test_reopened_manual_continuation() {
+    const auto registry = core::make_default_fault_registry();
+    app::ScoreAuthoringModel original{registry}, edited{registry};
+    std::string error;
+    expect(original.begin(genome(), source(0U), {}, 8U, &error), "manual parent begins");
+    expect(original.append_keyframe(7U, genome(256U), core::ScoreTransition::morph, &error), "manual parent has existing morph");
+    expect(original.append_source_cut(3U, source(160U), false, &error), "manual parent has identified second source");
+    expect(original.append_reset(5U, {}, &error), "manual parent has explicit reset");
+    const auto original_state = snapshot(original);
+    auto original_cursor = original.make_preview_cursor();
+    expect(edited.adopt_score(*original.score(), original.sources(), &error), "reopened score can become an explicit manual draft");
+    expect(edited.adopted_origin() && core::serialize_canonical_score(*edited.adopted_origin()) == core::serialize_canonical_score(*original.score()) &&
+        edited.adopted_origin_identity() == core::score_identity_hex(*original.score()), "adoption preserves exact immutable parent score identity and keys");
+    expect(edited.adoption_peak_pixel_bytes() == 16U, "adoption reports both immutable input and owned two-pixel bank copy");
+    const auto adopted = snapshot(edited);
+    auto changed_sources = std::vector<core::ImageBuffer>{original.sources().begin(), original.sources().end()};
+    changed_sources[0U].bytes[0U] ^= 1U;
+    expect(!edited.adopt_score(*original.score(), changed_sources, &error) && snapshot(edited) == adopted, "changed source bytes cannot replace a valid draft");
+    auto malformed = *original.score(); malformed.keyframes[1U].frame = 0U;
+    expect(!edited.adopt_score(malformed, original.sources(), &error) && snapshot(edited) == adopted, "malformed reopened score preserves current draft and origin");
+    expect(!edited.replace_keyframe(4U, genome(128U), &error) && snapshot(edited) == adopted, "replacement never inserts a hidden key");
+    auto wrong_type = genome(); wrong_type.operators[0U].parameters["amount_256"] = std::int64_t{128};
+    expect(!edited.replace_keyframe(7U, wrong_type, &error) && snapshot(edited) == adopted, "wrong typed replacement is transactional");
+    expect(edited.replace_keyframe(7U, genome(128U), &error), "existing final key is explicitly replaceable");
+    expect(edited.score()->keyframes[0U].transition == core::ScoreTransition::morph &&
+        edited.score()->keyframes[1U].transition == core::ScoreTransition::hold &&
+        edited.score()->source_cues == original.score()->source_cues && edited.score()->reset_cues == original.score()->reset_cues,
+        "key replacement preserves transitions, source cuts and reset cues");
+    expect(snapshot(original) == original_state && edited.adopted_origin_identity() == core::score_identity_hex(*original.score()), "manual edits never alter original document or parent identity");
+    const auto after = snapshot(edited);
+    expect(edited.replace_keyframe(7U, genome(128U), &error) && snapshot(edited) == after, "no-op replacement does not increment revision");
+    auto edited_cursor = edited.make_preview_cursor();
+    expect(original_cursor.ok() && edited_cursor.ok(), "parent and edited child remain independently replayable");
+    if(original_cursor.ok() && edited_cursor.ok()) {
+        const auto parent = original_cursor.cursor->seek(7U), child = edited_cursor.cursor->seek(7U);
+        expect(parent.ok() && child.ok() && parent.receipt->score_identity != child.receipt->score_identity, "edited key changes score identity without rewriting the original snapshot");
+    }
+    const auto serialized = core::serialize_canonical_score(*edited.score());
+    const auto reopened = core::parse_score(serialized, registry.schema_registry());
+    app::ScoreAuthoringModel again{registry};
+    expect(reopened.ok() && again.adopt_score(*reopened.score, edited.sources(), &error), "saved edited score can be adopted again");
+    expect(again.adopted_origin_identity() == core::score_identity_hex(*edited.score()), "second continuation names its immediate parent honestly");
+    expect(again.adopt_score(*again.score(), again.sources(), &error) && again.adoption_peak_pixel_bytes() == 16U, "self-adoption counts aliased input only once and remains transactionally valid");
+    expect(again.begin(genome(), source(1U), {}, 3U, &error) && !again.adopted_origin() &&
+        again.adopted_origin_identity().empty() && again.adoption_peak_pixel_bytes() == 0U, "explicit new draft clears manual origin");
+    core::MutationLocks locks; locks.parameters.push_back({genome().operators[0U].instance_id, "amount_256"});
+    expect(again.begin(genome(), source(0U), locks, 8U, &error) &&
+        again.append_keyframe(7U, genome(), core::ScoreTransition::hold, &error), "replacement lock fixture");
+    const auto locked = snapshot(again);
+    expect(!again.replace_keyframe(7U, genome(128U), &error) && snapshot(again) == locked, "replacement preserves complete-score mutation locks");
+}
+
 void test_real_source_byte_ceiling() {
     // A bounded actual bank verifies admission before a fifth64MiB copy.
     // Existing SHA-256 identity workspace is additional transient memory;
@@ -197,6 +252,7 @@ int main() {
     test_compatibility_and_locks();
     test_count_ceilings();
     test_real_source_byte_ceiling();
+    test_reopened_manual_continuation();
     if (failures != 0) { std::cerr << failures << " score authoring failures\n"; return 1; }
     std::cout << "FAULTMINE transactional score authoring contracts passed\n";
     return 0;

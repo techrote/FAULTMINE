@@ -261,3 +261,131 @@ core build or a screenshot does not establish that native workflow.
 Automated native evidence is separate from physical owner review of
 responsiveness, image motion, readability and artistic usefulness. The
 candidate remains Draft/HOLD until those admission requirements are met.
+
+## Continuing a reopened score or trajectory
+
+**Edit draft**, also available as **Continue score as editable manual draft**
+in the Score menu, takes an immutable copy of the opened score and its
+identified source bank. It selects the existing key at or immediately before
+the displayed frame. The ordinary editor then edits that key's genome at
+its exact authored tick. Its parameter controls and mutation locks remain
+available. **Replace existing key at current frame** replaces precisely that
+key; it never inserts a new key implicitly or changes outgoing transitions,
+source cuts or reset cues. The complete score's compatibility and captured
+locks still apply. Begin and append retain their old behavior.
+
+The ordinary editor preview shows the selected stack. **Preview draft**
+reconstructs the complete authored score and its carried/reset histories.
+The status states this distinction. Saving requires a new filename and does
+not overwrite the original bundle. An unchanged adopted copy, or an edit
+that exactly cycles back to an ancestor score, is not published as a new
+manual continuation; make an explicit change or retain the original.
+
+`ScoreAuthoringModel::adopt_score` validates the complete score and every
+normalized source identity before copying. It preserves the previous draft
+on malformed records, missing/mismatched pixels or rejected bounds. Its
+current retained bank, any separate caller bank and one candidate bank
+must fit a 512 MiB pixel-copy admission. An aliased caller bank is counted
+once. The model retains an immutable immediate parent score snapshot and
+identity, containing source references rather than another image bank.
+`replace_keyframe` validates the complete candidate before committing;
+invalid typing, topology, root/lock incompatibility or a nonexistent exact
+key leaves score, revision and parent identity unchanged.
+
+The native continuation path performs a wider 512 MiB admission before
+making these copies. It includes active cursor peak, current and saved
+editor images, the old draft bank, candidate bank, new editor/renderer
+copies, generated-source provenance copies, the presentation reserve and
+a 128 MiB bounded allowance for manual score/proof copies and serialization.
+It then releases disposable analysis state. Parent documents reference the
+single unified child source bank; they never retain independent
+full-resolution parent source banks. The existing analysis admission also
+includes any retained manual-document payloads. These estimates remain CPU
+payload admissions rather than claims about OS/GPU or STL allocator
+overheads.
+
+### Durable manual origin contract
+
+A copied and edited trajectory is a manual score. Its old typed mutation or
+morph proof remains attached to the exact old parent, rather than being
+relabelled as a proof of the manually edited child.
+
+The ordinary `.fmscore` format is unchanged. A manual child has these
+separate, locally derived companion paths:
+
+- `piece.manual-origin.json`: fixed version-1 receipt binding the child
+  identity and ordered ancestor score/proof identities.
+- `piece.manual-parent-0.fmscore` through at most
+  `piece.manual-parent-7.fmscore`: exact canonical score snapshots, oldest
+  ancestor first and immediate parent last.
+- Optional `piece.manual-parent-N.trajectory.json`: the original typed
+  proof of that exact ancestor, with its original ordered parent genomes.
+- The existing `sources/<identity>.bmp` bank: one owned image per child bank
+  entry. Every ancestor source list must remain a prefix of the next
+  ancestor/child bank, so all parent pixels have exact identified ownership
+  without duplicate retained banks.
+
+The receipt format is `faultmine-manual-score-origin`, version 1.
+`child_score_identity` names the complete child score.
+`ordered_ancestors` contains records with `index`, `score_identity` and
+`trajectory_identity` (null when that parent has no typed proof). Paths are
+derived from the chosen child path and fixed bounded indices; no stored
+path can redirect reads.
+
+There must be one through eight ancestors and at most 16 MiB of canonical
+parent-score/proof document payload. Duplicate identities and cycles back
+to the child are rejected. A ninth continuation is refused explicitly.
+Existing manual ancestry is retained when another edited generation is
+saved. This is a declared sequence of deliberate manual continuations,
+not a fabricated deterministic mutation recipe.
+
+Load parses and validates every parent score and original typed proof,
+requires exact canonical parent/proof bytes, checks source-bank retention
+and compares the entire expected canonical receipt. Missing parents,
+gaps, extra ninth parents, orphan proofs, changed child/parent bindings,
+changed proof bytes, unsafe links and oversized records are errors.
+Without these companions, the previous score/load/save/receipt bytes
+remain unchanged.
+
+Saving validates first, materializes sources and parent records, writes
+the child-bound origin receipt and publishes the child score last.
+Resume and verify compare every retained byte. The original selected
+bundle is never rewritten. A manual score review includes its origin
+identity in its plan/manifest and carries all ancestor snapshots/proofs;
+`FAULTMINE-score render --score FILE.fmscore --out DIRECTORY --verify`
+performs read-only exact verification against a previously exported
+matching range. `inspect --score FILE.fmscore` reports the validated
+ordered manual ancestors. New source cuts preserve normalized identities;
+source-origin ledgers are retained only while they still describe the
+complete bank, and a destination with unrelated source provenance is
+refused.
+
+### Failure cleanup and evidence
+
+The research writer now owns each newly created `.part` reservation and
+its exclusively created `bytes` payload through a scope guard. File and
+directory identities are captured using native handles or inode/device
+identities. On caught write/close/commit failures, cleanup removes only
+that still-owned payload and its still-owned empty directory. It never
+recurses into the reservation, follows a replacement link, removes an
+unrelated injected entry or clears a pre-existing stale reservation.
+Successful publication keeps its existing atomic no-overwrite or explicit
+checkpoint-replacement behavior and unchanged output bytes.
+
+The portable authoring tests exercise reopened-score adoption, exact-key
+replacement, source tamper, type/lock failures, immutable old previews,
+no-op revisions, self-adoption accounting and another saved generation.
+The research IO tests retain the old stale-reservation refusal and add a
+forced commit failure against a nonempty directory, requiring both original
+contents and cleanup of the newly owned reservation. They also cover
+Unicode manual forks, exact typed-parent preservation, receipt/proof/source
+binding failures, missing/oversized/unsafe parent records, cycles and eight
+ancestor limits, interrupted publication, relocation and byte-exact manual
+sequence verification.
+
+The Win32 score self-test additionally opens an actually saved typed
+trajectory, continues its existing key through ordinary parameter controls,
+uses Replace, saves a Unicode manual fork, reopens/seeks/independently
+replays/exports/verifies it, and repeats a second edited generation. These
+new cases require their own integrated Windows result; the earlier native
+analysis qualification does not stand in for them.

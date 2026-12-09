@@ -28,11 +28,32 @@ void write_file(const std::filesystem::path& path, std::string_view bytes, Write
 // Callers validate an existing checkpoint before authorizing replacement.
 void replace_checkpoint(const std::filesystem::path& path, std::string_view bytes);
 
+inline constexpr std::size_t kMaximumManualScoreAncestors = 8U;
+inline constexpr std::size_t kMaximumManualScoreOriginBytes = 16U * 1024U * 1024U;
+struct ManualScoreAncestor {
+    core::Score score;
+    std::optional<core::ScoreTrajectoryDerivation> trajectory;
+};
+struct ManualScoreOrigin {
+    // Oldest to immediate parent. Explicit manual continuation, not an
+    // invented deterministic mutation/crossover recipe.
+    std::vector<ManualScoreAncestor> ordered_ancestors;
+};
+[[nodiscard]] std::optional<std::string> validate_manual_score_origin(
+    const core::Score& child, const ManualScoreOrigin& origin, const core::FaultRegistry& registry);
+[[nodiscard]] std::string serialize_manual_score_origin(
+    const core::Score& child, const ManualScoreOrigin& origin);
+[[nodiscard]] std::size_t manual_score_origin_payload_bytes(
+    const core::Score& child, const ManualScoreOrigin& origin);
+[[nodiscard]] std::filesystem::path manual_score_origin_path(const std::filesystem::path& score_path);
+[[nodiscard]] std::filesystem::path manual_score_parent_path(const std::filesystem::path& score_path, std::size_t index);
+
 struct ScoreBundle {
     core::Score score;
     std::vector<core::ImageBuffer> sources;
     std::filesystem::path score_path;
     std::optional<core::ScoreTrajectoryDerivation> trajectory;
+    std::optional<ManualScoreOrigin> manual_origin;
 };
 
 // A .fmscore is exactly the strict canonical score. Its materialized sources
@@ -44,7 +65,8 @@ void save_score_bundle(
     const std::filesystem::path& score_path, const core::Score& score,
     std::span<const core::ImageBuffer> sources, const core::FaultRegistry& registry,
     WriteMode mode = WriteMode::create,
-    const core::ScoreTrajectoryDerivation* trajectory = nullptr);
+    const core::ScoreTrajectoryDerivation* trajectory = nullptr,
+    const ManualScoreOrigin* manual_origin = nullptr);
 
 // A canonical derivation sidecar sits beside the ordinary score. Its filename
 // is derived locally; every retained parent and recipe is replayed on load.

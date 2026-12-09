@@ -1,0 +1,2419 @@
+{
+  "temporal_verifier_version": 1,
+  "status": "PASS",
+  "campaign_edition": 1,
+  "campaign_plan_sha256": "6ce6c0a043a8c4867514ca597fd3764673bd0e121d734bf9f5d87a21b54eba6d",
+  "campaign_report_sha256": "73524a4b2a5a9beb5efb5aeaf09197b3cfe2a6bd2932aa2e437c08caaf6492ea",
+  "evidence": {
+    "sha256": "19ff4339e57ef89c96a290fd24a08a9cc893ffc072103c7bca2e1fd4f92e59e0",
+    "file_count": 4153,
+    "stored_bytes": 871031597
+  },
+  "work_count": 20,
+  "frames_verified": 1920,
+  "normalized_image_pixel_visits": 216465408,
+  "source_recipe_pixels_generated": 491520,
+  "temporal_metric_pixel_frames": 188743680,
+  "temporal_metric_values_checked": 24960,
+  "all_frames_all_metrics": true,
+  "fresh_cpu_replay": false,
+  "fault_operator_algorithm_replayed_in_python": false,
+  "excavation_algorithm_replayed_in_python": false,
+  "works": [
+    {
+      "directory": "01-vault-ignition",
+      "score_identity": "c22c3607d3b9ea636481b95d1bc231be67eade1a20e05eeace97406c148efb9b",
+      "frames": 96,
+      "distinct_pixel_identities": 61,
+      "source_identities": [
+        "8af757e1a0a22da23a714c178e53eda73015bd39e7e976ed44314e4fa537af6e"
+      ],
+      "trajectory": {
+        "present": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 0,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 1130,
+            "minimum": 0,
+            "maximum": 4069
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 8419,
+            "minimum": 0,
+            "maximum": 26733
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 28012,
+            "minimum": 0,
+            "maximum": 58661
+          },
+          "persistence": {
+            "samples": 91,
+            "mean": 61355,
+            "minimum": 32110,
+            "maximum": 65535
+          },
+          "propagation": {
+            "samples": 58,
+            "mean": 39223,
+            "minimum": 4732,
+            "maximum": 65249
+          },
+          "recovery": {
+            "samples": 91,
+            "mean": 4180,
+            "minimum": 0,
+            "maximum": 33425
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 62766,
+            "minimum": 59262,
+            "maximum": 65425
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 292,
+            "minimum": 0,
+            "maximum": 777
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 42027,
+            "minimum": 24316,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 1052,
+            "minimum": 0,
+            "maximum": 4069
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 61318,
+            "minimum": 57141,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 1374,
+            "minimum": 0,
+            "maximum": 5746
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 393216,
+        "retained_bytes": 786432,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 3538944
+      },
+      "files_checked": 207,
+      "images_checked": 99
+    },
+    {
+      "directory": "02-tidal-fracture",
+      "score_identity": "7ce709a51ad893b082f3ef2dd368b2871d7175706b2de203ed95d599a43f7ce7",
+      "frames": 96,
+      "distinct_pixel_identities": 61,
+      "source_identities": [
+        "9aa5bcc87b9ff2465d03342b8204a66ce43fc0fa6e1a3496153df747f8442913"
+      ],
+      "trajectory": {
+        "present": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 1,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 1151,
+            "minimum": 0,
+            "maximum": 3533
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 7834,
+            "minimum": 0,
+            "maximum": 23754
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 21987,
+            "minimum": 0,
+            "maximum": 57769
+          },
+          "persistence": {
+            "samples": 87,
+            "mean": 61321,
+            "minimum": 38991,
+            "maximum": 65535
+          },
+          "propagation": {
+            "samples": 57,
+            "mean": 39531,
+            "minimum": 3653,
+            "maximum": 56778
+          },
+          "recovery": {
+            "samples": 87,
+            "mean": 4214,
+            "minimum": 0,
+            "maximum": 26544
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 62965,
+            "minimum": 60243,
+            "maximum": 65535
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 311,
+            "minimum": 0,
+            "maximum": 942
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 50712,
+            "minimum": 29885,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 1124,
+            "minimum": 0,
+            "maximum": 3533
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 61694,
+            "minimum": 55757,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 1353,
+            "minimum": 0,
+            "maximum": 10137
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 393216,
+        "retained_bytes": 786432,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 3538944
+      },
+      "files_checked": 207,
+      "images_checked": 99
+    },
+    {
+      "directory": "03-terrace-fever",
+      "score_identity": "96a52151bbad0438c6562ee55d7999bad9e7832f713156f48df635a15abb2e03",
+      "frames": 96,
+      "distinct_pixel_identities": 61,
+      "source_identities": [
+        "f854ba3f55d47855fb509439f6a38664d47bfd96508c73956c4d3bcaede2c5e8"
+      ],
+      "trajectory": {
+        "present": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 0,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 917,
+            "minimum": 0,
+            "maximum": 3111
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 6351,
+            "minimum": 0,
+            "maximum": 20394
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 22177,
+            "minimum": 0,
+            "maximum": 52055
+          },
+          "persistence": {
+            "samples": 91,
+            "mean": 60583,
+            "minimum": 36208,
+            "maximum": 65535
+          },
+          "propagation": {
+            "samples": 58,
+            "mean": 38195,
+            "minimum": 16437,
+            "maximum": 52253
+          },
+          "recovery": {
+            "samples": 91,
+            "mean": 4952,
+            "minimum": 0,
+            "maximum": 29327
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 63354,
+            "minimum": 61568,
+            "maximum": 65386
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 329,
+            "minimum": 0,
+            "maximum": 790
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 47927,
+            "minimum": 34262,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 967,
+            "minimum": 0,
+            "maximum": 3111
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 62230,
+            "minimum": 58659,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 1279,
+            "minimum": 0,
+            "maximum": 7324
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 393216,
+        "retained_bytes": 786432,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 3538944
+      },
+      "files_checked": 207,
+      "images_checked": 99
+    },
+    {
+      "directory": "04-woven-refractory",
+      "score_identity": "dd797b761c81035cbc046ac7d5f5538c25040d2cd1b751fc3da271cae8b907b5",
+      "frames": 96,
+      "distinct_pixel_identities": 85,
+      "source_identities": [
+        "f2660518dbecb7a3b520953ae50a803bda806fc179892ee0c98dfcd5288d2fcf"
+      ],
+      "trajectory": {
+        "present": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 0,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 912,
+            "minimum": 0,
+            "maximum": 2213
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 9216,
+            "minimum": 0,
+            "maximum": 20840
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 14893,
+            "minimum": 0,
+            "maximum": 34840
+          },
+          "persistence": {
+            "samples": 87,
+            "mean": 59849,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "propagation": {
+            "samples": 74,
+            "mean": 38505,
+            "minimum": 13884,
+            "maximum": 65535
+          },
+          "recovery": {
+            "samples": 87,
+            "mean": 5686,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 63769,
+            "minimum": 61571,
+            "maximum": 65533
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 331,
+            "minimum": 0,
+            "maximum": 802
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 56764,
+            "minimum": 48029,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 417,
+            "minimum": 0,
+            "maximum": 1534
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 63378,
+            "minimum": 60849,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 879,
+            "minimum": 0,
+            "maximum": 3260
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 393216,
+        "retained_bytes": 2752512,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 5505024
+      },
+      "files_checked": 207,
+      "images_checked": 99
+    },
+    {
+      "directory": "05-orchard-afterimage",
+      "score_identity": "0118db5f253773530478039a68d92c457272b6c97d46a4d09439911b29f94bed",
+      "frames": 96,
+      "distinct_pixel_identities": 85,
+      "source_identities": [
+        "8af757e1a0a22da23a714c178e53eda73015bd39e7e976ed44314e4fa537af6e"
+      ],
+      "trajectory": {
+        "present": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 0,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 715,
+            "minimum": 0,
+            "maximum": 1764
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 8514,
+            "minimum": 0,
+            "maximum": 19668
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 14441,
+            "minimum": 0,
+            "maximum": 30793
+          },
+          "persistence": {
+            "samples": 87,
+            "mean": 59479,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "propagation": {
+            "samples": 76,
+            "mean": 37995,
+            "minimum": 12671,
+            "maximum": 65535
+          },
+          "recovery": {
+            "samples": 87,
+            "mean": 6056,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 64164,
+            "minimum": 62076,
+            "maximum": 65531
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 360,
+            "minimum": 0,
+            "maximum": 1631
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 57752,
+            "minimum": 48134,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 303,
+            "minimum": 0,
+            "maximum": 908
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 63852,
+            "minimum": 61019,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 777,
+            "minimum": 0,
+            "maximum": 3464
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 393216,
+        "retained_bytes": 2752512,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 5505024
+      },
+      "files_checked": 207,
+      "images_checked": 99
+    },
+    {
+      "directory": "06-spectral-lesion",
+      "score_identity": "507f2660598142305fa9dba68f27f4cc362cea643cfaac4f8f9f3894cc8fe4bf",
+      "frames": 96,
+      "distinct_pixel_identities": 85,
+      "source_identities": [
+        "80ef21911785c4b6c89d4542dc6d097e25e249c03e1b6ab1a20a3735273864b8"
+      ],
+      "trajectory": {
+        "present": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 0,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 526,
+            "minimum": 0,
+            "maximum": 1417
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 7598,
+            "minimum": 0,
+            "maximum": 16862
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 12324,
+            "minimum": 0,
+            "maximum": 29069
+          },
+          "persistence": {
+            "samples": 87,
+            "mean": 58126,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "propagation": {
+            "samples": 77,
+            "mean": 36704,
+            "minimum": 1947,
+            "maximum": 65535
+          },
+          "recovery": {
+            "samples": 87,
+            "mean": 7409,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 64686,
+            "minimum": 63231,
+            "maximum": 65531
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 278,
+            "minimum": 0,
+            "maximum": 855
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 61590,
+            "minimum": 45763,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 177,
+            "minimum": 0,
+            "maximum": 719
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 64482,
+            "minimum": 62625,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 863,
+            "minimum": 0,
+            "maximum": 3757
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 393216,
+        "retained_bytes": 2752512,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 5505024
+      },
+      "files_checked": 207,
+      "images_checked": 99
+    },
+    {
+      "directory": "07-vault-attrition",
+      "score_identity": "9ada6a21542ecc88e702c7537bddf1b9df2dafe59a04b9766f165240b8cf619f",
+      "frames": 96,
+      "distinct_pixel_identities": 87,
+      "source_identities": [
+        "8af757e1a0a22da23a714c178e53eda73015bd39e7e976ed44314e4fa537af6e"
+      ],
+      "trajectory": {
+        "present": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 3,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 1979,
+            "minimum": 0,
+            "maximum": 6243
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 23013,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 46769,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "persistence": {
+            "samples": 88,
+            "mean": 61361,
+            "minimum": 42813,
+            "maximum": 65535
+          },
+          "propagation": {
+            "samples": 56,
+            "mean": 34371,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "recovery": {
+            "samples": 88,
+            "mean": 4174,
+            "minimum": 0,
+            "maximum": 22722
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 59133,
+            "minimum": 51031,
+            "maximum": 65535
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 9796,
+            "minimum": 0,
+            "maximum": 28529
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 30232,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 355,
+            "minimum": 0,
+            "maximum": 4331
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 54644,
+            "minimum": 37006,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 3076,
+            "minimum": 0,
+            "maximum": 35034
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 393216,
+        "retained_bytes": 786432,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 3538944
+      },
+      "files_checked": 207,
+      "images_checked": 99
+    },
+    {
+      "directory": "08-tidal-reconstruction",
+      "score_identity": "85b8e03e9bd456af66f22127f984809bace25465229696e94f468f6320c5ac26",
+      "frames": 96,
+      "distinct_pixel_identities": 96,
+      "source_identities": [
+        "9aa5bcc87b9ff2465d03342b8204a66ce43fc0fa6e1a3496153df747f8442913"
+      ],
+      "trajectory": {
+        "present": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 0,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 2647,
+            "minimum": 28,
+            "maximum": 8213
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 21050,
+            "minimum": 373,
+            "maximum": 47827
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 47883,
+            "minimum": 0,
+            "maximum": 60551
+          },
+          "persistence": {
+            "samples": 94,
+            "mean": 63819,
+            "minimum": 59443,
+            "maximum": 65535
+          },
+          "propagation": {
+            "samples": 94,
+            "mean": 48737,
+            "minimum": 2109,
+            "maximum": 64729
+          },
+          "recovery": {
+            "samples": 94,
+            "mean": 1716,
+            "minimum": 0,
+            "maximum": 6092
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 59129,
+            "minimum": 52241,
+            "maximum": 65270
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 7165,
+            "minimum": 0,
+            "maximum": 14838
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 29831,
+            "minimum": 15706,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 507,
+            "minimum": 4,
+            "maximum": 6641
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 54607,
+            "minimum": 48365,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 1309,
+            "minimum": 3,
+            "maximum": 7650
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 393216,
+        "retained_bytes": 786432,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 3538944
+      },
+      "files_checked": 207,
+      "images_checked": 99
+    },
+    {
+      "directory": "09-terrace-relapse",
+      "score_identity": "efc8cf7b0b34453b031a7712039e16b4e85cb0c46b4e5e82cf1778f4590252d7",
+      "frames": 96,
+      "distinct_pixel_identities": 93,
+      "source_identities": [
+        "f854ba3f55d47855fb509439f6a38664d47bfd96508c73956c4d3bcaede2c5e8"
+      ],
+      "trajectory": {
+        "present": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 2,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 2963,
+            "minimum": 0,
+            "maximum": 11509
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 35715,
+            "minimum": 0,
+            "maximum": 64101
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 55655,
+            "minimum": 0,
+            "maximum": 65460
+          },
+          "persistence": {
+            "samples": 91,
+            "mean": 64828,
+            "minimum": 35888,
+            "maximum": 65535
+          },
+          "propagation": {
+            "samples": 91,
+            "mean": 61763,
+            "minimum": 2361,
+            "maximum": 65535
+          },
+          "recovery": {
+            "samples": 91,
+            "mean": 707,
+            "minimum": 0,
+            "maximum": 29647
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 58907,
+            "minimum": 48852,
+            "maximum": 65518
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 1075,
+            "minimum": 0,
+            "maximum": 6256
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 14787,
+            "minimum": 2618,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 568,
+            "minimum": 0,
+            "maximum": 6345
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 53546,
+            "minimum": 47068,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 790,
+            "minimum": 0,
+            "maximum": 27942
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 393216,
+        "retained_bytes": 1179648,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 3932160
+      },
+      "files_checked": 207,
+      "images_checked": 99
+    },
+    {
+      "directory": "10-woven-bitplanes",
+      "score_identity": "d13552ae08a0737533d9f794ce3e57fb5ce85ceb078a79ecb074128d286edf4e",
+      "frames": 96,
+      "distinct_pixel_identities": 86,
+      "source_identities": [
+        "f2660518dbecb7a3b520953ae50a803bda806fc179892ee0c98dfcd5288d2fcf"
+      ],
+      "trajectory": {
+        "present": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 5,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 1176,
+            "minimum": 0,
+            "maximum": 9775
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 16023,
+            "minimum": 0,
+            "maximum": 63100
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 45046,
+            "minimum": 0,
+            "maximum": 63604
+          },
+          "persistence": {
+            "samples": 84,
+            "mean": 61687,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "propagation": {
+            "samples": 69,
+            "mean": 58956,
+            "minimum": 26659,
+            "maximum": 65535
+          },
+          "recovery": {
+            "samples": 84,
+            "mean": 3848,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 62347,
+            "minimum": 51592,
+            "maximum": 65332
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 2980,
+            "minimum": 0,
+            "maximum": 10660
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 55030,
+            "minimum": 17428,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 1774,
+            "minimum": 13,
+            "maximum": 9775
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 60963,
+            "minimum": 52981,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 1930,
+            "minimum": 0,
+            "maximum": 34115
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 393216,
+        "retained_bytes": 786432,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 3538944
+      },
+      "files_checked": 207,
+      "images_checked": 99
+    },
+    {
+      "directory": "11-spectral-memory-cut",
+      "score_identity": "f68d11ca01f819153febe1be67c437d5868ded901d1bbcd312924dba389fbca1",
+      "frames": 96,
+      "distinct_pixel_identities": 86,
+      "source_identities": [
+        "80ef21911785c4b6c89d4542dc6d097e25e249c03e1b6ab1a20a3735273864b8",
+        "8af757e1a0a22da23a714c178e53eda73015bd39e7e976ed44314e4fa537af6e"
+      ],
+      "trajectory": {
+        "present": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 4,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 2044,
+            "minimum": 0,
+            "maximum": 7336
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 24289,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 56853,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "persistence": {
+            "samples": 88,
+            "mean": 64328,
+            "minimum": 48121,
+            "maximum": 65535
+          },
+          "propagation": {
+            "samples": 57,
+            "mean": 50436,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "recovery": {
+            "samples": 88,
+            "mean": 1207,
+            "minimum": 0,
+            "maximum": 17414
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 58920,
+            "minimum": 50990,
+            "maximum": 65535
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 11298,
+            "minimum": 0,
+            "maximum": 30981
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 23809,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 442,
+            "minimum": 0,
+            "maximum": 5634
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 50016,
+            "minimum": 34554,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 1721,
+            "minimum": 0,
+            "maximum": 41808
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 786432,
+        "retained_bytes": 786432,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 3932160
+      },
+      "files_checked": 208,
+      "images_checked": 100
+    },
+    {
+      "directory": "12-spectral-memory-reset",
+      "score_identity": "a1fd556180dc2304c6abf1cc0346e2e2b21585f2e25a13c2ab00c71b084eeffa",
+      "frames": 96,
+      "distinct_pixel_identities": 86,
+      "source_identities": [
+        "80ef21911785c4b6c89d4542dc6d097e25e249c03e1b6ab1a20a3735273864b8",
+        "8af757e1a0a22da23a714c178e53eda73015bd39e7e976ed44314e4fa537af6e"
+      ],
+      "trajectory": {
+        "present": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 4,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 2193,
+            "minimum": 0,
+            "maximum": 17329
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 25403,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 56910,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "persistence": {
+            "samples": 88,
+            "mean": 64325,
+            "minimum": 48121,
+            "maximum": 65535
+          },
+          "propagation": {
+            "samples": 57,
+            "mean": 43912,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "recovery": {
+            "samples": 88,
+            "mean": 1210,
+            "minimum": 0,
+            "maximum": 17414
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 58347,
+            "minimum": 47168,
+            "maximum": 65535
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 11656,
+            "minimum": 0,
+            "maximum": 30981
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 19635,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 767,
+            "minimum": 0,
+            "maximum": 16787
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 49896,
+            "minimum": 34554,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 1751,
+            "minimum": 0,
+            "maximum": 47453
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 786432,
+        "retained_bytes": 786432,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 3932160
+      },
+      "files_checked": 208,
+      "images_checked": 100
+    },
+    {
+      "directory": "13-vault-fracture-morph",
+      "score_identity": "4859668ab5cc256699176717b3871c6ee95c149f7122547f7a00d86c2da1f402",
+      "frames": 96,
+      "distinct_pixel_identities": 36,
+      "source_identities": [
+        "8af757e1a0a22da23a714c178e53eda73015bd39e7e976ed44314e4fa537af6e"
+      ],
+      "trajectory": {
+        "present": true,
+        "operation": "morph",
+        "ordered_parent_count": 2,
+        "morph_algorithm_replayed": true,
+        "excavation_algorithm_replayed": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 0,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 573,
+            "minimum": 0,
+            "maximum": 3866
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 4491,
+            "minimum": 0,
+            "maximum": 26184
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 22203,
+            "minimum": 0,
+            "maximum": 41757
+          },
+          "persistence": {
+            "samples": 91,
+            "mean": 64436,
+            "minimum": 58105,
+            "maximum": 65535
+          },
+          "propagation": {
+            "samples": 34,
+            "mean": 31960,
+            "minimum": 4740,
+            "maximum": 57109
+          },
+          "recovery": {
+            "samples": 91,
+            "mean": 1099,
+            "minimum": 0,
+            "maximum": 7430
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 63733,
+            "minimum": 60253,
+            "maximum": 65535
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 244,
+            "minimum": 0,
+            "maximum": 653
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 46156,
+            "minimum": 34162,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 1086,
+            "minimum": 0,
+            "maximum": 3866
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 62190,
+            "minimum": 59271,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 496,
+            "minimum": 0,
+            "maximum": 3948
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 393216,
+        "retained_bytes": 786432,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 3538944
+      },
+      "files_checked": 208,
+      "images_checked": 99
+    },
+    {
+      "directory": "14-city-repair-morph",
+      "score_identity": "bc7dcce3b91d4a803a891c08f562732be3322acc67931b89df45f46bc2d6c639",
+      "frames": 96,
+      "distinct_pixel_identities": 96,
+      "source_identities": [
+        "f854ba3f55d47855fb509439f6a38664d47bfd96508c73956c4d3bcaede2c5e8"
+      ],
+      "trajectory": {
+        "present": true,
+        "operation": "morph",
+        "ordered_parent_count": 2,
+        "morph_algorithm_replayed": true,
+        "excavation_algorithm_replayed": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 2,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 641,
+            "minimum": 4,
+            "maximum": 3260
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 9270,
+            "minimum": 56,
+            "maximum": 38613
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 44538,
+            "minimum": 0,
+            "maximum": 62646
+          },
+          "persistence": {
+            "samples": 94,
+            "mean": 64587,
+            "minimum": 59104,
+            "maximum": 65535
+          },
+          "propagation": {
+            "samples": 94,
+            "mean": 44884,
+            "minimum": 1104,
+            "maximum": 64593
+          },
+          "recovery": {
+            "samples": 94,
+            "mean": 948,
+            "minimum": 0,
+            "maximum": 6431
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 63087,
+            "minimum": 59440,
+            "maximum": 65433
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 8825,
+            "minimum": 0,
+            "maximum": 17149
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 35567,
+            "minimum": 13901,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 219,
+            "minimum": 1,
+            "maximum": 2803
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 55992,
+            "minimum": 48254,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 1359,
+            "minimum": 16,
+            "maximum": 13471
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 393216,
+        "retained_bytes": 786432,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 3538944
+      },
+      "files_checked": 208,
+      "images_checked": 99
+    },
+    {
+      "directory": "15-woven-bitplane-morph",
+      "score_identity": "b2b366573f7c27a1ea5cc8bb02b1c5b9198999ae4507cea72b22ab57cf608992",
+      "frames": 96,
+      "distinct_pixel_identities": 67,
+      "source_identities": [
+        "f2660518dbecb7a3b520953ae50a803bda806fc179892ee0c98dfcd5288d2fcf"
+      ],
+      "trajectory": {
+        "present": true,
+        "operation": "morph",
+        "ordered_parent_count": 2,
+        "morph_algorithm_replayed": true,
+        "excavation_algorithm_replayed": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 5,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 845,
+            "minimum": 0,
+            "maximum": 9806
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 8201,
+            "minimum": 0,
+            "maximum": 59844
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 46250,
+            "minimum": 0,
+            "maximum": 63995
+          },
+          "persistence": {
+            "samples": 87,
+            "mean": 63247,
+            "minimum": 45853,
+            "maximum": 65535
+          },
+          "propagation": {
+            "samples": 44,
+            "mean": 56052,
+            "minimum": 13107,
+            "maximum": 65535
+          },
+          "recovery": {
+            "samples": 87,
+            "mean": 2288,
+            "minimum": 0,
+            "maximum": 19682
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 62781,
+            "minimum": 55604,
+            "maximum": 65375
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 2428,
+            "minimum": 0,
+            "maximum": 7340
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 56355,
+            "minimum": 17428,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 1437,
+            "minimum": 60,
+            "maximum": 9806
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 61616,
+            "minimum": 56139,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 1506,
+            "minimum": 0,
+            "maximum": 21875
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 393216,
+        "retained_bytes": 786432,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 3538944
+      },
+      "files_checked": 208,
+      "images_checked": 99
+    },
+    {
+      "directory": "16-contour-relapse-morph",
+      "score_identity": "f553644452c7195c5b4e5ce93d6461a0597230d06130de86715129d5b4abef1a",
+      "frames": 96,
+      "distinct_pixel_identities": 93,
+      "source_identities": [
+        "9aa5bcc87b9ff2465d03342b8204a66ce43fc0fa6e1a3496153df747f8442913"
+      ],
+      "trajectory": {
+        "present": true,
+        "operation": "morph",
+        "ordered_parent_count": 2,
+        "morph_algorithm_replayed": true,
+        "excavation_algorithm_replayed": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 2,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 2915,
+            "minimum": 0,
+            "maximum": 4950
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 44476,
+            "minimum": 0,
+            "maximum": 61600
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 56055,
+            "minimum": 0,
+            "maximum": 65167
+          },
+          "persistence": {
+            "samples": 91,
+            "mean": 64934,
+            "minimum": 63453,
+            "maximum": 65535
+          },
+          "propagation": {
+            "samples": 91,
+            "mean": 64036,
+            "minimum": 39851,
+            "maximum": 65535
+          },
+          "recovery": {
+            "samples": 91,
+            "mean": 601,
+            "minimum": 0,
+            "maximum": 2082
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 59396,
+            "minimum": 56514,
+            "maximum": 62853
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 325,
+            "minimum": 0,
+            "maximum": 959
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 12705,
+            "minimum": 6070,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 352,
+            "minimum": 0,
+            "maximum": 2922
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 53885,
+            "minimum": 50923,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 719,
+            "minimum": 0,
+            "maximum": 17623
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 393216,
+        "retained_bytes": 1179648,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 3932160
+      },
+      "files_checked": 208,
+      "images_checked": 99
+    },
+    {
+      "directory": "17-vault-excavation",
+      "score_identity": "c57081c276fe28a906eb9fd497fa770183a1a4d318550ae43c6650ca45bfcbc4",
+      "frames": 96,
+      "distinct_pixel_identities": 48,
+      "source_identities": [
+        "8af757e1a0a22da23a714c178e53eda73015bd39e7e976ed44314e4fa537af6e"
+      ],
+      "trajectory": {
+        "present": true,
+        "operation": "excavation",
+        "ordered_parent_count": 1,
+        "morph_algorithm_replayed": false,
+        "excavation_algorithm_replayed": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 0,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 166,
+            "minimum": 0,
+            "maximum": 745
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 1426,
+            "minimum": 0,
+            "maximum": 5823
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 5119,
+            "minimum": 0,
+            "maximum": 11070
+          },
+          "persistence": {
+            "samples": 93,
+            "mean": 62956,
+            "minimum": 44706,
+            "maximum": 65535
+          },
+          "propagation": {
+            "samples": 46,
+            "mean": 33952,
+            "minimum": 24299,
+            "maximum": 35973
+          },
+          "recovery": {
+            "samples": 93,
+            "mean": 2579,
+            "minimum": 0,
+            "maximum": 20829
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 65058,
+            "minimum": 64427,
+            "maximum": 65526
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 264,
+            "minimum": 0,
+            "maximum": 695
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 61644,
+            "minimum": 57392,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 335,
+            "minimum": 7,
+            "maximum": 745
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 64861,
+            "minimum": 63979,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 117,
+            "minimum": 0,
+            "maximum": 372
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 393216,
+        "retained_bytes": 786432,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 3538944
+      },
+      "files_checked": 208,
+      "images_checked": 99
+    },
+    {
+      "directory": "18-city-excavation",
+      "score_identity": "00d9ed77b7a49d7e46eb1a6b6ec3f3eef37e9d0fbb9d1f45ef18b4da825985c6",
+      "frames": 96,
+      "distinct_pixel_identities": 96,
+      "source_identities": [
+        "f854ba3f55d47855fb509439f6a38664d47bfd96508c73956c4d3bcaede2c5e8"
+      ],
+      "trajectory": {
+        "present": true,
+        "operation": "excavation",
+        "ordered_parent_count": 1,
+        "morph_algorithm_replayed": false,
+        "excavation_algorithm_replayed": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 3,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 2191,
+            "minimum": 702,
+            "maximum": 4645
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 14942,
+            "minimum": 1976,
+            "maximum": 60010
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 43111,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "persistence": {
+            "samples": 94,
+            "mean": 61659,
+            "minimum": 48184,
+            "maximum": 65535
+          },
+          "propagation": {
+            "samples": 78,
+            "mean": 47116,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "recovery": {
+            "samples": 94,
+            "mean": 3876,
+            "minimum": 0,
+            "maximum": 17351
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 60134,
+            "minimum": 57257,
+            "maximum": 63061
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 7461,
+            "minimum": 0,
+            "maximum": 18232
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 23214,
+            "minimum": 152,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 222,
+            "minimum": 2,
+            "maximum": 2831
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 56223,
+            "minimum": 47077,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 2798,
+            "minimum": 0,
+            "maximum": 19062
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 393216,
+        "retained_bytes": 786432,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 3538944
+      },
+      "files_checked": 208,
+      "images_checked": 99
+    },
+    {
+      "directory": "19-woven-excavation",
+      "score_identity": "549d1e02ecc7337a1b598c42ad70cb067836ef4d45e6c87e82560351ebd276d1",
+      "frames": 96,
+      "distinct_pixel_identities": 78,
+      "source_identities": [
+        "f2660518dbecb7a3b520953ae50a803bda806fc179892ee0c98dfcd5288d2fcf"
+      ],
+      "trajectory": {
+        "present": true,
+        "operation": "excavation",
+        "ordered_parent_count": 1,
+        "morph_algorithm_replayed": false,
+        "excavation_algorithm_replayed": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 0,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 822,
+            "minimum": 0,
+            "maximum": 1912
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 9849,
+            "minimum": 0,
+            "maximum": 17174
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 18307,
+            "minimum": 0,
+            "maximum": 23223
+          },
+          "persistence": {
+            "samples": 93,
+            "mean": 63760,
+            "minimum": 58581,
+            "maximum": 65535
+          },
+          "propagation": {
+            "samples": 60,
+            "mean": 23933,
+            "minimum": 4572,
+            "maximum": 56649
+          },
+          "recovery": {
+            "samples": 93,
+            "mean": 1775,
+            "minimum": 0,
+            "maximum": 6954
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 63898,
+            "minimum": 63311,
+            "maximum": 64931
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 3041,
+            "minimum": 0,
+            "maximum": 4087
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 53928,
+            "minimum": 51113,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 1111,
+            "minimum": 200,
+            "maximum": 1912
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 62141,
+            "minimum": 61087,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 622,
+            "minimum": 0,
+            "maximum": 2896
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 393216,
+        "retained_bytes": 3145728,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 5898240
+      },
+      "files_checked": 208,
+      "images_checked": 99
+    },
+    {
+      "directory": "20-contour-excavation",
+      "score_identity": "fecdb8b9594c97be7ca04ccf614d1a18ffd838f3c2be749021e3117759e40e9f",
+      "frames": 96,
+      "distinct_pixel_identities": 96,
+      "source_identities": [
+        "9aa5bcc87b9ff2465d03342b8204a66ce43fc0fa6e1a3496153df747f8442913"
+      ],
+      "trajectory": {
+        "present": true,
+        "operation": "excavation",
+        "ordered_parent_count": 1,
+        "morph_algorithm_replayed": false,
+        "excavation_algorithm_replayed": false
+      },
+      "analysis": {
+        "frames_recomputed": 96,
+        "metrics_per_frame": 13,
+        "full_resolution_pixel_frames": 9437184,
+        "phase_events": 2,
+        "backend": "numpy",
+        "memory": {
+          "retained_image_bytes": 1376256,
+          "working_image_bytes": 196608,
+          "frame_record_bytes": 15360,
+          "fixed_workspace_bytes": 8192,
+          "serialization_bytes": 4194305,
+          "caller_input_bytes": 393216,
+          "peak_bytes": 6183937,
+          "limit_bytes": 67108864
+        },
+        "summary": {
+          "motion-energy": {
+            "samples": 95,
+            "mean": 2288,
+            "minimum": 156,
+            "maximum": 4958
+          },
+          "changed-occupancy": {
+            "samples": 95,
+            "mean": 18724,
+            "minimum": 2228,
+            "maximum": 39121
+          },
+          "damage-occupancy": {
+            "samples": 96,
+            "mean": 45940,
+            "minimum": 0,
+            "maximum": 64716
+          },
+          "persistence": {
+            "samples": 94,
+            "mean": 62525,
+            "minimum": 50451,
+            "maximum": 65534
+          },
+          "propagation": {
+            "samples": 88,
+            "mean": 54908,
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "recovery": {
+            "samples": 94,
+            "mean": 3010,
+            "minimum": 1,
+            "maximum": 15084
+          },
+          "recurrence": {
+            "samples": 92,
+            "mean": 60007,
+            "minimum": 55333,
+            "maximum": 64558
+          },
+          "colour-drift": {
+            "samples": 96,
+            "mean": 8785,
+            "minimum": 0,
+            "maximum": 21976
+          },
+          "structural-survival": {
+            "samples": 96,
+            "mean": 26362,
+            "minimum": 1969,
+            "maximum": 65535
+          },
+          "instability": {
+            "samples": 94,
+            "mean": 309,
+            "minimum": 17,
+            "maximum": 963
+          },
+          "reference-similarity": {
+            "samples": 96,
+            "mean": 54025,
+            "minimum": 43389,
+            "maximum": 65535
+          },
+          "alpha-motion": {
+            "samples": 95,
+            "mean": 0,
+            "minimum": 0,
+            "maximum": 0
+          },
+          "phase-delta": {
+            "samples": 95,
+            "mean": 2228,
+            "minimum": 1,
+            "maximum": 19684
+          }
+        }
+      },
+      "cursor_memory": {
+        "source_bytes": 393216,
+        "retained_bytes": 786432,
+        "private_field_bytes": 393216,
+        "working_bytes": 2359296,
+        "cursor_peak_bytes": 3538944
+      },
+      "files_checked": 208,
+      "images_checked": 99
+    }
+  ],
+  "verification_seconds": 38.763518
+}

@@ -20,9 +20,9 @@ def main():
         checks.append({"name":name,"passed":bool(condition)})
         if not condition:
             raise AssertionError(name)
-    def invoke(directory,*extra,success=True,count=20,frames=12,width=40,height=32):
+    def invoke(directory,*extra,success=True,count=20,frames=12,width=40,height=32,edition=1):
         command=[str(executable),"--out",str(directory),"--count",str(count),"--frames",str(frames),
-                 "--width",str(width),"--height",str(height),"--seed","20261208",*extra]
+                 "--width",str(width),"--height",str(height),"--seed","20261208","--edition",str(edition),*extra]
         start=time.perf_counter()
         result=subprocess.run(command,capture_output=True,text=True,encoding="utf-8",timeout=180)
         commands.append({"arguments":command[1:],"returncode":result.returncode,
@@ -104,6 +104,27 @@ def main():
             check("duplicate or zero dimensions/ranges rejected",not broken.exists())
             check("all analysis ranges complete and explicit",
                 all(json.loads(p.read_text())["analysis"]["complete"] for p in output.glob("*/temporal-analysis.json")))
+            before=snapshot(output)
+            measured=json.loads(invoke(output,"--benchmark").stdout)
+            check("CPU benchmark has three explicit trials and exact sequence witnesses",
+                measured["trials"]==3 and len(measured["works"])==20 and
+                all(len(w["canonical_replay_us"])==3 and len(w["output_and_receipt_sequence_sha256"])==64 for w in measured["works"]))
+            check("CPU benchmark is read-only and includes all attempted trials",snapshot(output)==before and
+                  measured["total_pixel_operator_visit_bound"]==3*measured["pixel_operator_visit_bound_per_sweep"])
+            curated=root/"curated"
+            invoke(curated,edition=2)
+            refined=json.loads((curated/"campaign.json").read_text())
+            check("refined edition is explicit and retains all twenty authorable studies",
+                  refined["temporal_campaign_version"]==2 and refined["edition"]==2 and len(refined["works"])==20)
+            check("working bound covers retained sources, analyzer, all contact copies and metadata",
+                  refined["peak_working_set_bound"]==refined["source_bank_bytes"]+max(w["owned_peak_bytes"] for w in refined["works"]) and
+                  all(w["contact_payload_peak_bytes"]==36*40*32*4 and
+                      w["postprocess_peak_bytes"]==w["analysis_peak_bytes"]+w["contact_payload_peak_bytes"]+refined["metadata_reserve_bytes"] and
+                      w["owned_peak_bytes"]==max(w["export_peak_bytes"],w["postprocess_peak_bytes"]) for w in refined["works"]))
+            before=snapshot(curated);invoke(curated,"--verify",edition=2)
+            check("refined edition exact replay is read-only",snapshot(curated)==before)
+            invoke(curated,"--verify",edition=1,success=False)
+            check("editions cannot silently substitute retained provenance",snapshot(curated)==before)
         status="passed"
     except Exception as error:
         status="failed"

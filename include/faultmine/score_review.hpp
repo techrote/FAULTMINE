@@ -12,6 +12,7 @@ struct ScoreReviewRequest {
     std::uint64_t stop_after{512U};
     const GeneratedSourceProvenance* source_provenance{};
     const core::ScoreTrajectoryDerivation* trajectory{};
+    const ManualScoreOrigin* manual_origin{};
 };
 struct ScoreReviewResult {
     std::uint64_t delivered_frames{};

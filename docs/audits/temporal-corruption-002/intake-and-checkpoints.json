@@ -1,0 +1,71 @@
+{
+  "mission": "TEMPORAL-CORRUPTION-RENAISSANCE-002",
+  "disposition": "Experimental/Draft/HOLD",
+  "accepted_main": "acb46e8c6f0c112dba41185b1e386c9f0e7d7db0",
+  "donors": {
+    "pr74": "ef55d275871ffd3daffe029f35a50d4a9304784b",
+    "pr75": "5fbc421123c43831d1df30c457c33dde81ed3dba",
+    "main_and_pr74_ancestors_of_pr75": true
+  },
+  "pr75_ci": {
+    "run": 46775618124,
+    "conclusion": "success",
+    "jobs": 3
+  },
+  "pr75_independent_archive_inspection": {
+    "artifact": 15554807185,
+    "outer_bytes": 69191571,
+    "outer_sha256": "d78720eb9a7b509a7bc2d3b09b409d1ca8bf59b22ceeb82d530b8016ba8e8bb0",
+    "inner_bytes": 69443821,
+    "inner_sha256": "eda4cde36cb7c5e3a5e84c353d4f80a0c30e0fc1621952ca88aceeb19ee7bcec",
+    "crc_passed": true,
+    "files": 977,
+    "inventory_entries": 976,
+    "inventory_complete_exact": true,
+    "pe_x64_executables": 8,
+    "native_exe_sha256": "12e60f028747d5dee7e73005ccb847132c71143c0e0eb48ae6b736a78ac50bce",
+    "scope": "Observed by parent before first executor restart; downloaded local archive was subsequently lost. This is a preserved observation receipt, not a claim that the old local download still exists."
+  },
+  "historical_fresh_linux_foundry": {
+    "items": 148,
+    "generated_files_byte_compared_with_pr75_windows": 666,
+    "all_equal": true,
+    "source_identity": "9280583ee00fa5db362280d4cc432e8c7d9d58acb08b8d8bbaa5c4ca3af0398c",
+    "generation_seconds": 31.49,
+    "cpu_release_ctest": "25/25",
+    "research_cli_checks": 111,
+    "research_cli_commands": 139
+  },
+  "new_edition1_download": {
+    "source_commit": "ce210f36621c7d304b77608faa80fce2230d48b2",
+    "ci_run": 48187033816,
+    "artifact": 16228664372,
+    "zip_bytes": 199153625,
+    "zip_sha256": "6fdbf6b45d2980e327631f2254a2c97b0ddb3553cb19cd85f2a1322f6bd1a2eb",
+    "zip_crc_passed": true,
+    "zip_members": 4175,
+    "uncompressed_bytes": 872832921,
+    "native_fresh_replay_with_newer_executable": {
+      "works": 20,
+      "frames": 1920,
+      "all_artifact_bytes_equal": true
+    },
+    "independent_python": "All13 full-frame metrics, source recipes, receipts, ordered parents, contact tiles and projects passed; separate detailed report retained."
+  },
+  "qualified_checkpoint": {
+    "source_commit": "d34fc2af62458d962e7dd03ae3afac73fb13089b",
+    "ci_run": 48188819770,
+    "jobs": {
+      "portable_release": "success",
+      "portable_sanitizer": "success",
+      "windows_debug_release_native_foundry_packaging": "success"
+    },
+    "native_scope": "Temporal analysis/contact/A-B and score controls; later editable-continuation changes require their own current-head run."
+  },
+  "limitations": [
+    "Repeated executor resets lost volatile build outputs; GitHub checkpoints and hosted artifacts remained recoverable.",
+    "Shared-host OOM and ENOSPC interrupted local work; these are recorded failed attempted conditions, not passed tests.",
+    "PR75 packaged12-frame morph is a neutral replay control with identical pixels, not an artistic trajectory.",
+    "Physical owner visual/performance acceptance and production admission remain open."
+  ]
+}

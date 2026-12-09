@@ -1,0 +1,194 @@
+{
+  "status": "experimental-draft-hold",
+  "source_families": [
+    "geometry-gradient",
+    "architecture"
+  ],
+  "attempted_conditions": 20,
+  "unique_output_identities": 20,
+  "png_roundtrip_checks": 20,
+  "median_render_ms_by_condition": {
+    "geometry-gradient/00-source": 0.118464,
+    "geometry-gradient/01-address-fold": 5.48925,
+    "geometry-gradient/02-address-carry": 5.74873,
+    "geometry-gradient/03-address-gated": 5.73756,
+    "geometry-gradient/04-bits-31": 13.382,
+    "geometry-gradient/05-bits-112": 7.72433,
+    "geometry-gradient/06-bits-224": 8.57061,
+    "geometry-gradient/07-erasure-72": 2.22247,
+    "geometry-gradient/08-erasure-144": 3.20008,
+    "geometry-gradient/09-erasure-parity": 3.06494,
+    "architecture/00-source": 0.059393,
+    "architecture/01-address-fold": 7.39579,
+    "architecture/02-address-carry": 6.36871,
+    "architecture/03-address-gated": 5.9115,
+    "architecture/04-bits-31": 13.8852,
+    "architecture/05-bits-112": 8.32431,
+    "architecture/06-bits-224": 8.90737,
+    "architecture/07-erasure-72": 1.67232,
+    "architecture/08-erasure-144": 2.91631,
+    "architecture/09-erasure-parity": 2.69965
+  },
+  "files": [
+    {
+      "path": "geometry-gradient/00-source.png",
+      "canonical_identity": "e99bb408c4e4505ae90bad4045e3fc46c01e2597f81a043b9ebc3ac765762a9b",
+      "png_file_sha256": "98f18e02ceedc4b6403e37b5556c7f3a6149d5c01a7edfc709b8ea1065210566",
+      "rgba_file_sha256": "249c305e880dbe9819ddf28854d84e5f49b6894b57bc7428b3cb45e2ba43835d",
+      "genome_file_sha256": "4151a0978d88dc5f0800d652ecb3655e305c12fb3b7f01f0812d06d261c8b291",
+      "roundtrip_rgba_equal": true
+    },
+    {
+      "path": "geometry-gradient/01-address-fold.png",
+      "canonical_identity": "fcf29f100ba8927004d876b94bd1a1ed0e1cf2ea9ab0657f573abc9171c993ea",
+      "png_file_sha256": "c463092c3b56e9d8bfecfd1194312961249a095138176fe87256c0d667f60176",
+      "rgba_file_sha256": "8f8ebbc8c41bfce1c86ee239ec38ba39c7f99ec9ed36ec3a8c4995073c86fcbd",
+      "genome_file_sha256": "2017a520aa01486a47e4e981faf8bffa3cf54c19e72ac02191ea18f32e0e64df",
+      "roundtrip_rgba_equal": true
+    },
+    {
+      "path": "geometry-gradient/02-address-carry.png",
+      "canonical_identity": "31ed4f8f1a3b76ad0d61ac94bb444fe6b397aabf028c7c0ec6e35adbd368c67a",
+      "png_file_sha256": "27025e3345b08fc4f770d08d155bed05a5d5cb2209024742c13f9cecabdcf51a",
+      "rgba_file_sha256": "635791bfb1453ed68dd64698f75c97840d96e35cf483ddabd6a7ca71b94c3616",
+      "genome_file_sha256": "cd972b4201d3fdec38648f64ee4cea22b5e6782d6708dd413afd9f708f6218c3",
+      "roundtrip_rgba_equal": true
+    },
+    {
+      "path": "geometry-gradient/03-address-gated.png",
+      "canonical_identity": "9f9e608515f88d49734d01d69416085ab80848907cbce66890f8d4ed8bb7551f",
+      "png_file_sha256": "e49d2554aec9134e55e9b16c9b90f78bc4f1826ab3cb31e9858ea62c8b412e21",
+      "rgba_file_sha256": "4853e682a365043a4528a1446ae27799862809c651f78a26fa33a855487a87b4",
+      "genome_file_sha256": "f50927ea25ef13950b5bdb63407b28b2384b21749beb22f2637d5e8c1ec39861",
+      "roundtrip_rgba_equal": true
+    },
+    {
+      "path": "geometry-gradient/04-bits-31.png",
+      "canonical_identity": "f3711c79ed6a987e674a027900ff1bd833d315f6faa6372ae98fb1c657a2d572",
+      "png_file_sha256": "9ee1d630cda1560c62dfedede82d69d10d36a67c2851de67e67ba76129278afb",
+      "rgba_file_sha256": "26e335592e295ee986888e95b837b47096bcdebb7b19a01aa2241d23deb0447d",
+      "genome_file_sha256": "193fd980c622800b38f6a01e22627bb1dec23c288d99b3a4d08d16f71b0d1868",
+      "roundtrip_rgba_equal": true
+    },
+    {
+      "path": "geometry-gradient/05-bits-112.png",
+      "canonical_identity": "8a3afa5313d1dd1834892c7f1359f2cf55535dafd3c324c933ad0cac038deaf6",
+      "png_file_sha256": "bd881189b6563facd13393ab61cbab5bbe7d25b8cc6ee186810bffc0dc017ccd",
+      "rgba_file_sha256": "3873948926956c7b802bbace28957b555671270816be91348d31c3e5568876be",
+      "genome_file_sha256": "20f7badffe13486d729bdef12dde7404cb6b56d39c515da0dc5ef76f6d3cd570",
+      "roundtrip_rgba_equal": true
+    },
+    {
+      "path": "geometry-gradient/06-bits-224.png",
+      "canonical_identity": "4af005e92df777bf272d56b6183e14560a7d8e875f79195d86af288851ea56f4",
+      "png_file_sha256": "0b06c903c47faaea5ea284d9d8b00b18e5cb19961de5fb6b1f8126d4bb4c411f",
+      "rgba_file_sha256": "c3554f69e17eb3fd58ccefc80efd13bb197e72a0baf74b37551d15a37408cbfc",
+      "genome_file_sha256": "f86d13a1826e19c27f08f327a2231d8bbbcf565acbf8896b71e40517d88a6b6e",
+      "roundtrip_rgba_equal": true
+    },
+    {
+      "path": "geometry-gradient/07-erasure-72.png",
+      "canonical_identity": "2480079ee325437c87b1584ebb4d2e61ccd5b8f0126ce643a48c168dd670d08c",
+      "png_file_sha256": "dd1a5609432d1cdd24c4b01e228a777f6fe0f949774a268dbf756b0b4c5736b0",
+      "rgba_file_sha256": "d36f2aa2f35e24365e8ef8e065782c82fa8b722532f4000d12848cf4881781bc",
+      "genome_file_sha256": "f2e2e30441e1f066e1010705eb8c33997d2a73230b4d87b4d67c8bc046b65919",
+      "roundtrip_rgba_equal": true
+    },
+    {
+      "path": "geometry-gradient/08-erasure-144.png",
+      "canonical_identity": "b1e6f984832efabeaab0ca2eae11acbcdcd31a1ca845ddf189915e23031ee7b8",
+      "png_file_sha256": "0479895d11a299c62cbc370132d51d9606775565714083b2f50242d1cb6ab39c",
+      "rgba_file_sha256": "2b626cafc45a7c9be0e2bfcc04ca1c3df964e195fa2c451a3312413331f6996a",
+      "genome_file_sha256": "fcc0bf7965c541a4eb49ffb0c6f1e42029ffb0f0f081f09e2c11b3ed1625a0bb",
+      "roundtrip_rgba_equal": true
+    },
+    {
+      "path": "geometry-gradient/09-erasure-parity.png",
+      "canonical_identity": "b804afccd7b94733a88620ae4bab81f7551e3ae526378d29260893921552450b",
+      "png_file_sha256": "34bc8274f2967274656250e043384275cfbbbfc3135b4db50415f31d6d1dd222",
+      "rgba_file_sha256": "da694c106fdac87f140b1772cea90650d8b9de37660618cc564715aa766b221b",
+      "genome_file_sha256": "b7ddc1a25cf29c79c01b115a139ad8970e793be91e3259b30eed51542032d957",
+      "roundtrip_rgba_equal": true
+    },
+    {
+      "path": "architecture/00-source.png",
+      "canonical_identity": "7fc753a137750c5a51edc9172b11392229c54fa4ebac138ff42189dfe0af6531",
+      "png_file_sha256": "90f063d6d792f3691e1d1a4ff3abc2e667d4d20138f0956c68cef8041ae3d748",
+      "rgba_file_sha256": "13426553ff016e0ff122357169d700da7f865fae80ca48b2b2486ff8260ddb9f",
+      "genome_file_sha256": "4151a0978d88dc5f0800d652ecb3655e305c12fb3b7f01f0812d06d261c8b291",
+      "roundtrip_rgba_equal": true
+    },
+    {
+      "path": "architecture/01-address-fold.png",
+      "canonical_identity": "4687252c234a634932e67f10324d0a35105d0ed8f7e59c057239c88e0d74e9a7",
+      "png_file_sha256": "3e72e8cb904e64e65b214182fb61a37bf7103516f5d9fc297ad3b6b5de833ad3",
+      "rgba_file_sha256": "0987f18eb3d066a72c0a7fbfc3869013be6a920937b8f64d113ac5b805f769f2",
+      "genome_file_sha256": "2017a520aa01486a47e4e981faf8bffa3cf54c19e72ac02191ea18f32e0e64df",
+      "roundtrip_rgba_equal": true
+    },
+    {
+      "path": "architecture/02-address-carry.png",
+      "canonical_identity": "041a787f9f9830b425da3e9a64b20e18d438b0ac5b251c32a31a42a7e3c94384",
+      "png_file_sha256": "9e2418a3c0df66f510e9a2b90e0aa02966bcec29bf8355c96b0f2fbd862da2e9",
+      "rgba_file_sha256": "d73a1da0ce9cdaf41bcab8298f45cda7f18da55eebe9e8e098cb1222ac6f7c26",
+      "genome_file_sha256": "cd972b4201d3fdec38648f64ee4cea22b5e6782d6708dd413afd9f708f6218c3",
+      "roundtrip_rgba_equal": true
+    },
+    {
+      "path": "architecture/03-address-gated.png",
+      "canonical_identity": "73344ea8b7c024f6c7ed7ea7df722cd9cee9b62db6f20c9702faf6e5f4646195",
+      "png_file_sha256": "6aa485f2e20e0426fbc8f582b7005ca9d9ca16be7dcac42ad5b0ee05c6d9b909",
+      "rgba_file_sha256": "2e86e92018751acda7dde5871eb7ccf529b377b3bd1bed38746ba54cffe9393e",
+      "genome_file_sha256": "f50927ea25ef13950b5bdb63407b28b2384b21749beb22f2637d5e8c1ec39861",
+      "roundtrip_rgba_equal": true
+    },
+    {
+      "path": "architecture/04-bits-31.png",
+      "canonical_identity": "dd669081c6c23c4ff53c620678a301aa94a94d051a0a4c84024049ae825b7f2f",
+      "png_file_sha256": "9f60df4c9a70d1ee84837380ec8f9c87cad0aa4ee615901dc8c22bfe6e6f10e6",
+      "rgba_file_sha256": "71f67d6c8c0f12f371327d67449db06f9a87b88556deb8ffbf1d7414dea9eb0f",
+      "genome_file_sha256": "193fd980c622800b38f6a01e22627bb1dec23c288d99b3a4d08d16f71b0d1868",
+      "roundtrip_rgba_equal": true
+    },
+    {
+      "path": "architecture/05-bits-112.png",
+      "canonical_identity": "ff1664a45ef06e5e7afcddb7e7ef73883cddbbb91033d3c2ec5c4d146c2bd6b8",
+      "png_file_sha256": "e8e45e9f85d901db57febb360b281e461dbb68fdf4dafb074962fb9274c7a4bd",
+      "rgba_file_sha256": "9e971e9913d471538047ed4c63ca99e7183ebf1f5bddbd4bb0ddad27b738ed18",
+      "genome_file_sha256": "20f7badffe13486d729bdef12dde7404cb6b56d39c515da0dc5ef76f6d3cd570",
+      "roundtrip_rgba_equal": true
+    },
+    {
+      "path": "architecture/06-bits-224.png",
+      "canonical_identity": "d0d5e5fd41db1438635d07ed706697e7288f54afd29e009e0ad6e3be599283ac",
+      "png_file_sha256": "c12dc42295c1def37b5d234f73c2ea0d6474baefdf6dd377aeb914ee69aeb0b3",
+      "rgba_file_sha256": "613586af3a330d40397b67b9eb3aba15e6eeb51c6c225caf8f822965c29ced02",
+      "genome_file_sha256": "f86d13a1826e19c27f08f327a2231d8bbbcf565acbf8896b71e40517d88a6b6e",
+      "roundtrip_rgba_equal": true
+    },
+    {
+      "path": "architecture/07-erasure-72.png",
+      "canonical_identity": "1b6620e14c351a2568eaf6868785f8b2784408defd3c34452bb939c80d9c18ac",
+      "png_file_sha256": "5a727d22a81986c928df4c5c3792f49e0142882d4b124855cc89ee3e91ed728f",
+      "rgba_file_sha256": "31428eee882ad8eeb289f18d5eb9e4d7c93e1403f4ec5fc8d403e86140e86ee2",
+      "genome_file_sha256": "f2e2e30441e1f066e1010705eb8c33997d2a73230b4d87b4d67c8bc046b65919",
+      "roundtrip_rgba_equal": true
+    },
+    {
+      "path": "architecture/08-erasure-144.png",
+      "canonical_identity": "fe27cbb4f33707c428fab4f1cf6dba8dc713efdfbbf1da8464e374a3386d291c",
+      "png_file_sha256": "5b6558d4bd8bafe1d2ae632122de2fe48dd3b265f25ca553524c3eae2fbb38b3",
+      "rgba_file_sha256": "258353ce6e668d2ae15e39fb81a625c1d98aa288558c60156c8e6a24c618ffd0",
+      "genome_file_sha256": "fcc0bf7965c541a4eb49ffb0c6f1e42029ffb0f0f081f09e2c11b3ed1625a0bb",
+      "roundtrip_rgba_equal": true
+    },
+    {
+      "path": "architecture/09-erasure-parity.png",
+      "canonical_identity": "80a437fbccc038c6bfbc53143ac89ecb456d052389addf551a155069e0819c3a",
+      "png_file_sha256": "5b01e6c707223a7915ef0eb972f25be259ff76c7f968572480c787dd1fbb313d",
+      "rgba_file_sha256": "b328ebe82f68b2022ba5e6520536740445c7e00abd865ef37edbf5a6b27be923",
+      "genome_file_sha256": "b7ddc1a25cf29c79c01b115a139ad8970e793be91e3259b30eed51542032d957",
+      "roundtrip_rgba_equal": true
+    }
+  ]
+}
