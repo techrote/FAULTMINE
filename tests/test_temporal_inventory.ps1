@@ -61,8 +61,76 @@ function Check-Fixture([string]$Name, [string]$Root, [bool]$Accept) {
     $checks.Add([ordered]@{ name = $Name; passed = $passed; accepted = $accepted; unchanged = $unchanged; reason = $reason })
     if (-not $passed) { throw "Inventory fixture failed: $Name; $reason" }
 }
+function Invoke-LegacyPowerShell([string]$Arguments) {
+    $start = New-Object System.Diagnostics.ProcessStartInfo
+    $start.FileName = $legacyPowerShell
+    $start.Arguments = $Arguments
+    $start.WorkingDirectory = $owned
+    $start.UseShellExecute = $false
+    $start.CreateNoWindow = $true
+    $start.RedirectStandardOutput = $true
+    $start.RedirectStandardError = $true
+    $process = New-Object System.Diagnostics.Process
+    $process.StartInfo = $start
+    try {
+        if (-not $process.Start()) { throw 'Could not start Windows PowerShell 5.1.' }
+        # Drain both pipes while waiting; only our bounded four-file fixture runs.
+        $stdout = $process.StandardOutput.ReadToEndAsync()
+        $stderr = $process.StandardError.ReadToEndAsync()
+        if (-not $process.WaitForExit(30000)) {
+            $process.Kill()
+            $process.WaitForExit()
+            throw 'Windows PowerShell inventory fixture exceeded 30 seconds.'
+        }
+        $output = $stdout.GetAwaiter().GetResult()
+        $errorOutput = $stderr.GetAwaiter().GetResult()
+        if ($output.Length -gt 65536 -or $errorOutput.Length -gt 65536) {
+            throw 'Windows PowerShell inventory fixture exceeded its output bound.'
+        }
+        return [ordered]@{ exit_code = $process.ExitCode; stdout = $output.Trim(); stderr = $errorOutput.Trim() }
+    } finally { $process.Dispose() }
+}
+function Check-LegacyFixture([string]$Name, [string]$Root) {
+    $script = Join-Path $Root 'VERIFY-INVENTORY.ps1'
+    if ($script.Contains('"') -or $script.StartsWith('\\?\')) { throw 'Legacy host fixture must use an ordinary logical path.' }
+    $before = Get-Snapshot $Root
+    # Match VERIFY-TEMPORAL.cmd: this is the system powershell.exe, not pwsh,
+    # and the copied shipped script receives its raw, unprefixed long filename.
+    $result = Invoke-LegacyPowerShell ('-NoProfile -ExecutionPolicy Bypass -File "' + $script + '"')
+    $unchanged = (Get-Snapshot $Root) -ceq $before
+    $passed = ($result.exit_code -eq 0) -and $unchanged -and
+        ($result.stdout -match 'Read-only inventory verified: 4 files\.')
+    $checks.Add([ordered]@{
+        name = $Name; passed = $passed; accepted = ($result.exit_code -eq 0); unchanged = $unchanged
+        host = $legacyPowerShell; host_version = $legacyHostVersion
+        logical_root = $Root; logical_root_characters = $Root.Length
+        logical_script_characters = $script.Length; extended_prefix_supplied = $false
+        exit_code = $result.exit_code; stdout = $result.stdout; stderr = $result.stderr
+    })
+    if (-not $passed) { throw "Windows PowerShell inventory fixture failed: $Name; $($result.stderr)" }
+}
 $status = 'passed'
 try {
+    if ([Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT) {
+        $legacyPowerShell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+        if (-not (Test-Path -LiteralPath $legacyPowerShell -PathType Leaf)) { throw 'The shipped Windows PowerShell host is unavailable.' }
+        $version = Invoke-LegacyPowerShell '-NoProfile -Command "$PSVersionTable.PSVersion.ToString()"'
+        $legacyHostVersion = $version.stdout
+        $versionPassed = ($version.exit_code -eq 0) -and ($legacyHostVersion -match '^5\.1\.\d+\.\d+$')
+        $checks.Add([ordered]@{
+            name = 'exact shipped Windows PowerShell 5.1 host'; passed = $versionPassed
+            host = $legacyPowerShell; host_version = $legacyHostVersion; exit_code = $version.exit_code
+        })
+        if (-not $versionPassed) { throw "The shipped verification host was not Windows PowerShell 5.1: $legacyHostVersion" }
+        Check-LegacyFixture 'Windows PowerShell 5.1 short-root inventory succeeds read-only' (New-Fixture 'legacy-short')
+        $longName = 'legacy-owner-' + [char]0x03bb + '-' + [char]0x96ea
+        while ((Join-Path $owned $longName).Length -lt 360) {
+            $longName = Join-Path $longName ('segment-' + ('p' * 64))
+        }
+        $longRoot = New-Fixture $longName
+        if ($longRoot.Length -le 350 -or $longRoot.Length -gt 768) { throw 'Legacy host long-root fixture is outside its 351..768 character bound.' }
+        Check-LegacyFixture 'Windows PowerShell 5.1 >350-character Unicode root inventory succeeds read-only' $longRoot
+    }
     Check-Fixture 'canonical inventory succeeds read-only' (New-Fixture 'canonical') $true
     foreach ($alias in @('./alpha.txt', 'nested//gamma.txt', 'nested/./gamma.txt', 'alpha.txt.', 'alpha.txt ')) {
         $root = New-Fixture ('alias-' + $checks.Count)

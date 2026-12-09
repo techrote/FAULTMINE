@@ -1,0 +1,96 @@
+{
+  "format": "faultmine-native-presentation-inspection",
+  "version": 1,
+  "source_commit": "b25224ec6ceded84c5fa9ca22cefa599362bac97",
+  "run_id": 48206338515,
+  "windows_job_id": 147971071613,
+  "artifact": {
+    "id": 16238547484,
+    "name": "FAULTMINE-research-failure-diagnostics",
+    "bytes": 1580346,
+    "sha256": "55db28284b93e146062e3b1a5489310ebf13daebdb39097f49ea57ce160e3a00"
+  },
+  "capture_method": {
+    "window": "Actual shown Win32 HWND through PrintWindow",
+    "gpu": "Separate actual D3D11 backbuffer readback before Present; no Win32 controls"
+  },
+  "observed": {
+    "contact_window_dimensions": [
+      992,
+      688
+    ],
+    "contact_gpu_dimensions": [
+      976,
+      629
+    ],
+    "score_viewport_dimensions": [
+      606,
+      363
+    ],
+    "contact_frames": [
+      0,
+      3,
+      6,
+      9,
+      12,
+      15,
+      19,
+      22,
+      25,
+      28,
+      31,
+      35
+    ],
+    "all_contact_thumbnails_and_frame_labels_visible": true,
+    "contact_artwork_present_in_actual_window": true,
+    "contact_grid_clear_of_right_inspector_and_bottom_transport": true,
+    "all_thirteen_score_transport_buttons_visible": true,
+    "separate_gpu_readback_agrees_with_window_artwork": true,
+    "editable_draft_returns_to_existing_ordinary_editor_projection": true,
+    "ordinary_editor_inherited_control_overlay_retained": true,
+    "debug_release_capture_pairs_byte_identical": true
+  },
+  "images": [
+    {
+      "file": "temporal-native-Release-contact.bmp",
+      "bytes": 2730106,
+      "sha256": "40fa52355a0fedb8015005768000b954def8b52f50b17f9fc7745ec511f36732"
+    },
+    {
+      "file": "temporal-native-Release-contact-gpu.bmp",
+      "bytes": 2455738,
+      "sha256": "1508d6383add9288830c405d8ecb7f98c3e037e7784de73acf71daed3696870f"
+    },
+    {
+      "file": "temporal-native-Release-editable-draft.bmp",
+      "bytes": 2730106,
+      "sha256": "0416d4537585658eb439c15e96246d2326acae02370cc40b7ea0e4292bc99aa5"
+    },
+    {
+      "file": "temporal-native-Release-editable-draft-gpu.bmp",
+      "bytes": 2455738,
+      "sha256": "8354b16ae395f153abd4d8ebc374268c43aeca56f266ede06d55bd46f2cd1cae"
+    }
+  ],
+  "native_log": {
+    "file": "score-ui-Release.txt",
+    "sha256": "f2774986d74f9d6ebbb4a09d7522cc060b39f330bde7f90e806032b8ade160f1",
+    "passed": [
+      "score contact and A/B geometry against actual control rectangles",
+      "opening a score from a small ordinary editor expands to the score minimum",
+      "minimum-window controls fit and Close restores ordinary-editor viewport/tracking",
+      "raw greater-than-350-character Unicode score, WIC, project text, source provenance, export and manual-origin workflows",
+      "manual continuation, exact-key replacement, two-generation save/reopen and exact canonical export"
+    ]
+  },
+  "qualification_scope": {
+    "native_debug_release": "passed on hosted Windows",
+    "portable_release_sanitizer": "passed",
+    "whole_windows_job": "failed later in five-CLI long-path qualification",
+    "later_failure": "Historical foundry could not write macros/v1-reference.genome.json.tmp below an extended-prefix long output root. Earlier temporal and exhibition long-path operations succeeded. This failure is separate from the native controls and captures.",
+    "local_windows_execution": false,
+    "physical_owner_admission": "outstanding",
+    "canonical_pixel_authority": "CPU exports and replay tests, never screenshots or D3D presentation",
+    "capture_limitations": "The screenshots prove this hosted window geometry and visible content, not playback cadence, owner monitor/DPI behavior, physical responsiveness or aesthetic quality. The inherited ordinary editor still overlays its controls; only research score presentation was corrected."
+  }
+}

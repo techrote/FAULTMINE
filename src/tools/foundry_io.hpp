@@ -1,5 +1,6 @@
 #pragma once
 #include "faultmine/image.hpp"
+#include "faultmine/research_io.hpp"
 #include "faultmine/sha256.hpp"
 #include <algorithm>
 #include <cstdint>
@@ -14,14 +15,18 @@ namespace fs=std::filesystem;
 inline std::string display_path(const fs::path& path) {
     const auto utf8=path.u8string();return std::string(utf8.begin(),utf8.end());
 }
-inline std::string read(const fs::path& path,std::size_t maximum=32U*1024U*1024U) {
+inline std::string read(const fs::path& requested_path,std::size_t maximum=32U*1024U*1024U) {
+    const auto path=research::filesystem_path(requested_path);
     const auto size=fs::file_size(path);if(size>maximum) throw std::runtime_error("foundry input exceeds byte ceiling: "+display_path(path));
     std::ifstream f(path,std::ios::binary);if(!f) throw std::runtime_error("cannot read "+display_path(path));
     std::string bytes(static_cast<std::size_t>(size),'\0');f.read(bytes.data(),static_cast<std::streamsize>(size));
     if(!f) throw std::runtime_error("short read: "+display_path(path));
     return bytes;
 }
-inline void save(const fs::path& path,const std::string& bytes,bool resume,bool verify) {
+inline void save(const fs::path& requested_path,const std::string& bytes,bool resume,bool verify) {
+    // Nested specimen stems can append '/' after an already extended Windows
+    // root. Normalize the complete path immediately before filesystem access.
+    const auto path=research::filesystem_path(requested_path);
     if(fs::exists(path)) {
         if(!resume&&!verify) throw std::runtime_error("refusing to overwrite "+display_path(path));
         if(read(path)!=bytes) throw std::runtime_error("existing output differs: "+display_path(path));

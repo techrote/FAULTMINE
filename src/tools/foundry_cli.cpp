@@ -78,7 +78,7 @@ struct Foundry {
     }
     ImageBuffer render(const std::string& stem,const Genome& genome,std::uint64_t frame) {
         const auto key=sha256_hex("FAULTMINE-FOUNDRY-RENDER-v1:"+source_id+":"+genome_identity_hex(genome)+":"+std::to_string(frame));
-        const auto path=opt.out/(stem+".bmp"),receipt=opt.out/(stem+".receipt");
+        const auto path=research::filesystem_path(opt.out/(stem+".bmp")),receipt=research::filesystem_path(opt.out/(stem+".receipt"));
         if(opt.resume&&!opt.verify&&fs::exists(path)&&fs::exists(receipt)) {
             auto image=foundry::load_own_bmp(path);
             if(image.width!=source.width||image.height!=source.height||foundry::read(receipt,256)!=key+"\n"+source_identity_hex(image)+"\n") throw std::runtime_error("cache identity mismatch; use a new output directory");

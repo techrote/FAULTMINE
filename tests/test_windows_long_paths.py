@@ -104,6 +104,10 @@ def main():
                     foundry = long_root / "historical-foundry"
                     run(args.foundry, "--out", foundry, "--count", "2", "--frames", "2")
                     before = snapshot(foundry)
+                    resumed = run(args.foundry, "--out", foundry, "--count", "2", "--frames", "2", "--resume")
+                    fields = dict(line.split("=", 1) for line in resumed.stdout.splitlines() if "=" in line)
+                    check("historical foundry long-path resume reuses exact cache entries", int(fields.get("reused", "0")) > 0)
+                    check("historical foundry long-path resume is read-only", snapshot(foundry) == before)
                     run(args.foundry, "--out", foundry, "--count", "2", "--frames", "2", "--verify")
                     check("historical foundry long-path replay is read-only", snapshot(foundry) == before)
 

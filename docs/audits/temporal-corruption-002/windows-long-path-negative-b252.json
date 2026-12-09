@@ -1,0 +1,57 @@
+{
+  "format": "faultmine-windows-long-path-negative-evidence",
+  "version": 1,
+  "candidate_commit": "b25224ec6ceded84c5fa9ca22cefa599362bac97",
+  "workflow_run": 48206338515,
+  "job_id": 147971071613,
+  "workflow_url": "https://github.com/techrote/FAULTMINE/actions/runs/48206338515/job/147971071613",
+  "artifact_id": 16238547484,
+  "artifact_zip_sha256": "55db28284b93e146062e3b1a5489310ebf13daebdb39097f49ea57ce160e3a00",
+  "report_path_in_zip": "artifacts/temporal-long-paths.json",
+  "report_sha256": "6b25474352fdbd72338033855157b30c56716ac8a14da6b633d6925821a7f20b",
+  "qualified_windows_delivered": false,
+  "delivery_disposition": "The failed b252 candidate was never delivered as a qualified Windows evaluator. Fresh package and Windows PowerShell 5.1 extraction gates were skipped after this failure.",
+  "passed_before_failure": {
+    "debug_cpp_tests": 33,
+    "release_cpp_tests": 33,
+    "independent_temporal_checks": 73,
+    "exhibition_debug_checks": 60,
+    "exhibition_release_checks": 60,
+    "inventory_fixture_checks": 11,
+    "long_path_checks": 19,
+    "successful_cli_commands": 11,
+    "longest_logical_artifact_path_characters": 455,
+    "long_path_temporal_frames": 240,
+    "long_path_exhibition_frames": 1600,
+    "scope": "Temporal, score, exploration and exhibition create/replay succeeded at raw Unicode paths exceeding 350 UTF-16 code units. Short/long temporal artifact bytes matched; successful replay snapshots retained exact hashes and modification times."
+  },
+  "failure": {
+    "command_ordinal": 12,
+    "command": [
+      "D:\\a\\FAULTMINE\\FAULTMINE\\build\\Release\\FAULTMINE-foundry.exe",
+      "--out",
+      "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\faultmine-path-regression-rac0eqao\\owner-λ-雪\\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\\historical-foundry",
+      "--count",
+      "2",
+      "--frames",
+      "2"
+    ],
+    "returncode": 1,
+    "seconds": 0.01909339999997428,
+    "stderr": "foundry_error=write failed: \\\\?\\C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\faultmine-path-regression-rac0eqao\\owner-λ-雪\\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\\historical-foundry\\macros/v1-reference.genome.json.tmp\n"
+  },
+  "root_cause": "Foundry normalized its root to an extended Windows path, then appended specimen stems containing forward slashes. Extended Windows paths do not expand those separators at native open. The first nested macros/v1-reference.genome.json.tmp write failed. Resume cache existence/read paths used the same construction.",
+  "correction": {
+    "source": [
+      "src/tools/foundry_io.hpp: normalize the complete requested read/save path at the physical I/O boundary.",
+      "src/tools/foundry_cli.cpp: normalize complete BMP and receipt paths before resume-cache existence checks."
+    ],
+    "regressions": [
+      "Windows C++ fixture appends mixed separators after an extended Unicode root and exercises exact foundry write/read/resume/verify.",
+      "Unchanged five-CLI long-path campaign gains foundry resume/reused>0 and unchanged hashes/modification-times assertions."
+    ],
+    "contract_changes": false,
+    "fixture_or_limit_relaxation": false,
+    "local_validation": "Strict GCC C++20 syntax checks passed for foundry CLI and research IO tests; Python regression syntax compiled. No local Windows execution or Windows fix-pass claim."
+  }
+}

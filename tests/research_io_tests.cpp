@@ -217,6 +217,19 @@ void physical_path_contract(const fs::path& directory) {
     expect(research::load_bmp(logical) == image, "long Unicode source preserves every RGBA byte");
     research::write_file(logical, encoded, research::WriteMode::verify);
     expect(fs::last_write_time(native) == before, "long-path verification does not rewrite source");
+    const auto foundry_path = native.parent_path() / fs::path{"macros/nested/reference.bmp"};
+    const auto foundry_native = research::filesystem_path(foundry_path);
+    expect(foundry_path.native().find(L'/') != std::wstring::npos &&
+        foundry_native.native().find(L'/') == std::wstring::npos,
+        "foundry regression appends non-native separators after an extended root");
+    foundry::save(foundry_path, encoded, false, false);
+    const auto foundry_before = fs::last_write_time(foundry_native);
+    expect(foundry::read(foundry_path, 1024U) == encoded && foundry::load_own_bmp(foundry_path) == image,
+        "foundry normalizes separators appended after an extended root before reading");
+    foundry::save(foundry_path, encoded, true, false);
+    foundry::save(foundry_path, encoded, false, true);
+    expect(fs::last_write_time(foundry_native) == foundry_before,
+        "foundry mixed-separator resume and verification preserve exact existing bytes");
     expect(research::filesystem_path(logical.parent_path() / "." / "unused" / ".." / logical.filename()) == native,
         "dot components are resolved before extended path access");
     expect(research::filesystem_path(fs::path{L"\\\\server\\share\\folder\\..\\file.bmp"}).native() ==
