@@ -142,6 +142,10 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
+      - name: Qualify shipped Windows PowerShell inventory route
+        shell: pwsh
+        run: .\tests\test_temporal_inventory.ps1 -ReportPath artifacts/temporal-inventory-tests.json
+
       - name: Verify archived Seismic Windows run-head provenance
         uses: actions/setup-python@v5
         with:
@@ -231,7 +235,6 @@ jobs:
             python tests/test_temporal_exhibition.py --exhibition "build/$configuration/FAULTMINE-temporal-exhibition.exe" --temporal "build/$configuration/FAULTMINE-temporal.exe" --score "build/$configuration/FAULTMINE-score.exe" --report "artifacts/temporal-exhibition-$configuration.json"
             if ($LASTEXITCODE -ne 0) { throw "$configuration exhibition workflow qualification failed" }
           }
-          .\tests\test_temporal_inventory.ps1 -ReportPath artifacts/temporal-inventory-tests.json
           Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed | ConvertTo-Json | Set-Content artifacts/temporal-cpu-platform.json
 
       - name: Qualify long Unicode research paths without machine policy changes

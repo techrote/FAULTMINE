@@ -1,5 +1,18 @@
 param()
 $ErrorActionPreference = 'Stop'
+function Get-InventoryHash([string]$Path) {
+    # Windows PowerShell launched from another host can inherit a module path
+    # without Get-FileHash. Hash the same bytes through the built-in .NET API.
+    $stream = [IO.File]::OpenRead($Path)
+    $algorithm = $null
+    try {
+        $algorithm = [Security.Cryptography.SHA256]::Create()
+        return [BitConverter]::ToString($algorithm.ComputeHash($stream)).Replace('-', '').ToLowerInvariant()
+    } finally {
+        if ($null -ne $algorithm) { $algorithm.Dispose() }
+        $stream.Dispose()
+    }
+}
 $rootItem = Get-Item -LiteralPath $PSScriptRoot -Force
 if ($rootItem.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Inventory does not admit a linked package root.' }
 $root = $rootItem.FullName
@@ -22,7 +35,7 @@ foreach ($entry in $manifest.files) {
         if ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Inventory does not admit linked files or directories.' }
     }
     if ($file.PSIsContainer) { throw 'Inventory entry must name a regular file.' }
-    if ($file.Length -ne $entry.bytes -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $entry.sha256) {
+    if ($file.Length -ne $entry.bytes -or (Get-InventoryHash $path) -cne $entry.sha256) {
         throw "Package file differs: $($entry.path)"
     }
     $listed.Add($entry.path, $true)

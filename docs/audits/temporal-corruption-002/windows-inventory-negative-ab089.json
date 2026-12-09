@@ -1,0 +1,69 @@
+{
+  "format": "faultmine-windows-inventory-negative-evidence",
+  "version": 1,
+  "source_commit": "ab089a95252add264cc339aa65c5bc94a28c5809",
+  "run_id": 48208787992,
+  "windows_job_id": 147979386123,
+  "artifact": {
+    "id": 16240501950,
+    "name": "FAULTMINE-research-failure-diagnostics",
+    "bytes": 1577213,
+    "sha256": "2096c12565c03e571c7521074bccd6825ac0f4388e154073ac69549940f66a04"
+  },
+  "observed_failure": "The exact system Windows PowerShell 5.1.26100.33822 host started and loaded the shipped verifier at a short raw logical path. Get-FileHash was unavailable. No package bytes, timestamps or attributes changed.",
+  "scope": {
+    "short_root_characters": 110,
+    "short_script_characters": 131,
+    "long_root_fixture": "not reached",
+    "five_cli_long_path_gate": "not reached",
+    "native_controls_debug_release": "passed",
+    "exhibition_workflows_debug_release": "60 checks / 29 commands each passed",
+    "physical_owner_review": "outstanding"
+  },
+  "repair": "Replace verifier dependency on Get-FileHash command discovery with a read-only .NET SHA256 stream. Both algorithm and stream are disposed. Preserve exact size/hash comparisons, path alias/reparse/unlisted-file checks and both raw-path host fixtures. Move the existing inventory invocation directly after Windows checkout to obtain concrete host/path feedback before compilation.",
+  "fresh_native_captures": {
+    "independently_downloaded": true,
+    "match_inspected_b252_byte_for_byte": true,
+    "sha256": {
+      "temporal-native-Release-contact.bmp": "40fa52355a0fedb8015005768000b954def8b52f50b17f9fc7745ec511f36732",
+      "temporal-native-Release-contact-gpu.bmp": "1508d6383add9288830c405d8ecb7f98c3e037e7784de73acf71daed3696870f",
+      "temporal-native-Release-editable-draft.bmp": "0416d4537585658eb439c15e96246d2326acae02370cc40b7ea0e4292bc99aa5",
+      "temporal-native-Release-editable-draft-gpu.bmp": "8354b16ae395f153abd4d8ebc374268c43aeca56f266ede06d55bd46f2cd1cae"
+    }
+  },
+  "raw_inventory_report": {
+    "format": "faultmine-temporal-inventory-qualification",
+    "version": 1,
+    "status": "failed",
+    "verifier_sha256": "d59bd0492e04a27e465ba2b65e8cfdb8f00193f83e7740a63f5ebc14e8b606e3",
+    "checks": [
+      {
+        "name": "exact shipped Windows PowerShell 5.1 host",
+        "passed": true,
+        "host": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "host_version": "5.1.26100.33822",
+        "exit_code": 0
+      },
+      {
+        "name": "Windows PowerShell 5.1 short-root inventory succeeds read-only",
+        "passed": false,
+        "accepted": false,
+        "unchanged": true,
+        "host": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "host_version": "5.1.26100.33822",
+        "logical_root": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\FAULTMINE-inventory-test-6dfc9f80979d47588326374bb4e5d119\\legacy-short",
+        "logical_root_characters": 110,
+        "logical_script_characters": 131,
+        "extended_prefix_supplied": false,
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Get-FileHash : The term 'Get-FileHash' is not recognized as the name of a cmdlet, function, script file, or operable \r\nprogram. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.\r\nAt C:\\Users\\runneradmin\\AppData\\Local\\Temp\\FAULTMINE-inventory-test-6dfc9f80979d47588326374bb4e5d119\\legacy-short\\VERIF\r\nY-INVENTORY.ps1:25 char:44\r\n+     if ($file.Length -ne $entry.bytes -or (Get-FileHash -LiteralPath  ...\r\n+                                            ~~~~~~~~~~~~\r\n    + CategoryInfo          : ObjectNotFound: (Get-FileHash:String) [], ParentContainsErrorRecordException\r\n    + FullyQualifiedErrorId : CommandNotFoundException"
+      },
+      {
+        "name": "execution",
+        "passed": false,
+        "error": "Windows PowerShell inventory fixture failed: Windows PowerShell 5.1 short-root inventory succeeds read-only; Get-FileHash : The term 'Get-FileHash' is not recognized as the name of a cmdlet, function, script file, or operable \r\nprogram. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.\r\nAt C:\\Users\\runneradmin\\AppData\\Local\\Temp\\FAULTMINE-inventory-test-6dfc9f80979d47588326374bb4e5d119\\legacy-short\\VERIF\r\nY-INVENTORY.ps1:25 char:44\r\n+     if ($file.Length -ne $entry.bytes -or (Get-FileHash -LiteralPath  ...\r\n+                                            ~~~~~~~~~~~~\r\n    + CategoryInfo          : ObjectNotFound: (Get-FileHash:String) [], ParentContainsErrorRecordException\r\n    + FullyQualifiedErrorId : CommandNotFoundException"
+      }
+    ]
+  }
+}
