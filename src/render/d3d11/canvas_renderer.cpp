@@ -10,6 +10,7 @@
 #include <limits>
 #include <sstream>
 #include <string>
+#include <utility>
 
 namespace faultmine::render::d3d11 {
 namespace {
@@ -302,6 +303,80 @@ std::optional<std::string> CanvasRenderer::resize(
     return create_render_target();
 }
 
+void CanvasRenderer::set_presentation_insets(
+    const std::uint32_t right, const std::uint32_t bottom) noexcept {
+    presentation_right_inset_ = right;
+    presentation_bottom_inset_ = bottom;
+}
+
+CanvasRenderer::PresentationGeometry CanvasRenderer::presentation_geometry() const noexcept {
+    return presentation_geometry_;
+}
+
+std::optional<std::string> CanvasRenderer::read_backbuffer(core::ImageBuffer& output) {
+    Microsoft::WRL::ComPtr<ID3D11Texture2D> backbuffer;
+    HRESULT result = swap_chain_->GetBuffer(0U, IID_PPV_ARGS(backbuffer.GetAddressOf()));
+    if (FAILED(result)) return hresult_text("IDXGISwapChain::GetBuffer for evidence", result);
+    D3D11_TEXTURE2D_DESC description{};
+    backbuffer->GetDesc(&description);
+    if (description.Width != width_ || description.Height != height_ ||
+        description.Format != DXGI_FORMAT_R8G8B8A8_UNORM ||
+        description.SampleDesc.Count != 1U) {
+        return std::string{"GPU evidence surface does not match the declared RGBA8 presentation"};
+    }
+    description.Usage = D3D11_USAGE_STAGING;
+    description.BindFlags = 0U;
+    description.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+    description.MiscFlags = 0U;
+    Microsoft::WRL::ComPtr<ID3D11Texture2D> staging;
+    result = device_->CreateTexture2D(&description, nullptr, staging.GetAddressOf());
+    if (FAILED(result)) return hresult_text("ID3D11Device::CreateTexture2D for evidence", result);
+    context_->CopyResource(staging.Get(), backbuffer.Get());
+    D3D11_MAPPED_SUBRESOURCE mapped{};
+    result = context_->Map(staging.Get(), 0U, D3D11_MAP_READ, 0U, &mapped);
+    if (FAILED(result)) return hresult_text("ID3D11DeviceContext::Map for evidence", result);
+    struct Unmap {
+        ID3D11DeviceContext* context;
+        ID3D11Texture2D* texture;
+        ~Unmap() { context->Unmap(texture, 0U); }
+    } unmap{context_.Get(), staging.Get()};
+    const auto row_bytes = static_cast<std::size_t>(width_) * 4U;
+    if (!mapped.pData || static_cast<std::size_t>(mapped.RowPitch) < row_bytes) {
+        return std::string{"GPU evidence mapping has an invalid row pitch"};
+    }
+    auto image = core::make_rgba8_image(width_, height_);
+    if (!image.ok()) return image.error->message;
+    for (std::uint32_t row = 0U; row < height_; ++row) {
+        const auto* input = static_cast<const std::uint8_t*>(mapped.pData) +
+            static_cast<std::size_t>(row) * static_cast<std::size_t>(mapped.RowPitch);
+        auto* destination = image.image->bytes.data() +
+            static_cast<std::size_t>(row) * static_cast<std::size_t>(image.image->row_stride);
+        std::copy_n(input, row_bytes, destination);
+    }
+    output = std::move(*image.image);
+    return std::nullopt;
+}
+
+std::optional<std::string> CanvasRenderer::capture_presentation(
+    const app::CanvasViewState& view, core::ImageBuffer& output) {
+    if (width_ > 1280U || height_ > 900U || !output.bytes.empty()) {
+        return std::string{"GPU evidence requires an empty destination and at most 1280x900 pixels"};
+    }
+    HRESULT present_result = S_OK;
+    core::ImageBuffer captured;
+    if (auto error = draw_once(view, &present_result, &captured); error) return error;
+    if (is_device_loss(present_result)) {
+        captured = {};
+        if (auto error = recreate_device(); error) return error;
+        if (auto error = draw_once(view, &present_result, &captured); error) return error;
+        if (is_device_loss(present_result)) {
+            return std::string{"GPU device was lost during evidence capture"};
+        }
+    }
+    output = std::move(captured);
+    return std::nullopt;
+}
+
 std::optional<std::string> CanvasRenderer::create_texture_from_cached_image() {
     texture_.Reset();
     texture_view_.Reset();
@@ -355,7 +430,7 @@ std::optional<std::string> CanvasRenderer::upload_image(const core::ImageBuffer&
 
 std::optional<std::string> CanvasRenderer::draw_once(
     const app::CanvasViewState& view,
-    HRESULT* present_result) {
+    HRESULT* present_result, core::ImageBuffer* capture) {
     if (render_target_ == nullptr || context_ == nullptr || swap_chain_ == nullptr) {
         return std::string{"D3D11 canvas is not initialized"};
     }
@@ -364,9 +439,14 @@ std::optional<std::string> CanvasRenderer::draw_once(
     context_->OMSetRenderTargets(1U, render_target_.GetAddressOf(), nullptr);
     context_->ClearRenderTargetView(render_target_.Get(), clear_colour);
 
+    const auto visible_width = width_ - std::min(presentation_right_inset_, width_ - 1U);
+    const auto visible_height = height_ - std::min(presentation_bottom_inset_, height_ - 1U);
+    presentation_geometry_ = {};
+    presentation_geometry_.viewport_width = visible_width;
+    presentation_geometry_.viewport_height = visible_height;
     D3D11_VIEWPORT viewport{};
-    viewport.Width = static_cast<float>(width_);
-    viewport.Height = static_cast<float>(height_);
+    viewport.Width = static_cast<float>(visible_width);
+    viewport.Height = static_cast<float>(visible_height);
     viewport.MinDepth = 0.0F;
     viewport.MaxDepth = 1.0F;
     context_->RSSetViewports(1U, &viewport);
@@ -374,8 +454,8 @@ std::optional<std::string> CanvasRenderer::draw_once(
     if (cached_image_.has_value() && texture_view_ != nullptr) {
         const core::ImageBuffer& image = *cached_image_;
         const double fit_zoom = std::min(
-            static_cast<double>(width_) / static_cast<double>(image.width),
-            static_cast<double>(height_) / static_cast<double>(image.height));
+            static_cast<double>(visible_width) / static_cast<double>(image.width),
+            static_cast<double>(visible_height) / static_cast<double>(image.height));
         double zoom = fit_zoom;
         if (view.mode == app::ViewMode::actual_size) {
             zoom = 1.0;
@@ -383,13 +463,18 @@ std::optional<std::string> CanvasRenderer::draw_once(
             zoom = fit_zoom * view.zoom;
         }
 
+        const double displayed_width = static_cast<double>(image.width) * zoom;
+        const double displayed_height = static_cast<double>(image.height) * zoom;
+        presentation_geometry_.image_present = true;
+        presentation_geometry_.image_left = (static_cast<double>(visible_width) - displayed_width) / 2.0 + view.pan_x;
+        presentation_geometry_.image_top = (static_cast<double>(visible_height) - displayed_height) / 2.0 + view.pan_y;
+        presentation_geometry_.image_right = presentation_geometry_.image_left + displayed_width;
+        presentation_geometry_.image_bottom = presentation_geometry_.image_top + displayed_height;
         Constants constants;
-        constants.scale_x = static_cast<float>(
-            static_cast<double>(image.width) * zoom / static_cast<double>(width_));
-        constants.scale_y = static_cast<float>(
-            static_cast<double>(image.height) * zoom / static_cast<double>(height_));
-        constants.offset_x = static_cast<float>(2.0 * view.pan_x / static_cast<double>(width_));
-        constants.offset_y = static_cast<float>(-2.0 * view.pan_y / static_cast<double>(height_));
+        constants.scale_x = static_cast<float>(displayed_width / static_cast<double>(visible_width));
+        constants.scale_y = static_cast<float>(displayed_height / static_cast<double>(visible_height));
+        constants.offset_x = static_cast<float>(2.0 * view.pan_x / static_cast<double>(visible_width));
+        constants.offset_y = static_cast<float>(-2.0 * view.pan_y / static_cast<double>(visible_height));
         context_->UpdateSubresource(constants_.Get(), 0U, nullptr, &constants, 0U, 0U);
 
         context_->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
@@ -403,6 +488,9 @@ std::optional<std::string> CanvasRenderer::draw_once(
         context_->Draw(4U, 0U);
     }
 
+    if (capture) {
+        if (const auto error = read_backbuffer(*capture); error) return error;
+    }
     const HRESULT result = swap_chain_->Present(0U, 0U);
     if (present_result != nullptr) {
         *present_result = result;

@@ -1,0 +1,17 @@
+{
+  "source_commit": "17287dbb6bc039b317d5d173fa81858b5ea38db9",
+  "workflow_run": 48193235097,
+  "artifact_id": 16233309085,
+  "outer_bytes": 230260494,
+  "outer_sha256": "47ffb016ada338180b3bdee3bc72715f2966ffd1cb4a569ae2684f20f20ce0e5",
+  "outer_crc_passed": true,
+  "inner_inspection_before_reset": {
+    "all_inventory_file_hashes_sizes_and_crc_passed": true,
+    "exact_inventory_file_set_passed": true,
+    "source_commit_and_tree_passed": true,
+    "all_executables_pe_x64_passed": true,
+    "aggregate_evidence_comparison": "failed because the parent comparison used full-path lexical ordering instead of the verifier original component ordering; investigation also identified platform-dependent Windows Path case-folding in the verifier",
+    "final_complete_inspection_receipt_written": false
+  },
+  "followup": "Use explicit case-sensitive UTF-8 component ordering, retain old POSIX evidence hashes, add cross-platform regression, and inspect the final delivery artifact freshly. No corrupted canonical pixel was observed."
+}

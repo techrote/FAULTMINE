@@ -1,0 +1,38 @@
+{
+  "format": "faultmine-external-study-source",
+  "version": 1,
+  "source": "NASA Johnson Space Center",
+  "photo_id": "AS11-44-6550",
+  "historical_subject": "Earthrise viewed from Apollo11 lunar orbit,July1969",
+  "download_url": "https://images-assets.nasa.gov/image/as11-44-6550/as11-44-6550~orig.jpg",
+  "reference_url": "https://www.nasa.gov/wp-content/uploads/static/history/ap11ann/kippsphotos/apollo.html",
+  "usage_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+  "usage_basis": "NASA media-use guidance for informational computer graphical simulations; original source credited; no endorsement or exclusive rights claimed",
+  "retrieved_utc": "2026-12-08",
+  "original_bytes": 1792720,
+  "original_sha256": "703719a24043400c1b15a87cfc46428b5b40d7f7bf49d18eccc0a71a9162d0c7",
+  "original_dimensions": [
+    4155,
+    4155
+  ],
+  "normalization": {
+    "decoder": "Pillow JPEG to RGB",
+    "decoder_version": "13.0.0",
+    "crop_xyxy": [
+      0,
+      700,
+      4155,
+      3470
+    ],
+    "resampling": "integer nearest: crop_origin+floor(destination*crop_extent/destination_extent)",
+    "output": [
+      384,
+      256
+    ],
+    "alpha": 255
+  },
+  "normalized_source_identity": "0dfddb8f2ad35e5a0d8b5983363fa21e939a8730663b1209e4388a27e4f971a0",
+  "normalized_bmp_sha256": "30ccd41fb61d2244c2a4c62559bcfcda8dc526ac0ab958c23b8649feab291356",
+  "canonical_replay_input": "the included pinned RGBA8 bitmap; never a fresh JPEG decode",
+  "attribution": "Original photograph: NASA. Corruption study: FAULTMINE, assisted implementation; altered research artwork, not a NASA scientific image."
+}

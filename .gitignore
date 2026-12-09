@@ -5,3 +5,7 @@
 *.suo
 *.VC.db
 *.VC.VC.opendb
+
+/build-*
+/artifacts
+__pycache__/

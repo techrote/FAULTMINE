@@ -1,0 +1,138 @@
+{
+  "review_version": 1,
+  "source_commit": "d034bbcfaffe5884e622943303da8cfff5dc11a5",
+  "disposition": "Draft/HOLD",
+  "owner_artwork_admission": false,
+  "canonical_authority": "CPU",
+  "source_identity": "9280583ee00fa5db362280d4cc432e8c7d9d58acb08b8d8bbaa5c4ca3af0398c",
+  "plan": {
+    "foundry_version": 1,
+    "source_recipe": {
+      "source_lab_version": 1,
+      "pattern": "relay-garden",
+      "width": 384,
+      "height": 256,
+      "seed": "f001cafe12345678"
+    },
+    "source_identity": "9280583ee00fa5db362280d4cc432e8c7d9d58acb08b8d8bbaa5c4ca3af0398c",
+    "macro": "broken-decoder",
+    "count": 48,
+    "frames": 16,
+    "family": "structure"
+  },
+  "manifest_sha256": "9e9478e5ee40a221c5f137019c129003d7b368d5a9a469f90ced16d94ffdd1fc",
+  "item_count": 148,
+  "unique_pixel_identities": 135,
+  "unique_mining_pixels": 40,
+  "gallery_bytes": 59580820,
+  "portable_release_run_ms": {
+    "generation": 18311,
+    "complete_resume": 10000,
+    "fresh_replay": 18262
+  },
+  "complete_resume": {
+    "rendered": 64,
+    "reused": 84
+  },
+  "independent_validation": {
+    "canonical_images_replayed": 0,
+    "exploration_scope": "strict records and retained parent/result identity bindings",
+    "foundry_version": 1,
+    "items": 148,
+    "native_wic_cpu_replay": false,
+    "owner_acceptance": "pending",
+    "presentation_files_not_semantically_verified": [
+      "OPEN-REVIEW.html",
+      "OWNER-REVIEW.txt"
+    ],
+    "source_identity": "9280583ee00fa5db362280d4cc432e8c7d9d58acb08b8d8bbaa5c4ca3af0398c",
+    "source_recipe_reconstructed": true,
+    "static_descriptors_verified": 148,
+    "temporal_descriptors_verified": 64,
+    "temporal_prior_not_retained": 69,
+    "verification": "passed"
+  },
+  "principal_choices": [
+    {
+      "stem": "macros/chroma-drift",
+      "genome_identity": "e24089d558f5fe5548227180ed44550cd4070a72189e85c44b3133887de4839b",
+      "pixel_identity": "1765574754097888eb7ec2365984c75444fa476326cd3466847a792a5e195eca",
+      "frame_identity": "0c7ee301ef878b2dcb5cf86014dc23a915f19b84516243022aad4e94c9cdef0a",
+      "frame": 15,
+      "principal_decision": "REVIEW",
+      "reason": "Strong delayed colour outline separation."
+    },
+    {
+      "stem": "macros/memory-ghost",
+      "genome_identity": "fba392280195b06d08c27874aaa40fb125a73026e955d705879b712e0a5315b8",
+      "pixel_identity": "b55cea726250ba517c914a73e648ae9612d7ccc354a255418a4fc1591c7f08fd",
+      "frame_identity": "004f3bfb932d5f98130ab9a8565b93034c5a6db295ee84b3accc84606a70b025",
+      "frame": 15,
+      "principal_decision": "REVIEW",
+      "reason": "Coherent persistence and transformed frame memory."
+    },
+    {
+      "stem": "macros/raster-collapse",
+      "genome_identity": "6cfc6eac72161286679c589cf9272a7a1a0d177c1c6615336fe26c18b76527c6",
+      "pixel_identity": "8cb46900f3fda72f29b133aa2a2a9c6aabb5d7413fb9cc28d8c8e36ac8db842a",
+      "frame_identity": "8512f4349deff842d701c065c193b1be3069ec9729fd5f4cfc8e79fc8beeb33f",
+      "frame": 15,
+      "principal_decision": "REVIEW",
+      "reason": "Distinct scan and field disruption."
+    },
+    {
+      "stem": "macros/block-fever",
+      "genome_identity": "a9279d1a0beb5453fb6aff8bb99d43ad86bc803fb23c8b88835dcc7bb9dd11bc",
+      "pixel_identity": "97f970bb8d3e3eb99905a71a2d55e24431dee02349530c2f8c85749637c22471",
+      "frame_identity": "dc4f94ef8eba979e87f792417920d8abd718c5f2604d6bd7621bcfa42a851742",
+      "frame": 0,
+      "principal_decision": "REVIEW",
+      "reason": "Block geometry and internal reconstruction disagreement."
+    },
+    {
+      "stem": "plates/fault.tile-geometry",
+      "genome_identity": "bd496bcee5e47632df120e063d64ec75bb0ac20f502e00ff66c1798f207910b4",
+      "pixel_identity": "6e32ad7302c63ea3431400f865667092575e6d85876a70887fac3f469c2617d8",
+      "frame_identity": "3f3a9b20661e78517bf7867027e904fd354b25431883cfbb07250fd28c6438f2",
+      "frame": 0,
+      "principal_decision": "REVIEW",
+      "reason": "Clearly changes spatial structure as an isolated operator."
+    },
+    {
+      "stem": "plates/temporal.motion-lattice",
+      "genome_identity": "3769829fa8ca19ba0c4d94334506239a5eda19a8d3f60e9e9405ff3e13cc7b58",
+      "pixel_identity": "feb6c00de0d4a3f592460ba8069a38e1446ca28798450c3ef283187eb2b1eea6",
+      "frame_identity": "12dac0310715350afc94250e917d9dd9870ec70c75c25345f06bdd11c73596c5",
+      "frame": 15,
+      "principal_decision": "REVIEW",
+      "reason": "Decaying ghost memory differs from current-frame warping."
+    },
+    {
+      "stem": "mine/0034",
+      "genome_identity": "749c562d7248918630e3e1d69fa760463d885251252c1e57c19c38178edcfb24",
+      "pixel_identity": "c129fe5b8ba5fcb087d95563aa66962792c707064f706a6ccd62e1439c874ed3",
+      "frame_identity": "2a072b160546f9c536fa3eb40834eb0a3524246613daba8e048dd18b68c01c24",
+      "frame": 15,
+      "principal_decision": "REVIEW",
+      "reason": "Retains the source aperture while codec-like shards replace the dominant transform stripes."
+    },
+    {
+      "stem": "mine/0037",
+      "genome_identity": "3a113aa25192ff6b7a50b09e312eeda1ab398fcdb99abdaf4ac2106015821b9c",
+      "pixel_identity": "7a411b552f7e61bd985a24418329966dfb40dd03f616af22a34be676da120f57",
+      "frame_identity": "77bf195585a412dda645e83c513de3347357ec79cbd8663680aab56b0db046ef",
+      "frame": 15,
+      "principal_decision": "REVIEW",
+      "reason": "A softer fragmented reconstruction preserves readable structure."
+    },
+    {
+      "stem": "mine/0039",
+      "genome_identity": "2f3241f2f4bbaabea824f629913d6930659d4cbfbd5d58586fe06ccdec3c1c53",
+      "pixel_identity": "6cc2b87aae5faa2b38a0581e9c56fd5d83a120ecd41ccbd4cc20658b644ffee4",
+      "frame_identity": "94c1b9f6fb684ff9029da27c0878adfbb59ed26f8c33cf037758952344dca294",
+      "frame": 15,
+      "principal_decision": "REJECT_COMPOSITION",
+      "reason": "High diversity selected near-uniform noise; coverage is not aesthetic approval."
+    }
+  ]
+}

@@ -1,0 +1,364 @@
+{
+  "format": "faultmine-independent-promoted-morph-art-review",
+  "version": 1,
+  "reviewer": "specialist-A",
+  "disposition": "Experimental / Draft / HOLD",
+  "decision": {
+    "additional_primary_selected_works": 0,
+    "retain_as": "one paired lineage/control demonstration",
+    "reason": "Both sequences contain legible striped diamond growth and repeated Earth echoes, but share the same principal composition. Their differentiating changes are too narrow to justify counting them as two distinct selected artworks alongside photograph 05."
+  },
+  "scope": {
+    "source_changes": false,
+    "canonical_evidence_changes": false,
+    "original_twelve_tick_contacts_inspected": 2,
+    "chronological_half_size_ticks": {
+      "each_work": [
+        0,
+        95
+      ],
+      "all_frames": true,
+      "total_frames": 192,
+      "method": "192x128 nearest-neighbour, chronological pages of 24"
+    },
+    "full_resolution_ticks_each": [
+      35,
+      36,
+      37,
+      60,
+      72,
+      86,
+      93,
+      94,
+      95
+    ],
+    "full_resolution_cells": 18,
+    "independent_output_identities_matched": 192,
+    "independent_canonical_frame_receipt_hashes_matched": 192,
+    "canonical_contact_crops_matched": 24,
+    "physical_playback": false,
+    "native_interaction": false,
+    "fresh_cpp_operator_replay_by_this_review": false
+  },
+  "observations": [
+    {
+      "work": "01-bitplane-threshold-morph",
+      "ordered_candidate_ordinals": [
+        8203,
+        8212
+      ],
+      "recommendation": "lineage and integer-mask control evidence; do not add as a distinct primary artwork",
+      "actual_visuals": "A small left-hand disturbance grows steadily into a hard striped diamond. The foreground becomes alternating vertical bands and the Earth develops repeated echoes. Late frames retain this already-established composition; the final mask step alters local texture without creating a second substantial visual phase.",
+      "exact_semantic_finding": "All frame receipts at ticks 0–94 name parent 8203's unchanged effective genome. xor_mask 64 changes to 63 only at tick 95. There are six authored keys but only two effective genomes; the first five key genomes are identical.",
+      "implication": "The movement before the final tick is the parent's persistent temporal evolution. This score does not sustain the 63 endpoint long enough to demonstrate that endpoint's own temporal development.",
+      "distinction": "The changed parameter belongs to temporal.excitable-fracture. It is not the fault.bitplane-coupling operator used in the earlier photograph 08.",
+      "negative_judgment": "A valid and reproducible one-unit gene-boundary witness is not, by itself, an additional compelling morph composition."
+    },
+    {
+      "work": "02-boundary-clamp-morph",
+      "ordered_candidate_ordinals": [
+        8203,
+        8213
+      ],
+      "recommendation": "paired boundary-policy control evidence; do not add as a distinct primary artwork",
+      "actual_visuals": "The same striped diamond and Earth echoes dominate. The clamp change creates a thin pinned/repeated band at the left edge and small differences where the displaced structure meets image boundaries. Central geometry, scale growth and late focal composition remain almost the same as the companion morph.",
+      "exact_semantic_finding": "The categorical boundary value switches from wrap to clamp at tick 36. Both works are byte-identical through tick 35. They differ in 364 RGB pixels at 36, 2,870 at 72 and 2,034 at 94 out of 98,304 pixels.",
+      "implication": "This is a clear demonstration that a categorical boundary edit affects subsequent state and remains exactly replayable; it supplies a useful matched control rather than a sufficiently different composition.",
+      "negative_judgment": "The boundary improvement is too local to justify a separate selected-work count."
+    }
+  ],
+  "comparison_with_prior_photographs": {
+    "photograph 05": "The new sequences have harder vertical striation and repeated Earth echoes, but reuse its left-seeded expanding diamond/address-fracture vocabulary. Photograph 05 offers a broader authored onset/peak/attenuation arc, whereas these mostly sustain growth at one strong regime.",
+    "photograph 08": "These morphs are more spatially legible and less dominated by general colour speckle than photograph 08. That makes them useful controls, but does not overcome their duplication of photograph 05 and of one another.",
+    "preferred_existing_selections": [
+      "05-photograph-ignition",
+      "07-photograph-reconstruction"
+    ]
+  },
+  "source_identity": "0dfddb8f2ad35e5a0d8b5983363fa21e939a8730663b1209e4388a27e4f971a0",
+  "source_file_sha256": "30ccd41fb61d2244c2a4c62559bcfcda8dc526ac0ab958c23b8649feab291356",
+  "independent_evidence": {
+    "works": [
+      {
+        "name": "01-bitplane-threshold-morph",
+        "score_identity": "8734424068cd85eb0b8eec3ac16279b41b328fd3fa7a3f47ab2b0b58da4d95c2",
+        "source_identity": "0dfddb8f2ad35e5a0d8b5983363fa21e939a8730663b1209e4388a27e4f971a0",
+        "source_bmp_sha256": "30ccd41fb61d2244c2a4c62559bcfcda8dc526ac0ab958c23b8649feab291356",
+        "ordered_parent_genome_identities": [
+          "405a4e6273db298a90849796f425718fcf552beced716937b623c1d685315109",
+          "d7530f7ca9cb0efb8324221fa0bb4908d4e375aa8d433673fc698387bdb05613"
+        ],
+        "score_file_sha256": "a516740239d724ca879756c21bce753321939226fe02824797d8e937d273ede3",
+        "trajectory_file_sha256": "92c3b9e6701d73162b4ca5f37169b1b42f30a68a55968ee75366d2630e0fc39e",
+        "distinct_pixel_identities": 96,
+        "unique_effective_genome_identities": [
+          "405a4e6273db298a90849796f425718fcf552beced716937b623c1d685315109",
+          "d7530f7ca9cb0efb8324221fa0bb4908d4e375aa8d433673fc698387bdb05613"
+        ],
+        "genome_change_ticks": [
+          0,
+          95
+        ],
+        "output_and_frame_sequence_sha256": "4e7b9dc35458adb94b629f7db16818347bde87052e0095a0ce64c08de10f3ca2",
+        "frames": [
+          {
+            "tick": 0,
+            "output_identity": "db9d34e8c55da318785b3698ea521f7d86adb45f05bd2d39f9796d7145da9c1d",
+            "frame_identity": "b3a78e0984d6a9025b7d61024338cb03cab0a3a5b05a1b0e1f9165409fd47755",
+            "genome_identity": "405a4e6273db298a90849796f425718fcf552beced716937b623c1d685315109",
+            "changed_source_rgb_pixels": 384
+          },
+          {
+            "tick": 35,
+            "output_identity": "70fe45bc7e99d70fd92169fe4ab148f10e792e8d0211a3e8bd2e377d4c157db7",
+            "frame_identity": "ec146dcbb53b0825e50bdfc10f06a1861b1672ae2e27d8221790b0aa04976196",
+            "genome_identity": "405a4e6273db298a90849796f425718fcf552beced716937b623c1d685315109",
+            "changed_source_rgb_pixels": 24270,
+            "mean_absolute_adjacent_rgb_error": 1.4905056423611112
+          },
+          {
+            "tick": 36,
+            "output_identity": "572fd647415f9d26328d8d8a7ec97cbca90c4ad949935d421a6289af22d9c006",
+            "frame_identity": "863b9f5fcb1c5ef5c5a7d813a09b68c1de629bec0f06b1b68e559e450eb7fa89",
+            "genome_identity": "405a4e6273db298a90849796f425718fcf552beced716937b623c1d685315109",
+            "changed_source_rgb_pixels": 25594,
+            "mean_absolute_adjacent_rgb_error": 1.5286763509114583
+          },
+          {
+            "tick": 37,
+            "output_identity": "79ff0215d3c67765c9d936c8feacc9dff064d080b060c8d6b4bc0055365f3115",
+            "frame_identity": "d8aa60e4ee22686905e8116676f0d5383bc754b1de878fcf23f981f20a3c4367",
+            "genome_identity": "405a4e6273db298a90849796f425718fcf552beced716937b623c1d685315109",
+            "changed_source_rgb_pixels": 26956,
+            "mean_absolute_adjacent_rgb_error": 1.5770094129774306
+          },
+          {
+            "tick": 60,
+            "output_identity": "bc82f9db08849b3aae31a2f28c15461ef359f675008ed1e0abe361e1f46cacb3",
+            "frame_identity": "3169ae7aff5b3a1f7c3ea98afd10f83c826a057f6fad29cf02d067003d512f63",
+            "genome_identity": "405a4e6273db298a90849796f425718fcf552beced716937b623c1d685315109",
+            "changed_source_rgb_pixels": 61555,
+            "mean_absolute_adjacent_rgb_error": 2.250362820095486
+          },
+          {
+            "tick": 72,
+            "output_identity": "3335acba64e661067acd480833d414ccbe184406f0c48a0adc64f27de2d9d1d0",
+            "frame_identity": "77a4558c0025309afe4d2504a102016309358410efba8b1db5abf0c241b115a6",
+            "genome_identity": "405a4e6273db298a90849796f425718fcf552beced716937b623c1d685315109",
+            "changed_source_rgb_pixels": 78270,
+            "mean_absolute_adjacent_rgb_error": 2.127505832248264
+          },
+          {
+            "tick": 86,
+            "output_identity": "e1993dfe7d83b51d02d3e4429e85e17995118f8addb2bcfa3d6c8375fd38e234",
+            "frame_identity": "85b7191ca2f63a4878d4567f56be91cc891971678c385e2f4566bfcb4b4592ce",
+            "genome_identity": "405a4e6273db298a90849796f425718fcf552beced716937b623c1d685315109",
+            "changed_source_rgb_pixels": 91334,
+            "mean_absolute_adjacent_rgb_error": 1.3758171929253473
+          },
+          {
+            "tick": 93,
+            "output_identity": "2c0772617efba65e3850d3d9cc84dd580e16a5be61653dfb213f3e9891063330",
+            "frame_identity": "7c1a028b6d7ee0d9a05779a2112f2a5d41551bf7a35ceb7b74e830f3970b4bc3",
+            "genome_identity": "405a4e6273db298a90849796f425718fcf552beced716937b623c1d685315109",
+            "changed_source_rgb_pixels": 95218,
+            "mean_absolute_adjacent_rgb_error": 1.0298326280381944
+          },
+          {
+            "tick": 94,
+            "output_identity": "a34d74da221b08c2d8ed8cc468f6abf5c5c5ecc60efe8543dd557d29ffd1d5af",
+            "frame_identity": "2d0a891a5177c5020e97fcaa7f14f981950230b6700cab2dffa0dd67cdc7bc66",
+            "genome_identity": "405a4e6273db298a90849796f425718fcf552beced716937b623c1d685315109",
+            "changed_source_rgb_pixels": 95630,
+            "mean_absolute_adjacent_rgb_error": 0.9675021701388888
+          },
+          {
+            "tick": 95,
+            "output_identity": "fb0b1af9d19b2459e4b9cb427f647d1a5b500f335ddae5b449402a0f0a3615cf",
+            "frame_identity": "9887e18c27a516a5a81ac0ac995d2d46bd7f318c61186e79120392da7c4f7ba7",
+            "genome_identity": "d7530f7ca9cb0efb8324221fa0bb4908d4e375aa8d433673fc698387bdb05613",
+            "changed_source_rgb_pixels": 96025,
+            "mean_absolute_adjacent_rgb_error": 1.7047899034288194
+          }
+        ]
+      },
+      {
+        "name": "02-boundary-clamp-morph",
+        "score_identity": "92f966b4bfaaae74b73c75a7b88dd8b92934792a1d0527d72fcade0dc2c6fe21",
+        "source_identity": "0dfddb8f2ad35e5a0d8b5983363fa21e939a8730663b1209e4388a27e4f971a0",
+        "source_bmp_sha256": "30ccd41fb61d2244c2a4c62559bcfcda8dc526ac0ab958c23b8649feab291356",
+        "ordered_parent_genome_identities": [
+          "405a4e6273db298a90849796f425718fcf552beced716937b623c1d685315109",
+          "33f380aa590539fd1d08d92ac75665ca438c6b19e1095ffcfda59ec721dbab1e"
+        ],
+        "score_file_sha256": "8c93a0305069eca7cf8215668e122faf2cd6d890f3294b822aeff75d5ce3819d",
+        "trajectory_file_sha256": "f8514201c088351b484eca71d44040ff6cd852fc60432b457d01c8aeea728a15",
+        "distinct_pixel_identities": 96,
+        "unique_effective_genome_identities": [
+          "405a4e6273db298a90849796f425718fcf552beced716937b623c1d685315109",
+          "33f380aa590539fd1d08d92ac75665ca438c6b19e1095ffcfda59ec721dbab1e"
+        ],
+        "genome_change_ticks": [
+          0,
+          36
+        ],
+        "output_and_frame_sequence_sha256": "2a9c57ac458f47bcd1a03e6e5fa841897fc6c255ffa39f547c758045c55f79db",
+        "frames": [
+          {
+            "tick": 0,
+            "output_identity": "db9d34e8c55da318785b3698ea521f7d86adb45f05bd2d39f9796d7145da9c1d",
+            "frame_identity": "a4dfec072a4631d97ee110306efbed3aef7f44f6d2a50dade0ee4c3f5b097655",
+            "genome_identity": "405a4e6273db298a90849796f425718fcf552beced716937b623c1d685315109",
+            "changed_source_rgb_pixels": 384
+          },
+          {
+            "tick": 35,
+            "output_identity": "70fe45bc7e99d70fd92169fe4ab148f10e792e8d0211a3e8bd2e377d4c157db7",
+            "frame_identity": "f9b00a219f11254419a9edd8f4d906866b57796ab883814ddce95b0c8e65b166",
+            "genome_identity": "405a4e6273db298a90849796f425718fcf552beced716937b623c1d685315109",
+            "changed_source_rgb_pixels": 24270,
+            "mean_absolute_adjacent_rgb_error": 1.4905056423611112
+          },
+          {
+            "tick": 36,
+            "output_identity": "e5b206ef32dfa097daee36b691b64cbcbef110b289f85412c800b1a6f75fc0b5",
+            "frame_identity": "28bfbd2ee9d377358f02bb454dfcb4b1f7aa452b1f69f6d93642fabc01483d6c",
+            "genome_identity": "33f380aa590539fd1d08d92ac75665ca438c6b19e1095ffcfda59ec721dbab1e",
+            "changed_source_rgb_pixels": 25595,
+            "mean_absolute_adjacent_rgb_error": 1.6313442654079862
+          },
+          {
+            "tick": 37,
+            "output_identity": "0bb512ce9739c0468936f1b93722ce66a1b6263f08f6cf16317b72a92ae17a6e",
+            "frame_identity": "42650fcef0885f313f72c64d87e3acf9f5909662c0a0396635cc3f2c0fc00e61",
+            "genome_identity": "33f380aa590539fd1d08d92ac75665ca438c6b19e1095ffcfda59ec721dbab1e",
+            "changed_source_rgb_pixels": 26957,
+            "mean_absolute_adjacent_rgb_error": 1.6498853895399306
+          },
+          {
+            "tick": 60,
+            "output_identity": "893e87b84c0cec52dc45c59b1919704a51620de79373144eda858d854be2347d",
+            "frame_identity": "959c5a3a3d374dec369bd87586cc1e705d1eaf307c972470d4fd88ab803d055e",
+            "genome_identity": "33f380aa590539fd1d08d92ac75665ca438c6b19e1095ffcfda59ec721dbab1e",
+            "changed_source_rgb_pixels": 61545,
+            "mean_absolute_adjacent_rgb_error": 2.3047960069444446
+          },
+          {
+            "tick": 72,
+            "output_identity": "09e59f8fddf4e747a9733d645aab4aa76df2334337ae8e1bcde79fb7aa88e9ef",
+            "frame_identity": "d1a482a0c16ed52c0c054ec423469b1ef7fc25835a4abd7b5dbd7e060639386d",
+            "genome_identity": "33f380aa590539fd1d08d92ac75665ca438c6b19e1095ffcfda59ec721dbab1e",
+            "changed_source_rgb_pixels": 78257,
+            "mean_absolute_adjacent_rgb_error": 2.1934000651041665
+          },
+          {
+            "tick": 86,
+            "output_identity": "4cee6ae339072baaf44aaf16e0c96114ef7532f8fc18c02834787657925f2f9c",
+            "frame_identity": "ba2e3527ce076f8fe95c86ff0cf07ed8dccf42b400b9fd41fb212bd2cf317e5b",
+            "genome_identity": "33f380aa590539fd1d08d92ac75665ca438c6b19e1095ffcfda59ec721dbab1e",
+            "changed_source_rgb_pixels": 91341,
+            "mean_absolute_adjacent_rgb_error": 1.382568359375
+          },
+          {
+            "tick": 93,
+            "output_identity": "46f937a10d24705534034c360a1a1624a7d25a54c240c98be42ff3ae58cec7aa",
+            "frame_identity": "908618cc8560cb28dda9c518c60914d8f6d93c5e47ad26ee11d43d7a89336282",
+            "genome_identity": "33f380aa590539fd1d08d92ac75665ca438c6b19e1095ffcfda59ec721dbab1e",
+            "changed_source_rgb_pixels": 95223,
+            "mean_absolute_adjacent_rgb_error": 1.03619384765625
+          },
+          {
+            "tick": 94,
+            "output_identity": "799c03cd0fc062d3b534b96fa05011c9944972e9b66a2a142f3080e64511c38c",
+            "frame_identity": "c31035e2ddd65fcbebb09735464f2497d5f95d4f1e78b8e12dcf4b9fd6cd61d6",
+            "genome_identity": "33f380aa590539fd1d08d92ac75665ca438c6b19e1095ffcfda59ec721dbab1e",
+            "changed_source_rgb_pixels": 95635,
+            "mean_absolute_adjacent_rgb_error": 0.9784783257378472
+          },
+          {
+            "tick": 95,
+            "output_identity": "45d681daca4e6ee1e5acc0e4d2632955f35c9a6ef42fc658218e24771f665733",
+            "frame_identity": "77b23187d3c7d89a079861fd680813d4bb953ed147b0b40b42bd2e73966ed473",
+            "genome_identity": "33f380aa590539fd1d08d92ac75665ca438c6b19e1095ffcfda59ec721dbab1e",
+            "changed_source_rgb_pixels": 96009,
+            "mean_absolute_adjacent_rgb_error": 0.9140862358940972
+          }
+        ]
+      }
+    ],
+    "matched_tick_comparison": [
+      {
+        "tick": 0,
+        "identical_rgba": true,
+        "different_rgb_pixels": 0,
+        "mean_absolute_rgb_error": 0
+      },
+      {
+        "tick": 24,
+        "identical_rgba": true,
+        "different_rgb_pixels": 0,
+        "mean_absolute_rgb_error": 0
+      },
+      {
+        "tick": 35,
+        "identical_rgba": true,
+        "different_rgb_pixels": 0,
+        "mean_absolute_rgb_error": 0
+      },
+      {
+        "tick": 36,
+        "identical_rgba": false,
+        "different_rgb_pixels": 364,
+        "mean_absolute_rgb_error": 0.1488308376736111
+      },
+      {
+        "tick": 37,
+        "identical_rgba": false,
+        "different_rgb_pixels": 427,
+        "mean_absolute_rgb_error": 0.1727227105034722
+      },
+      {
+        "tick": 48,
+        "identical_rgba": false,
+        "different_rgb_pixels": 1195,
+        "mean_absolute_rgb_error": 0.447723388671875
+      },
+      {
+        "tick": 60,
+        "identical_rgba": false,
+        "different_rgb_pixels": 2046,
+        "mean_absolute_rgb_error": 0.5314398871527778
+      },
+      {
+        "tick": 72,
+        "identical_rgba": false,
+        "different_rgb_pixels": 2870,
+        "mean_absolute_rgb_error": 0.6619398328993056
+      },
+      {
+        "tick": 86,
+        "identical_rgba": false,
+        "different_rgb_pixels": 2389,
+        "mean_absolute_rgb_error": 0.3650580512152778
+      },
+      {
+        "tick": 94,
+        "identical_rgba": false,
+        "different_rgb_pixels": 2034,
+        "mean_absolute_rgb_error": 0.2775912814670139
+      },
+      {
+        "tick": 95,
+        "identical_rgba": false,
+        "different_rgb_pixels": 4193,
+        "mean_absolute_rgb_error": 1.6991814507378473
+      }
+    ]
+  },
+  "limits": [
+    "All 192 pixels/receipts were independently checked, but this is not a fresh operator replay.",
+    "The full chronological review was contact-based, not physical cadence playback.",
+    "No child with an earlier sustained 63 endpoint was authored or rendered; that remains a future hypothesis.",
+    "No aesthetic quality conclusion is inferred from the 96 distinct identities in each sequence."
+  ]
+}

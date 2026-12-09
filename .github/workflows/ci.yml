@@ -11,14 +11,140 @@ permissions:
   contents: read
 
 jobs:
-  windows-msvc-x64:
-    name: Windows x64 MSVC — v1 release gate
-    runs-on: windows-latest
+  portable-core:
+    name: Portable CPU / ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [release, sanitizer]
+    env:
+      MODE: ${{ matrix.mode }}
+      CXX: g++-14
+      ASAN_OPTIONS: halt_on_error=1:detect_leaks=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+      - name: Checkout exact source head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Configure portable CPU and model
+        shell: bash
+        run: |
+          if [ "$MODE" = sanitizer ]; then
+            cmake -S . -B build-portable -DFAULTMINE_CORE_ONLY=ON -DCMAKE_BUILD_TYPE=Debug \
+              "-DCMAKE_CXX_FLAGS=-O1 -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie" \
+              "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined -no-pie"
+          else
+            cmake -S . -B build-portable -DFAULTMINE_CORE_ONLY=ON -DCMAKE_BUILD_TYPE=Release
+          fi
+      - name: Compile exact portable source
+        run: cmake --build build-portable --parallel 2
+      - name: Run portable contracts
+        run: ctest --test-dir build-portable --output-on-failure --parallel 2
+      - name: Qualify score and campaign workflows
+        run: |
+          python3 tests/test_research_tools.py --score build-portable/FAULTMINE-score \
+            --explore build-portable/FAULTMINE-explore --report artifacts/portable-research-tools.json
+      - name: Qualify bounded temporal campaign workflows
+        run: |
+          python3 tests/test_temporal_tools.py --temporal build-portable/FAULTMINE-temporal \
+            --report artifacts/portable-temporal-tools.json
+      - name: Qualify independent temporal measurements and provenance
+        run: |
+          python3 -m pip install 'numpy>=2,<3' 'pillow>=11,<14'
+          python3 tests/test_temporal_verifier.py --temporal build-portable/FAULTMINE-temporal --report artifacts/portable-temporal-verifier.json
+      - name: Qualify retained temporal continuations and photographic studies
+        run: |
+          python3 tests/test_temporal_exhibition.py --exhibition build-portable/FAULTMINE-temporal-exhibition \
+            --temporal build-portable/FAULTMINE-temporal --score build-portable/FAULTMINE-score \
+            --report artifacts/portable-temporal-exhibition.json
+      - name: Generate matched temporal studies and exact replay
+        if: matrix.mode == 'release'
+        run: |
+          lscpu > artifacts/temporal-cpu-platform.txt
+          uname -a >> artifacts/temporal-cpu-platform.txt
+          build-portable/FAULTMINE-temporal --out artifacts/temporal-studies --edition 2 | tee artifacts/temporal-generation.txt
+          build-portable/FAULTMINE-temporal --out artifacts/temporal-studies --edition 2 --verify | tee artifacts/temporal-replay.txt
+          build-portable/FAULTMINE-temporal --out artifacts/temporal-studies --edition 2 --benchmark > artifacts/temporal-cpu-benchmark.json
+          python3 scripts/verify-temporal-review.py artifacts/temporal-studies --backend numpy --report artifacts/temporal-independent-verification.json
+          python3 scripts/temporal-contact-preview.py artifacts/temporal-studies --out artifacts/temporal-previews --log-witness
+          g++-14 -std=c++20 -O2 -Wall -Wextra -Wpedantic -Werror -Iinclude tests/reference/temporal_corruption_structural_probe.cpp build-portable/libfaultmine_core.a -pthread -o artifacts/structural-probe
+          artifacts/structural-probe artifacts/structural-studies
+          python3 tests/reference/package_temporal_corruption_structural_probe.py artifacts/structural-studies
+          mkdir -p artifacts/tools
+          cp build-portable/FAULTMINE-temporal build-portable/FAULTMINE-temporal-exhibition build-portable/FAULTMINE-score build-portable/FAULTMINE-explore build-portable/FAULTMINE-foundry artifacts/tools/
+          mkdir -p artifacts/independent-verifiers
+          cp scripts/verify-research-review.py scripts/verify-temporal-review.py scripts/verify-temporal-exhibition.py scripts/verify-renaissance-foundry.py scripts/run-temporal-exploration.py artifacts/independent-verifiers/
+      - name: Generate extended temporal exhibition and exact replay
+        if: matrix.mode == 'release'
+        run: |
+          build-portable/FAULTMINE-temporal-exhibition --campaign artifacts/temporal-studies --photo docs/audits/temporal-corruption-002/sources/nasa-earthrise-as11-44-6550.bmp --out artifacts/temporal-exhibition --stop-after 5 | tee artifacts/exhibition-interruption.txt
+          build-portable/FAULTMINE-temporal-exhibition --campaign artifacts/temporal-studies --photo docs/audits/temporal-corruption-002/sources/nasa-earthrise-as11-44-6550.bmp --out artifacts/temporal-exhibition --resume | tee artifacts/exhibition-generation.txt
+          build-portable/FAULTMINE-temporal-exhibition --campaign artifacts/temporal-studies --photo docs/audits/temporal-corruption-002/sources/nasa-earthrise-as11-44-6550.bmp --out artifacts/temporal-exhibition --verify | tee artifacts/exhibition-replay.txt
+          python3 scripts/verify-temporal-exhibition.py artifacts/temporal-exhibition --campaign artifacts/temporal-studies --report artifacts/exhibition-independent-verification.json
+      - name: Reproduce bounded directional search and ordered morphs
+        if: matrix.mode == 'release'
+        run: |
+          python3 -B scripts/run-temporal-exploration.py --tools build-portable --out artifacts/temporal-exploration --source docs/audits/temporal-corruption-002/sources/nasa-earthrise-as11-44-6550.bmp --anchor artifacts/temporal-studies/01-vault-ignition/key-02.fmgenome --origin-score artifacts/temporal-studies/01-vault-ignition/piece.fmscore --source-revision "$(git rev-parse HEAD)"
+          python3 -B tests/test_temporal_exploration_readonly.py --tools build-portable --root artifacts/temporal-exploration --report artifacts/temporal-exploration-readonly.json
+      - name: Upload temporal study witnesses
+        if: matrix.mode == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: FAULTMINE-TEMPORAL-002-portable-studies
+          path: |
+            artifacts/temporal-studies
+            artifacts/temporal-previews
+            artifacts/temporal-generation.txt
+            artifacts/temporal-replay.txt
+            artifacts/temporal-cpu-benchmark.json
+            artifacts/temporal-cpu-platform.txt
+            artifacts/temporal-independent-verification.json
+            artifacts/structural-studies
+            artifacts/tools
+            artifacts/independent-verifiers
+            artifacts/temporal-exhibition
+            artifacts/exhibition-*.txt
+            artifacts/exhibition-independent-verification.json
+            artifacts/temporal-exploration
+            artifacts/temporal-exploration-readonly.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload portable qualification receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FAULTMINE-portable-${{ matrix.mode }}-receipts
+          path: |
+            artifacts/portable-research-tools.json
+            artifacts/portable-temporal-tools.json
+            artifacts/portable-temporal-verifier.json
+            artifacts/portable-temporal-exhibition.json
+            artifacts/temporal-exploration-readonly.json
+            artifacts/temporal-exploration/attempts/*.json
+            artifacts/temporal-exploration/*.json
+            artifacts/temporal-exploration/campaign*/campaign.plan.json
+            artifacts/temporal-exploration/campaign*/campaign.checkpoint.json
+            build-portable/Testing/Temporary/LastTest.log
+          if-no-files-found: warn
+          retention-days: 30
+
+  windows-msvc-x64:
+    name: Windows x64 MSVC — compatibility and research gate
+    runs-on: windows-latest
+    timeout-minutes: 60
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Qualify shipped Windows PowerShell inventory route
+        shell: pwsh
+        run: .\tests\test_temporal_inventory.ps1 -ReportPath artifacts/temporal-inventory-tests.json
 
       - name: Verify archived Seismic Windows run-head provenance
         uses: actions/setup-python@v5
@@ -59,9 +185,63 @@ jobs:
         shell: pwsh
         run: .\scripts\build.ps1 -Configuration Release
 
+      - name: Qualify native score and campaign controls
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          foreach ($configuration in @('Debug', 'Release')) {
+            foreach ($test in @('score', 'campaign')) {
+              $process = Start-Process -FilePath ".\build\$configuration\FAULTMINE.exe" -ArgumentList "--$test-self-test" -Wait -PassThru
+              if (Test-Path "$test-ui-self-test.txt") {
+                Copy-Item "$test-ui-self-test.txt" "artifacts/$test-ui-$configuration.txt"
+                Get-Content "$test-ui-self-test.txt"
+              }
+              if ($process.ExitCode -ne 0) { throw "$configuration native $test self-test failed with exit code $($process.ExitCode)." }
+            }
+          }
+
+      - name: Qualify score and exploration command workflows
+        shell: pwsh
+        run: |
+          foreach ($configuration in @('Debug', 'Release')) {
+            python tests/test_research_tools.py --score "build/$configuration/FAULTMINE-score.exe" --explore "build/$configuration/FAULTMINE-explore.exe" --report "artifacts/research-tools-$configuration.json"
+            if ($LASTEXITCODE -ne 0) { throw "$configuration research workflow qualification failed" }
+          }
+
+      - name: Qualify native temporal campaign workflows
+        shell: pwsh
+        run: |
+          foreach ($configuration in @('Debug', 'Release')) {
+            python tests/test_temporal_tools.py --temporal "build/$configuration/FAULTMINE-temporal.exe" --report "artifacts/temporal-tools-$configuration.json"
+            if ($LASTEXITCODE -ne 0) { throw "$configuration temporal workflow qualification failed" }
+          }
+
       - name: Test Release
         shell: pwsh
         run: .\scripts\test.ps1 -Configuration Release
+
+      - name: Qualify independent temporal verifier on Windows
+        shell: pwsh
+        run: |
+          python -m pip install 'numpy>=2,<3' 'pillow>=11,<14'
+          if ($LASTEXITCODE -ne 0) { throw 'Independent verification dependencies failed' }
+          python tests/test_temporal_verifier.py --temporal build/Release/FAULTMINE-temporal.exe --report artifacts/temporal-verifier-Release.json
+          if ($LASTEXITCODE -ne 0) { throw 'Independent temporal verifier regression failed' }
+
+      - name: Qualify exhibition workflows and shipped inventory verifier
+        shell: pwsh
+        run: |
+          foreach ($configuration in @('Debug', 'Release')) {
+            python tests/test_temporal_exhibition.py --exhibition "build/$configuration/FAULTMINE-temporal-exhibition.exe" --temporal "build/$configuration/FAULTMINE-temporal.exe" --score "build/$configuration/FAULTMINE-score.exe" --report "artifacts/temporal-exhibition-$configuration.json"
+            if ($LASTEXITCODE -ne 0) { throw "$configuration exhibition workflow qualification failed" }
+          }
+          Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed | ConvertTo-Json | Set-Content artifacts/temporal-cpu-platform.json
+
+      - name: Qualify long Unicode research paths without machine policy changes
+        shell: pwsh
+        run: |
+          python tests/test_windows_long_paths.py --temporal build/Release/FAULTMINE-temporal.exe --exhibition build/Release/FAULTMINE-temporal-exhibition.exe --score build/Release/FAULTMINE-score.exe --explore build/Release/FAULTMINE-explore.exe --foundry build/Release/FAULTMINE-foundry.exe --report artifacts/temporal-long-paths.json
+          if ($LASTEXITCODE -ne 0) { throw 'Long Unicode research path qualification failed' }
 
       - name: Verify canonical render CLI Release
         shell: pwsh
@@ -88,16 +268,105 @@ jobs:
         shell: pwsh
         run: .\scripts\package.ps1 -Configuration Release -OutputDir artifacts
 
+      - name: Test independent Renaissance evidence validator
+        shell: pwsh
+        run: |
+          $env:FAULTMINE_FOUNDRY = (Resolve-Path .\build\Release\FAULTMINE-foundry.exe).Path
+          $env:FAULTMINE_RENDER = (Resolve-Path .\build\Release\FAULTMINE-render.exe).Path
+          python tests/test_renaissance_foundry.py -v
+          if ($LASTEXITCODE -ne 0) { throw 'Renaissance validator regression failed' }
+
+      - name: Generate resume and replay canonical Renaissance review
+        shell: pwsh
+        run: |
+          & .\build\Release\FAULTMINE-foundry.exe --out artifacts/renaissance-review --count 48 --frames 16 | Tee-Object -FilePath artifacts/renaissance-generation.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Renaissance generation failed' }
+          & .\build\Release\FAULTMINE-foundry.exe --out artifacts/renaissance-review --count 48 --frames 16 --resume | Tee-Object -FilePath artifacts/renaissance-resume.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Renaissance resume failed' }
+          & .\build\Release\FAULTMINE-foundry.exe --out artifacts/renaissance-review --count 48 --frames 16 --verify | Tee-Object -FilePath artifacts/renaissance-replay.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Renaissance fresh replay failed' }
+          python scripts/verify-renaissance-foundry.py artifacts/renaissance-review --native-renderer build/Release/FAULTMINE-render.exe | Tee-Object -FilePath artifacts/renaissance-verification.json
+          if ($LASTEXITCODE -ne 0) { throw 'Renaissance independent/WIC replay verification failed' }
+
       - name: Verify clean extracted package
         shell: pwsh
         run: .\scripts\verify-package.ps1 -ArchivePath .\artifacts\FAULTMINE-1.0.0-win64.zip
 
-      - name: Upload v1 release-candidate evidence
+      - name: Build Renaissance owner review package
+        shell: pwsh
+        run: .\scripts\package-renaissance-review.ps1
+
+      - name: Build temporal owner review package and verify fresh extraction
+        shell: pwsh
+        run: .\scripts\package-temporal-review.ps1
+
+      - name: Upload temporal draft owner review
         uses: actions/upload-artifact@v4
         with:
-          name: FAULTMINE-1.0.0-win64-release-candidate
+          name: FAULTMINE-TEMPORAL-CORRUPTION-002-win64-review
+          path: |
+            artifacts/FAULTMINE-TEMPORAL-CORRUPTION-002-win64-review.zip
+            artifacts/temporal-extracted-verification.json
+            artifacts/temporal-verifier-Release.json
+            artifacts/exhibition-extracted-verification.json
+            artifacts/temporal-inventory-tests.json
+            artifacts/exploration-extracted-verification.json
+            artifacts/temporal-long-paths.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload v1 compatibility evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: FAULTMINE-win64-compatibility-evidence
           path: |
             artifacts/FAULTMINE-1.0.0-win64.zip
             artifacts/performance.json
+            artifacts/score-ui-*.txt
+            artifacts/campaign-ui-*.txt
+            artifacts/research-tools-*.json
+            artifacts/temporal-tools-*.json
+            artifacts/temporal-exhibition-*.json
+            artifacts/temporal-inventory-tests.json
+            artifacts/temporal-native-*.bmp
+            artifacts/temporal-long-paths.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Preserve research diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FAULTMINE-research-failure-diagnostics
+          path: |
+            score-ui-self-test.txt
+            campaign-ui-self-test.txt
+            artifacts/score-ui-*.txt
+            artifacts/campaign-ui-*.txt
+            artifacts/research-tools-*.json
+            artifacts/temporal-tools-*.json
+            artifacts/temporal-exhibition-*.json
+            artifacts/temporal-inventory-tests.json
+            artifacts/temporal-native-*.bmp
+            artifacts/temporal-long-paths.json
+            artifacts/FAULTMINE-TEMPORAL-CORRUPTION-002-win64-review/qualification/temporal-exploration-readonly.json
+            artifacts/FAULTMINE-TEMPORAL-CORRUPTION-002-win64-review/exploration/attempts/*.json
+            artifacts/FAULTMINE-TEMPORAL-CORRUPTION-002-win64-review/exploration/*.json
+            artifacts/FAULTMINE-TEMPORAL-CORRUPTION-002-win64-review/exploration/campaign*/campaign.plan.json
+            artifacts/FAULTMINE-TEMPORAL-CORRUPTION-002-win64-review/exploration/campaign*/campaign.checkpoint.json
+            build/Testing/Temporary/LastTest.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload Renaissance draft owner review
+        uses: actions/upload-artifact@v4
+        with:
+          name: FAULTMINE-FAULT-RENAISSANCE-001-win64-review
+          path: |
+            artifacts/FAULTMINE-FAULT-RENAISSANCE-001-win64-review.zip
+            artifacts/renaissance-generation.txt
+            artifacts/renaissance-resume.txt
+            artifacts/renaissance-replay.txt
+            artifacts/renaissance-verification.json
           if-no-files-found: error
           retention-days: 30

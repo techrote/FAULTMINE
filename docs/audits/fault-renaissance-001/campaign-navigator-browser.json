@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "fixture": "33 real canonical CPU campaign specimens, 32 candidates, four epochs, ordinals spanning 2^53",
+  "campaign_identity": "dda12b53dabdd1c46eb5ddc659b5af81356c7f5b8af28dc85bd8af7ba1b100a0",
+  "source_identity": "11030e52c9fefe54c137698adaa2b25824a2ca44d8bdaca69e3f3af5a7f99390",
+  "navigator_header_sha256": "c2c7d5b91a240eac4ab247daab870f947414714bb812e1d1beaa7a45d0ed03d7",
+  "manifest_sha256": "2b89ca526f0a8d191e73720e2c03a9026b03a6f956a79b20c6191967b265e8e6",
+  "gallery_items": 33,
+  "occupied_cells": 4,
+  "grid_cells": 64,
+  "lineage_epochs": 4,
+  "exact_large_ordinal": "9007199254741009",
+  "viewports": [
+    [
+      1440,
+      1000
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "checks": [
+    "full-precision ordinals and lineage links",
+    "image/genome/project/derivation/checkpoint links exist",
+    "A/B pixels and descriptor distance agree",
+    "wipe slider",
+    "archive cells and retained members",
+    "occupied-cell viewport and full declared grid toggle without re-binning",
+    "epoch lineage",
+    "local favourites and review export",
+    "search filters",
+    "desktop/mobile no horizontal overflow",
+    "13 invalid paths rejected",
+    "script-closing label inert"
+  ],
+  "javascript_errors": [],
+  "network_requests": [],
+  "browser": "Chromium headless shell revision1194, offline file://, single renderer, GPU disabled",
+  "scope": "Functional and visual cloud review, not owner physical Windows acceptance"
+}

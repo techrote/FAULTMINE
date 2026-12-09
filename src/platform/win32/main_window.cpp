@@ -4,6 +4,7 @@
 #include "faultmine/editor.hpp"
 #include "faultmine/image.hpp"
 #include "faultmine/project.hpp"
+#include "faultmine/research_io.hpp"
 #include "faultmine/session.hpp"
 #include "faultmine/wic_io.hpp"
 #include "render/d3d11/canvas_renderer.hpp"
@@ -14,6 +15,7 @@
 #include <array>
 #include <cstdlib>
 #include <filesystem>
+#include <exception>
 #include <fstream>
 #include <iterator>
 #include <optional>
@@ -103,7 +105,9 @@ void show_error_box(const HWND owner, const std::wstring& message) {
 }
 
 std::string read_text_file(const std::filesystem::path& path) {
-    std::ifstream stream(path, std::ios::binary);
+    std::ifstream stream;
+    try { stream.open(research::filesystem_path(path), std::ios::binary); }
+    catch (const std::exception&) { return {}; }
     if (!stream) {
         return {};
     }
@@ -111,7 +115,12 @@ std::string read_text_file(const std::filesystem::path& path) {
 }
 
 bool write_text_file(const std::filesystem::path& path, const std::string_view text, std::string* error) {
-    std::ofstream stream(path, std::ios::binary | std::ios::trunc);
+    std::ofstream stream;
+    try { stream.open(research::filesystem_path(path), std::ios::binary | std::ios::trunc); }
+    catch (const std::exception& failure) {
+        if (error != nullptr) *error = failure.what();
+        return false;
+    }
     if (!stream) {
         if (error != nullptr) {
             *error = "could not open project file for writing";
@@ -910,8 +919,9 @@ private:
         schedule_render();
     }
 
-    bool resolve_project_source(const app::ProjectDocument& project, io::LoadedSource& resolved) {
-        const std::filesystem::path recorded{utf8_to_wide(project.source.path_utf8)};
+    bool resolve_project_source(const app::ProjectDocument& project, io::LoadedSource& resolved, const std::filesystem::path& project_directory) {
+        std::filesystem::path recorded{utf8_to_wide(project.source.path_utf8)};
+        if (!recorded.empty() && recorded.is_relative()) recorded = project_directory / recorded;
         if (!recorded.empty()) {
             io::WicLoadResult loaded = io::load_wic_image(recorded);
             if (loaded.ok() && loaded.source->source_identity == project.source.source_identity) {
@@ -967,7 +977,7 @@ private:
             return;
         }
         io::LoadedSource source;
-        if (!resolve_project_source(*parsed.project, source)) return;
+        if (!resolve_project_source(*parsed.project, source, path.parent_path())) return;
         std::string error;
         if (!session_.load_project_state(*parsed.project, std::move(source.image), std::move(source.path), &error)) {
             show_error_box(hwnd_, L"Project session load failed:\n" + utf8_to_wide(error));

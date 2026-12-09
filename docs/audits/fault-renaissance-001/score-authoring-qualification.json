@@ -1,0 +1,33 @@
+{
+  "suite": "score_authoring_tests",
+  "exit_code": 0,
+  "stdout": "FAULTMINE transactional score authoring contracts passed\n",
+  "stderr": "",
+  "elapsed_including_lock_s": 3.782,
+  "max_child_rss_kib": 527308,
+  "host": "Linux GCC14.2; new score/model strict O0, accepted CPU operator archive Release",
+  "compile_flags": [
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-Wconversion",
+    "-Wsign-conversion",
+    "-Wshadow",
+    "-Werror",
+    "-O0"
+  ],
+  "native_windows_qualification": false,
+  "owner_visual_acceptance": false,
+  "source_bank_boundary_bytes": 268435456,
+  "rejected_additional_source_bytes": 67108864,
+  "retained_byte_caps_are_not_process_rss_caps": true,
+  "source_sha256": {
+    "include/faultmine/score_authoring.hpp": "146d392f704ba9ff4799140ed2ae922cc684853c70b60c38aa1938a123870a91",
+    "src/app/score_authoring.cpp": "c14e8188d745ba8f5e2fd928015cd8d0727c87ec68c8f0e85aa4e978ccc26c2c",
+    "tests/score_authoring_tests.cpp": "566ba57e3aa3f107bc784a3f49a090c6a52a9841f73b0074d5a2c8c615d76eb6",
+    "include/faultmine/score.hpp": "30854b6b81d790041fbab260d8fea14e874bed0050257892c3ab76522b60c6fd",
+    "src/core/score.cpp": "5b13b8fdf057a28d779d6bdce766ddcaa560a02a9e5aea4fe4a661cfb1fa4bd0"
+  },
+  "test_binary_sha256": "67c0e0367478c9cd153173873f4da036963980fa5a5d4716f8955d03b323ea7e"
+}

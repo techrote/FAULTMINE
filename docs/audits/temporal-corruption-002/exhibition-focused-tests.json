@@ -1,0 +1,431 @@
+{
+  "format": "faultmine-temporal-exhibition-tests",
+  "version": 1,
+  "passed": true,
+  "checks": 65,
+  "commands": [
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/portable-172/tools/FAULTMINE-temporal",
+        "--out",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/base",
+        "--edition",
+        "2",
+        "--width",
+        "40",
+        "--height",
+        "32",
+        "--frames",
+        "12",
+        "--seed",
+        "18446744073709551615"
+      ],
+      "returncode": 0,
+      "stdout": "r pixel bytes / 21191553 peak admitted work bytes / 1004e292830ddee8b398dc0363e864da973fb4402115bdaeded9fbfa0f630a8f\n16-contour-relapse-morph / 12 frames / 8015 us including export+analysis / 51200 peak cursor pixel bytes / 21191553 peak admitted work bytes / 5a5742254eaa9f4d028411d417f374fd3a2dc35eede75c7d49b0959f86f12112\n17-vault-excavation / 12 frames / 8144 us including export+analysis / 46080 peak cursor pixel bytes / 21191553 peak admitted work bytes / bb9740bce5e636bfdb00adae67f4fe5be5653d6efc0fea1aeae272fb0560e362\n18-city-excavation / 12 frames / 8023 us including export+analysis / 46080 peak cursor pixel bytes / 21191553 peak admitted work bytes / 73111831cb8e1cc158b58a730037b91a8e3e5aaab5489d029ed429a765d24309\n19-spectral-front-excavation / 12 frames / 7775 us including export+analysis / 61440 peak cursor pixel bytes / 21191553 peak admitted work bytes / ddaf03ce659fe4fa94a41cb6414b4800f44603a002cc0334eeabd913b9fac3ae\n20-contour-excavation / 12 frames / 9190 us including export+analysis / 46080 peak cursor pixel bytes / 21191553 peak admitted work bytes / 39fc6a5513746855194ffc9dbd8b573f362121379c594813e83767190d8d2567\ncompleted 20 studies / 240 canonical frames / 146 ms\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/exhibition-test-exe",
+        "--campaign",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/parents-only-λ",
+        "--photo",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/photo-海.bmp",
+        "--out",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪",
+        "--stop-after",
+        "3"
+      ],
+      "returncode": 0,
+      "stdout": "partial 01-vault-ignition-extended / 3 exact frames; resume with identical request plus --resume\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/exhibition-test-exe",
+        "--campaign",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/parents-only-λ",
+        "--photo",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/photo-海.bmp",
+        "--out",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪",
+        "--resume"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "FAULTMINE-temporal-exhibition: immutable exhibition request changed\n"
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/exhibition-test-exe",
+        "--campaign",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/parents-only-λ",
+        "--photo",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/photo-海.bmp",
+        "--out",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪",
+        "--resume"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "FAULTMINE-temporal-exhibition: parent source is not its declared canonical bitmap\n"
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/exhibition-test-exe",
+        "--campaign",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/parents-only-λ",
+        "--photo",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/photo-海.bmp",
+        "--out",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪",
+        "--resume"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "FAULTMINE-temporal-exhibition: immutable exhibition source changed: /tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪/01-vault-ignition-extended/sources/d3e27e15ca9bc57d40b6dbdaefbf26db462da587a8fe5db5b64b64c9b7c9bf99.bmp\n"
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/exhibition-test-exe",
+        "--campaign",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/parents-only-λ",
+        "--photo",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/photo-海.bmp",
+        "--out",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪",
+        "--resume"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "FAULTMINE-temporal-exhibition: expected a regular, non-symlink file: /tmp/faultmine-exhibition-雪-le_ye17u/parents-only-λ/01-vault-ignition/sources/d3e27e15ca9bc57d40b6dbdaefbf26db462da587a8fe5db5b64b64c9b7c9bf99.bmp\n"
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/exhibition-test-exe",
+        "--campaign",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/parents-only-λ",
+        "--photo",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/photo-海.bmp",
+        "--out",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪",
+        "--resume"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "FAULTMINE-temporal-exhibition: exhibition has an active or interrupted writer lease\n"
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/exhibition-test-exe",
+        "--campaign",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/parents-only-λ",
+        "--photo",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/photo-海.bmp",
+        "--out",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪",
+        "--verify"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "FAULTMINE-temporal-exhibition: exhibition has an active or interrupted writer lease\n"
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/exhibition-test-exe",
+        "--campaign",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/relocated-親",
+        "--photo",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/photo-海.bmp",
+        "--out",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪",
+        "--resume"
+      ],
+      "returncode": 0,
+      "stdout": "ation-extended / 192 frames / 132290 us export+analysis / 21220353 admitted owned bytes / f2075dae9d909cc2c63660c1c95d77c679cd47415b5b730e53f1a14b5503e5cf\n05-photograph-ignition / 160 frames / 90362 us export+analysis / 21215233 admitted owned bytes / a1c7f4cc1e9822cada3cc10d43dbceab3cf5868875207b70ac6440dd43603617\n06-photograph-attrition / 160 frames / 76305 us export+analysis / 21215233 admitted owned bytes / 80830fb111e0edab76252a9f5232a29c0d065b420ef6dbaf36823caea9550332\n07-photograph-reconstruction / 160 frames / 140592 us export+analysis / 21215233 admitted owned bytes / 97cc59b2bdf85f69ae6efe043810a353a191cb3940a3c1037d4150c828a2ddae\n08-photograph-bitplane-morph / 160 frames / 105251 us export+analysis / 21215233 admitted owned bytes / 8fab5bd50ef61fafbb348f1db24a2006a7018dacb9478d6e1edb41a9b5038008\n09-terrace-raster-control / 96 frames / 36777 us export+analysis / 21204993 admitted owned bytes / fdfb4970a3918420e6068bce618aaa153a55cf917911c33ffb8db521fbd7355d\n10-vault-neutral-control / 96 frames / 32272 us export+analysis / 21204993 admitted owned bytes / 79f3a3f146fa17f02e7d7755c48579a16294205b150bf4de1ca71a4980e8439c\ncompleted 10 studies / 1600 canonical frames / 1031 ms\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/exhibition-test-exe",
+        "--campaign",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/relocated-親",
+        "--photo",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/photo-海.bmp",
+        "--out",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "FAULTMINE-temporal-exhibition: create requires a new or empty output directory\n"
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/build-release/FAULTMINE-score",
+        "inspect",
+        "--score",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪/01-vault-ignition-extended/piece.fmscore"
+      ],
+      "returncode": 0,
+      "stdout": "score 95e8467ee6304da6dadae61a81acbb952079596db1d0f9ab46a040b12ba31b98\nframes 192\nsources 1\nkeyframes 4\nsource cues 1\nreset cues 0\nmanual continuation / 1 ordered score ancestors (oldest first)\n  3ec540fd96285ac2712b29ed293898b3a51a03e5a95b2e7ec8840d7838efcaad / manual score snapshot\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/build-release/FAULTMINE-score",
+        "inspect",
+        "--score",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪/02-vault-attrition-extended/piece.fmscore"
+      ],
+      "returncode": 0,
+      "stdout": "score 34528bebfcbfe4d693a67befa8dce59997e93213c23eebfa552596f374274a6c\nframes 192\nsources 1\nkeyframes 4\nsource cues 1\nreset cues 0\nmanual continuation / 1 ordered score ancestors (oldest first)\n  b171c0e805f121767d9bff8de87a4102fb47abc6a2657d90f0a618983db42784 / manual score snapshot\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/build-release/FAULTMINE-score",
+        "inspect",
+        "--score",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪/03-terrace-relapse-extended/piece.fmscore"
+      ],
+      "returncode": 0,
+      "stdout": "score 1afd5fb8590393293cca97103f5892b7feef4049d74adc7f3c4d6abb002693fb\nframes 192\nsources 1\nkeyframes 4\nsource cues 1\nreset cues 0\nmanual continuation / 1 ordered score ancestors (oldest first)\n  cbd58c22c39649142b470637ae590a179926775e81f049bb66c88a478549b2f5 / manual score snapshot\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/build-release/FAULTMINE-score",
+        "inspect",
+        "--score",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪/04-city-excavation-extended/piece.fmscore"
+      ],
+      "returncode": 0,
+      "stdout": "score f2075dae9d909cc2c63660c1c95d77c679cd47415b5b730e53f1a14b5503e5cf\nframes 192\nsources 1\nkeyframes 4\nsource cues 1\nreset cues 0\nmanual continuation / 1 ordered score ancestors (oldest first)\n  73111831cb8e1cc158b58a730037b91a8e3e5aaab5489d029ed429a765d24309 / original typed trajectory retained\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/build-release/FAULTMINE-score",
+        "inspect",
+        "--score",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪/05-photograph-ignition/piece.fmscore"
+      ],
+      "returncode": 0,
+      "stdout": "score a1c7f4cc1e9822cada3cc10d43dbceab3cf5868875207b70ac6440dd43603617\nframes 160\nsources 2\nkeyframes 4\nsource cues 1\nreset cues 0\nmanual continuation / 1 ordered score ancestors (oldest first)\n  3ec540fd96285ac2712b29ed293898b3a51a03e5a95b2e7ec8840d7838efcaad / manual score snapshot\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/build-release/FAULTMINE-score",
+        "inspect",
+        "--score",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪/06-photograph-attrition/piece.fmscore"
+      ],
+      "returncode": 0,
+      "stdout": "score 80830fb111e0edab76252a9f5232a29c0d065b420ef6dbaf36823caea9550332\nframes 160\nsources 2\nkeyframes 4\nsource cues 1\nreset cues 0\nmanual continuation / 1 ordered score ancestors (oldest first)\n  b171c0e805f121767d9bff8de87a4102fb47abc6a2657d90f0a618983db42784 / manual score snapshot\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/build-release/FAULTMINE-score",
+        "inspect",
+        "--score",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪/07-photograph-reconstruction/piece.fmscore"
+      ],
+      "returncode": 0,
+      "stdout": "score 97cc59b2bdf85f69ae6efe043810a353a191cb3940a3c1037d4150c828a2ddae\nframes 160\nsources 2\nkeyframes 4\nsource cues 1\nreset cues 0\nmanual continuation / 1 ordered score ancestors (oldest first)\n  edfd1851aabacc443166f27e54d5d959a2eee699ccaec46d4b73dde2f388490d / manual score snapshot\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/build-release/FAULTMINE-score",
+        "inspect",
+        "--score",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪/08-photograph-bitplane-morph/piece.fmscore"
+      ],
+      "returncode": 0,
+      "stdout": "score 8fab5bd50ef61fafbb348f1db24a2006a7018dacb9478d6e1edb41a9b5038008\nframes 160\nsources 2\nkeyframes 4\nsource cues 1\nreset cues 0\nmanual continuation / 1 ordered score ancestors (oldest first)\n  1004e292830ddee8b398dc0363e864da973fb4402115bdaeded9fbfa0f630a8f / original typed trajectory retained\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/build-release/FAULTMINE-score",
+        "inspect",
+        "--score",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪/09-terrace-raster-control/piece.fmscore"
+      ],
+      "returncode": 0,
+      "stdout": "score fdfb4970a3918420e6068bce618aaa153a55cf917911c33ffb8db521fbd7355d\nframes 96\nsources 1\nkeyframes 4\nsource cues 1\nreset cues 0\nmanual continuation / 1 ordered score ancestors (oldest first)\n  cbd58c22c39649142b470637ae590a179926775e81f049bb66c88a478549b2f5 / manual score snapshot\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/build-release/FAULTMINE-score",
+        "inspect",
+        "--score",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪/10-vault-neutral-control/piece.fmscore"
+      ],
+      "returncode": 0,
+      "stdout": "score 79f3a3f146fa17f02e7d7755c48579a16294205b150bf4de1ca71a4980e8439c\nframes 96\nsources 1\nkeyframes 4\nsource cues 1\nreset cues 0\nmanual continuation / 1 ordered score ancestors (oldest first)\n  b171c0e805f121767d9bff8de87a4102fb47abc6a2657d90f0a618983db42784 / manual score snapshot\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/build-release/FAULTMINE-score",
+        "render",
+        "--score",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪/09-terrace-raster-control/piece.fmscore",
+        "--out",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/last-frame-reopened",
+        "--begin",
+        "95",
+        "--end",
+        "96"
+      ],
+      "returncode": 0,
+      "stdout": "rendered 1 canonical score frames / 12 ms / fdfb4970a3918420e6068bce618aaa153a55cf917911c33ffb8db521fbd7355d\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/exhibition-test-exe",
+        "--campaign",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/relocated-親",
+        "--photo",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/relocated-親/01-vault-ignition/sources/d3e27e15ca9bc57d40b6dbdaefbf26db462da587a8fe5db5b64b64c9b7c9bf99.bmp",
+        "--out",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/reused-photo",
+        "--stop-after",
+        "1"
+      ],
+      "returncode": 0,
+      "stdout": "partial 01-vault-ignition-extended / 1 exact frames; resume with identical request plus --resume\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/exhibition-test-exe",
+        "--campaign",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/big-parents",
+        "--photo",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/big-parents/01-vault-ignition/sources/e1eb1054765e77f9df36542a6a962d10e0b4d1c47860e724501646268a979034.bmp",
+        "--out",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/must-not-exist"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "FAULTMINE-temporal-exhibition: exhibition exceeds 512 Mi pixel-operator visits\n"
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/exhibition-test-exe",
+        "--campaign",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/relocated-親",
+        "--photo",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/photo-海.bmp",
+        "--out",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪",
+        "--verify"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "FAULTMINE-temporal-exhibition: 01-vault-ignition-extended: retained manual score provenance differs\n"
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/exhibition-test-exe",
+        "--campaign",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/relocated-親",
+        "--photo",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/photo-海.bmp",
+        "--out",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/cancelled",
+        "--resume"
+      ],
+      "returncode": 0,
+      "stdout": "ion-extended / 192 frames / 157867 us export+analysis / 21220353 admitted owned bytes / f2075dae9d909cc2c63660c1c95d77c679cd47415b5b730e53f1a14b5503e5cf\n05-photograph-ignition / 160 frames / 158853 us export+analysis / 21215233 admitted owned bytes / a1c7f4cc1e9822cada3cc10d43dbceab3cf5868875207b70ac6440dd43603617\n06-photograph-attrition / 160 frames / 189974 us export+analysis / 21215233 admitted owned bytes / 80830fb111e0edab76252a9f5232a29c0d065b420ef6dbaf36823caea9550332\n07-photograph-reconstruction / 160 frames / 141511 us export+analysis / 21215233 admitted owned bytes / 97cc59b2bdf85f69ae6efe043810a353a191cb3940a3c1037d4150c828a2ddae\n08-photograph-bitplane-morph / 160 frames / 194713 us export+analysis / 21215233 admitted owned bytes / 8fab5bd50ef61fafbb348f1db24a2006a7018dacb9478d6e1edb41a9b5038008\n09-terrace-raster-control / 96 frames / 98965 us export+analysis / 21204993 admitted owned bytes / fdfb4970a3918420e6068bce618aaa153a55cf917911c33ffb8db521fbd7355d\n10-vault-neutral-control / 96 frames / 30419 us export+analysis / 21204993 admitted owned bytes / 79f3a3f146fa17f02e7d7755c48579a16294205b150bf4de1ca71a4980e8439c\ncompleted 10 studies / 1600 canonical frames / 1494 ms\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "/workspace/scratch/e638023a1316/fault-temporal/scripts/verify-temporal-exhibition.py",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪",
+        "--report",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪/forbidden-report.json"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "FAIL: Verification report must be outside the immutable exhibition\n"
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/exhibition-test-exe",
+        "--campaign",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/relocated-親",
+        "--photo",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/photo-海.bmp",
+        "--out",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪",
+        "--stop-after",
+        "0"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "FAULTMINE-temporal-exhibition: campaign, photo, out and positive stop-after are required\n"
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/exhibition-test-exe",
+        "--campaign",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/relocated-親",
+        "--photo",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/photo-海.bmp",
+        "--out",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪",
+        "--verify",
+        "--stop-after",
+        "1"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "FAULTMINE-temporal-exhibition: verify always replays all 1600 frames\n"
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/exhibition-test-exe",
+        "--campaign",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/relocated-親",
+        "--photo",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/photo-海.bmp",
+        "--out",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪",
+        "--resume",
+        "--verify"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "FAULTMINE-temporal-exhibition: choose resume or verify\n"
+    },
+    {
+      "command": [
+        "/tmp/faultmine-e638023a1316/exhibition-test-exe",
+        "--campaign",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/relocated-親",
+        "--photo",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/photo-海.bmp",
+        "--out",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/exhibition-雪",
+        "--photo",
+        "/tmp/faultmine-exhibition-雪-le_ye17u/photo-海.bmp"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "FAULTMINE-temporal-exhibition: duplicate option: --photo\n"
+    }
+  ],
+  "frames_independently_checked": 1600,
+  "metrics_per_frame": 13,
+  "native_read_only_replay": true,
+  "elapsed_seconds": 12.205786
+}

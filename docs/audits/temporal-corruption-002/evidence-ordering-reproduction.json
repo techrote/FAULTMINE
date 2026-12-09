@@ -1,0 +1,12 @@
+{
+  "files": 4153,
+  "bytes": 871034725,
+  "posix_component_order": "dfcbee5ad5c730ff0947b1a1c7c34ca577feb86b9c16a058492d737dea7288c8",
+  "old_windows_case_fold_order": "87dedf71f1622b6ac1a9c7f70ea2a7dccbe56465029816af4755294ed442c001",
+  "full_string_order": "b2445540dab4cd3cbab0769122920593292c33d4a9e32788aba9b4c10eb19710",
+  "elapsed_seconds": 4.881514,
+  "windows_172_fresh_extraction_report": "87dedf71f1622b6ac1a9c7f70ea2a7dccbe56465029816af4755294ed442c001",
+  "windows_report_source": "GitHub Actions run48193235097, Windows job147926206695, fresh-extraction independent report at2026-12-09T00:27:06Z",
+  "old_windows_report_equals_case_folded_linux_file_tree": true,
+  "conclusion": "The4153-file871034725-byte canonical study tree has matching content. Evidence presentation differed solely through Path ordering; explicit case-sensitive UTF-8 component order preserves the historical POSIX digest and fixes Windows portability."
+}

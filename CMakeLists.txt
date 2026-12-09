@@ -1,17 +1,23 @@
 cmake_minimum_required(VERSION 3.25)
 
-project(FAULTMINE VERSION 1.0.0 LANGUAGES CXX RC)
+project(FAULTMINE VERSION 1.0.0 LANGUAGES CXX)
 
-if(NOT WIN32)
+option(FAULTMINE_CORE_ONLY "Build portable CPU qualification tools; no Windows UI or WIC" OFF)
+
+if(NOT WIN32 AND NOT FAULTMINE_CORE_ONLY)
     message(FATAL_ERROR "FAULTMINE supports Windows x64 only.")
 endif()
 
-if(NOT MSVC)
+if(NOT MSVC AND NOT FAULTMINE_CORE_ONLY)
     message(FATAL_ERROR "FAULTMINE requires MSVC.")
 endif()
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "FAULTMINE requires a 64-bit build.")
+endif()
+
+if(WIN32 AND NOT FAULTMINE_CORE_ONLY)
+    enable_language(RC)
 endif()
 
 # Portable v1 builds statically link the MSVC runtime. The package therefore
@@ -35,14 +41,12 @@ function(faultmine_project_defaults target_name)
         NOMINMAX
     )
 
-    target_compile_options(${target_name} PRIVATE
-        /W4
-        /WX
-        /permissive-
-        /Zc:preprocessor
-        /Zc:__cplusplus
-        /EHsc
-    )
+    if(MSVC)
+        target_compile_options(${target_name} PRIVATE
+            /W4 /WX /permissive- /Zc:preprocessor /Zc:__cplusplus /EHsc /utf-8)
+    else()
+        target_compile_options(${target_name} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
 endfunction()
 
 add_library(faultmine_core STATIC
@@ -64,10 +68,26 @@ add_library(faultmine_core STATIC
     src/core/mutation.cpp
     src/core/pipeline.cpp
     src/core/proxy.cpp
+    src/core/renaissance_structural.cpp
+    src/core/renaissance_temporal.cpp
+    src/core/renaissance_wave2_structural.cpp
+    src/core/renaissance.cpp
+    src/core/research_recipes.cpp
+    src/core/exploration.cpp
+    src/core/exploration_campaign.cpp
     src/core/representation_bit_operators.cpp
+    src/core/source_lab.cpp
+    src/core/score.cpp
+    src/core/score_trajectory.cpp
     src/core/sha256.cpp
     src/core/starter_operators.cpp
     src/core/temporal.cpp
+    src/core/temporal_analysis.cpp
+    src/core/temporal_corruption_curation.cpp
+    src/core/temporal_corruption_recipes.cpp
+    src/core/temporal_corruption_sources.cpp
+    src/core/temporal_corruption_structural.cpp
+    src/core/temporal_corruption_temporal.cpp
     src/core/temporal_timeline.cpp
 )
 
@@ -77,6 +97,141 @@ target_include_directories(faultmine_core
 )
 
 faultmine_project_defaults(faultmine_core)
+
+add_library(faultmine_session STATIC
+    src/app/editor.cpp
+    src/app/lineage.cpp
+    src/app/project_fm013.cpp
+    src/app/session_fm013.cpp
+    src/app/session_exploration.cpp
+    src/app/score_authoring.cpp
+    src/app/specimen_tray.cpp
+    src/app/specimen_tray_lineage.cpp
+)
+
+target_include_directories(faultmine_session
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(faultmine_session
+    PUBLIC
+        faultmine_core
+)
+
+faultmine_project_defaults(faultmine_session)
+
+add_library(faultmine_research_io STATIC src/io/research_io.cpp src/io/score_review.cpp src/io/source_provenance.cpp)
+target_link_libraries(faultmine_research_io PUBLIC faultmine_core)
+target_include_directories(faultmine_research_io PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+faultmine_project_defaults(faultmine_research_io)
+
+
+if(BUILD_TESTING)
+    foreach(suite IN ITEMS temporal_analysis temporal_corruption_structural temporal_corruption_temporal temporal_corruption_curation)
+        add_executable(faultmine_${suite}_tests tests/${suite}_tests.cpp)
+        target_link_libraries(faultmine_${suite}_tests PRIVATE faultmine_core faultmine_session)
+        faultmine_project_defaults(faultmine_${suite}_tests)
+        add_test(NAME ${suite}_contracts COMMAND faultmine_${suite}_tests)
+    endforeach()
+endif()
+
+if(BUILD_TESTING)
+    add_executable(faultmine_renaissance_integration_tests tests/renaissance_integration_tests.cpp)
+    target_link_libraries(faultmine_renaissance_integration_tests PRIVATE faultmine_core faultmine_session)
+    faultmine_project_defaults(faultmine_renaissance_integration_tests)
+    add_test(NAME renaissance_integration_contracts COMMAND faultmine_renaissance_integration_tests)
+endif()
+
+if(BUILD_TESTING)
+    foreach(suite IN ITEMS structural temporal exploration end_to_end campaign wave2_structural wave2_macro)
+        add_executable(faultmine_renaissance_${suite}_tests tests/renaissance_${suite}_tests.cpp)
+        target_link_libraries(faultmine_renaissance_${suite}_tests PRIVATE faultmine_core faultmine_session)
+        faultmine_project_defaults(faultmine_renaissance_${suite}_tests)
+        add_test(NAME renaissance_${suite}_contracts COMMAND faultmine_renaissance_${suite}_tests)
+    endforeach()
+endif()
+
+if(BUILD_TESTING)
+    add_executable(faultmine_score_tests tests/score_tests.cpp)
+    target_link_libraries(faultmine_score_tests PRIVATE faultmine_core)
+    faultmine_project_defaults(faultmine_score_tests)
+    add_test(NAME authored_score_contracts COMMAND faultmine_score_tests)
+    add_executable(faultmine_research_io_tests tests/research_io_tests.cpp)
+    target_include_directories(faultmine_research_io_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(faultmine_research_io_tests PRIVATE faultmine_research_io)
+    faultmine_project_defaults(faultmine_research_io_tests)
+    add_test(NAME research_bundle_contracts COMMAND faultmine_research_io_tests)
+    add_executable(faultmine_source_provenance_tests tests/source_provenance_tests.cpp)
+    target_link_libraries(faultmine_source_provenance_tests PRIVATE faultmine_research_io)
+    faultmine_project_defaults(faultmine_source_provenance_tests)
+    add_test(NAME generated_source_provenance_contracts COMMAND faultmine_source_provenance_tests)
+    add_executable(faultmine_score_authoring_tests tests/score_authoring_tests.cpp)
+    target_link_libraries(faultmine_score_authoring_tests PRIVATE faultmine_session)
+    faultmine_project_defaults(faultmine_score_authoring_tests)
+    add_test(NAME score_authoring_contracts COMMAND faultmine_score_authoring_tests)
+    add_executable(faultmine_score_trajectory_tests tests/score_trajectory_tests.cpp)
+    target_link_libraries(faultmine_score_trajectory_tests PRIVATE faultmine_core)
+    faultmine_project_defaults(faultmine_score_trajectory_tests)
+    add_test(NAME score_trajectory_contracts COMMAND faultmine_score_trajectory_tests)
+    add_executable(faultmine_score_review_tests tests/score_review_tests.cpp)
+    target_link_libraries(faultmine_score_review_tests PRIVATE faultmine_research_io)
+    faultmine_project_defaults(faultmine_score_review_tests)
+    add_test(NAME score_review_contracts COMMAND faultmine_score_review_tests)
+    add_executable(faultmine_sha256_segments_tests tests/sha256_segments_tests.cpp)
+    target_link_libraries(faultmine_sha256_segments_tests PRIVATE faultmine_core)
+    faultmine_project_defaults(faultmine_sha256_segments_tests)
+    add_test(NAME segmented_source_identity_contracts COMMAND faultmine_sha256_segments_tests)
+endif()
+
+add_executable(faultmine_foundry src/tools/foundry_cli.cpp)
+set_target_properties(faultmine_foundry PROPERTIES OUTPUT_NAME "FAULTMINE-foundry")
+target_include_directories(faultmine_foundry PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(faultmine_foundry PRIVATE faultmine_core faultmine_session faultmine_research_io)
+faultmine_project_defaults(faultmine_foundry)
+
+add_executable(faultmine_score src/tools/score_cli.cpp)
+set_target_properties(faultmine_score PROPERTIES OUTPUT_NAME "FAULTMINE-score")
+target_include_directories(faultmine_score PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(faultmine_score PRIVATE faultmine_research_io)
+faultmine_project_defaults(faultmine_score)
+
+add_executable(faultmine_temporal src/tools/temporal_cli.cpp)
+set_target_properties(faultmine_temporal PROPERTIES OUTPUT_NAME "FAULTMINE-temporal")
+target_include_directories(faultmine_temporal PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(faultmine_temporal PRIVATE faultmine_research_io faultmine_session)
+faultmine_project_defaults(faultmine_temporal)
+
+add_executable(faultmine_temporal_exhibition src/tools/temporal_exhibition_cli.cpp)
+set_target_properties(faultmine_temporal_exhibition PROPERTIES OUTPUT_NAME "FAULTMINE-temporal-exhibition")
+target_include_directories(faultmine_temporal_exhibition PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(faultmine_temporal_exhibition PRIVATE faultmine_research_io faultmine_session)
+faultmine_project_defaults(faultmine_temporal_exhibition)
+
+add_executable(faultmine_explore src/tools/explore_cli.cpp)
+set_target_properties(faultmine_explore PROPERTIES OUTPUT_NAME "FAULTMINE-explore")
+target_include_directories(faultmine_explore PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(faultmine_explore PRIVATE faultmine_research_io faultmine_session)
+faultmine_project_defaults(faultmine_explore)
+
+# The supported application remains Windows/MSVC. This explicit target executes
+# the identical CPU core and model tests in cloud Linux without replacing WIC.
+if(FAULTMINE_CORE_ONLY)
+    if(BUILD_TESTING)
+        foreach(suite IN ITEMS core_smoke session_model memory_addressing representation_bit colour editor_project mutation lineage_crossover temporal batch)
+            if(suite STREQUAL "core_smoke")
+                set(suite_source tests/core_smoke.cpp)
+            else()
+                set(suite_source tests/${suite}_tests.cpp)
+            endif()
+            add_executable(faultmine_${suite}_portable ${suite_source})
+            target_link_libraries(faultmine_${suite}_portable PRIVATE faultmine_core faultmine_session)
+            faultmine_project_defaults(faultmine_${suite}_portable)
+            add_test(NAME portable_${suite} COMMAND faultmine_${suite}_portable)
+        endforeach()
+    endif()
+    return()
+endif()
 
 add_library(faultmine_wic STATIC
     src/io/wic_io.cpp
@@ -91,11 +246,17 @@ target_link_libraries(faultmine_wic
     PUBLIC
         faultmine_core
     PRIVATE
+        faultmine_research_io
         ole32
         windowscodecs
 )
 
 faultmine_project_defaults(faultmine_wic)
+
+target_compile_definitions(faultmine_score PRIVATE FAULTMINE_NATIVE_WIC=1)
+target_link_libraries(faultmine_score PRIVATE faultmine_wic)
+target_compile_definitions(faultmine_explore PRIVATE FAULTMINE_NATIVE_WIC=1)
+target_link_libraries(faultmine_explore PRIVATE faultmine_wic)
 
 add_library(faultmine_laboratory_host STATIC
     src/platform/win32/laboratory_worker_host.cpp
@@ -115,27 +276,6 @@ target_link_libraries(faultmine_laboratory_host
 
 faultmine_project_defaults(faultmine_laboratory_host)
 
-add_library(faultmine_session STATIC
-    src/app/editor.cpp
-    src/app/lineage.cpp
-    src/app/project_fm013.cpp
-    src/app/session_fm013.cpp
-    src/app/session_exploration.cpp
-    src/app/specimen_tray.cpp
-    src/app/specimen_tray_lineage.cpp
-)
-
-target_include_directories(faultmine_session
-    PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
-
-target_link_libraries(faultmine_session
-    PUBLIC
-        faultmine_core
-)
-
-faultmine_project_defaults(faultmine_session)
 
 add_library(faultmine_export STATIC
     src/io/export_fm013.cpp
@@ -202,9 +342,11 @@ target_link_libraries(faultmine
         faultmine_session
         faultmine_export
         faultmine_d3d11
+        faultmine_research_io
         user32
         gdi32
         comdlg32
+        shell32
 )
 
 faultmine_project_defaults(faultmine)
@@ -301,6 +443,11 @@ install(TARGETS
     faultmine_batch
     faultmine_lab
     faultmine_lab_worker
+    faultmine_foundry
+    faultmine_score
+    faultmine_explore
+    faultmine_temporal
+    faultmine_temporal_exhibition
     RUNTIME DESTINATION .
 )
 install(FILES README.md DESTINATION .)

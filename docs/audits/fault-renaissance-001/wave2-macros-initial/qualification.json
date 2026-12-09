@@ -1,0 +1,53 @@
+{
+  "qualification": "independent-container-provenance-source-replay",
+  "canonical_fault_replay": "C++ gallery producer and dedicated macro tests",
+  "manifest_identity": "03441d3f8797994441574267a9ef9fefa1e6cb3a073ea2cfc1a69a43b5f9c2ea",
+  "sources": 3,
+  "recipes": 12,
+  "frames": 108,
+  "files": 232,
+  "temporal_unique_pixels": {
+    "relay-garden": {
+      "wavelet-tide": 1,
+      "predictor-bloom": 1,
+      "chroma-rift": 3,
+      "contour-river": 1,
+      "wavelet-coarse-tide": 1,
+      "predictor-sub-up": 1,
+      "predictor-cross-lanes": 1,
+      "predictor-noise-control": 1,
+      "chroma-wide-rift": 3,
+      "contour-fracture": 1,
+      "contour-ellipse": 1,
+      "contour-saddle-stitch": 1
+    },
+    "glyph-grid": {
+      "wavelet-tide": 1,
+      "predictor-bloom": 1,
+      "chroma-rift": 3,
+      "contour-river": 1,
+      "wavelet-coarse-tide": 1,
+      "predictor-sub-up": 1,
+      "predictor-cross-lanes": 1,
+      "predictor-noise-control": 1,
+      "chroma-wide-rift": 3,
+      "contour-fracture": 1,
+      "contour-ellipse": 1,
+      "contour-saddle-stitch": 1
+    },
+    "contour-field": {
+      "wavelet-tide": 1,
+      "predictor-bloom": 1,
+      "chroma-rift": 3,
+      "contour-river": 1,
+      "wavelet-coarse-tide": 1,
+      "predictor-sub-up": 1,
+      "predictor-cross-lanes": 1,
+      "predictor-noise-control": 1,
+      "chroma-wide-rift": 3,
+      "contour-fracture": 1,
+      "contour-ellipse": 1,
+      "contour-saddle-stitch": 1
+    }
+  }
+}

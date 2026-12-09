@@ -1,0 +1,554 @@
+{
+  "format": "faultmine-independent-photographic-art-review",
+  "version": 1,
+  "reviewer": "specialist-A",
+  "disposition": "Experimental / Draft / HOLD",
+  "scope": {
+    "original_contact_sheets": 4,
+    "canonical_contact_crops_checked": 48,
+    "complete_chronological_frame_inspections": 320,
+    "full_resolution_adjacent_cells": 48,
+    "independent_output_identity_matches": 640,
+    "independent_canonical_receipt_hash_matches": 640,
+    "source_copies_matched_to_plan_raw_file_sha256": 4,
+    "preview_images_equal_nearest_scaled_canonical_contacts": 4,
+    "physical_playback_performed": false,
+    "native_interaction_performed": false,
+    "fresh_cpp_replay_performed_by_this_review": false
+  },
+  "method": "The visual review uses actual CPU-exported BMPs. Pillow decodes RGBA; hashlib independently checks the source-domain pixel identities and canonical frame-receipt hashes. Analytical measures describe differences and do not certify aesthetic quality.",
+  "source_identity": "0dfddb8f2ad35e5a0d8b5983363fa21e939a8730663b1209e4388a27e4f971a0",
+  "source_file_sha256": "30ccd41fb61d2244c2a4c62559bcfcda8dc526ac0ab958c23b8649feab291356",
+  "exhibition_plan_sha256": "e1076b5e152287ec7fa63ab77cea6f4ae2982502dc977289466ed57288dcd00e",
+  "exhibition_report_sha256": "d0fe480b7c5ee648674c443cfe052236793b6638bf853fe79acdda3d083226f8",
+  "selection": [
+    "05-photograph-ignition",
+    "07-photograph-reconstruction"
+  ],
+  "secondary": [
+    "06-photograph-attrition"
+  ],
+  "reserve": [
+    "08-photograph-bitplane-morph"
+  ],
+  "works": [
+    {
+      "work": "05-photograph-ignition",
+      "source_identity": "0dfddb8f2ad35e5a0d8b5983363fa21e939a8730663b1209e4388a27e4f971a0",
+      "score_identity": "c13f9c8aa3c61d7bbd07860275d7f6747c553c7895a03e9b4230acbbfec502f7",
+      "frame_count": 160,
+      "independent_output_identity_matches": 160,
+      "distinct_output_identities": 102,
+      "exact_source_ticks": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "all_black_ticks": [],
+      "alpha_changes": 0,
+      "maximum_changed_rgb_pixels": 90743,
+      "max_change_tick": 100,
+      "largest_adjacent_change_tick": 100,
+      "final_output_identity": "e890187ff12ba54131a7ee054f0da49bae3e2df1d979bda03f4898a960eb04bb",
+      "output_and_frame_sequence_sha256": "6912fb68c2b8d3b3082d374c5e5a3beea978f2654d252be84c8b64895224c4a8",
+      "photo_bmp_sha256": "30ccd41fb61d2244c2a4c62559bcfcda8dc526ac0ab958c23b8649feab291356",
+      "visual_inspection": {
+        "original_contact_ticks": [
+          0,
+          14,
+          28,
+          43,
+          57,
+          72,
+          86,
+          101,
+          115,
+          130,
+          144,
+          159
+        ],
+        "chronological_half_size_all_frames": false,
+        "half_size_method": "192x128 nearest-neighbour pixels, every frame, chronological pages of 20; labels outside image cells",
+        "full_resolution_adjacent_ticks": [
+          43,
+          44,
+          45,
+          56,
+          57,
+          58,
+          98,
+          99,
+          100,
+          157,
+          158,
+          159
+        ],
+        "full_resolution_review_sheet_sha256": "0f0ed1a5ede9f73f0837c1349310215e3af8cbc2f4101ea0919171d66a7e7e83"
+      },
+      "judgment": {
+        "recommendation": "primary photographic selection",
+        "observed": "Small damage around the Earth and a separate left-hand disturbance develop into expanding diamond-shaped displacement fronts. At ticks 56\u201358 the local structures remain separated; by 98\u2013100 large folded wedges span the horizon. The final triplet restores the recognisable source while a thin diamond outline remains.",
+        "control_legibility": "The fixed horizon and isolated Earth make travelling fronts and address folds legible against an intact reference. Late-stage attenuation is clear, but is incomplete recovery.",
+        "weakness": "Repeated holds at the earlier explicit clock are visible in adjacent frames. Thin colourful edges add incidental grain; the larger structural trajectory carries the piece.",
+        "recovery": "Only ticks 0\u20133 equal the source. Tick 159 still changes 5258 RGB pixels; do not describe its endpoint as exact recovery.",
+        "further_change": "No edit proposed for this frozen candidate. Any future exact-recovery ending should be a separately authored child with its own provenance."
+      },
+      "selected_frame_witnesses": [
+        {
+          "tick": 0,
+          "output_identity": "0dfddb8f2ad35e5a0d8b5983363fa21e939a8730663b1209e4388a27e4f971a0",
+          "frame_identity": "717f96fe62a3808e42b03c56f0719c7b9a36f8fce066beadee93fa9e780769f0",
+          "same_as_source": true,
+          "changed_rgb_pixels": 0,
+          "mean_absolute_source_rgb_error": 0.0,
+          "all_black_rgb": false
+        },
+        {
+          "tick": 40,
+          "output_identity": "3a4e8bb5ec0490dc419d63ce7dd88324d985f3761b5036b018bbda5656ffe265",
+          "frame_identity": "792fb598c8c891f7d5f0c3af6f02af7ded79f1d37118d90c25df5cb40423a142",
+          "same_as_source": false,
+          "changed_rgb_pixels": 3731,
+          "mean_absolute_source_rgb_error": 1.0916103786892362,
+          "all_black_rgb": false
+        },
+        {
+          "tick": 100,
+          "output_identity": "c6d73cf1496ff9b5f158c5329b4451b5ce828f28026e60af8622b8fe21371d17",
+          "frame_identity": "d7d1e5f7d220dbcc86ef330ebede1f563a877e1ecf7f28a3278490bf8a12cb02",
+          "same_as_source": false,
+          "changed_rgb_pixels": 45428,
+          "mean_absolute_source_rgb_error": 12.479217529296875,
+          "all_black_rgb": false
+        },
+        {
+          "tick": 158,
+          "output_identity": "c854e4dd3cc2c095b6b1a1afa59c454b75b62ec759d38e427de3f095ddbfdf67",
+          "frame_identity": "554a3d116fa1734327bc98399114d754bbd5e4e2941de7b6074d3cf7a01cbee9",
+          "same_as_source": false,
+          "changed_rgb_pixels": 6592,
+          "mean_absolute_source_rgb_error": 0.9625922309027778,
+          "all_black_rgb": false
+        },
+        {
+          "tick": 159,
+          "output_identity": "e890187ff12ba54131a7ee054f0da49bae3e2df1d979bda03f4898a960eb04bb",
+          "frame_identity": "052c55ff389ebb19e7266a53bc9164129544c47fc83a4020ed71d828f253c5ca",
+          "same_as_source": false,
+          "changed_rgb_pixels": 5258,
+          "mean_absolute_source_rgb_error": 0.6537373860677084,
+          "all_black_rgb": false
+        }
+      ]
+    },
+    {
+      "work": "06-photograph-attrition",
+      "source_identity": "0dfddb8f2ad35e5a0d8b5983363fa21e939a8730663b1209e4388a27e4f971a0",
+      "score_identity": "1c04616360f7af7d0ddd731e6777e0355e9e4d6d87b15e82b5986043182984d4",
+      "frame_count": 160,
+      "independent_output_identity_matches": 160,
+      "distinct_output_identities": 140,
+      "exact_source_ticks": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "all_black_ticks": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "alpha_changes": 0,
+      "maximum_changed_rgb_pixels": 73198,
+      "max_change_tick": 24,
+      "largest_adjacent_change_tick": 24,
+      "final_output_identity": "49168e332d5e70538db734fa7368b4367878540d1bd71181388d32f1af3bccb3",
+      "output_and_frame_sequence_sha256": "b5a3dc272176a82a7ecab33e33d3e2e7d5ca9317b94fbc99ca06ed1d7cf3c168",
+      "photo_bmp_sha256": "30ccd41fb61d2244c2a4c62559bcfcda8dc526ac0ab958c23b8649feab291356",
+      "visual_inspection": {
+        "original_contact_ticks": [
+          0,
+          14,
+          28,
+          43,
+          57,
+          72,
+          86,
+          101,
+          115,
+          130,
+          144,
+          159
+        ],
+        "chronological_half_size_all_frames": true,
+        "half_size_method": "192x128 nearest-neighbour pixels, every frame, chronological pages of 20; labels outside image cells",
+        "full_resolution_adjacent_ticks": [
+          22,
+          23,
+          24,
+          39,
+          40,
+          41,
+          79,
+          80,
+          81,
+          157,
+          158,
+          159
+        ],
+        "full_resolution_review_sheet_sha256": "20bb69af54ca5170a63f52fd530a34c072f7f5f2daab53d49b880fbdb2f652b3",
+        "chronological_half_size_range_inclusive": [
+          0,
+          159
+        ]
+      },
+      "judgment": {
+        "recommendation": "secondary pathology study / negative counterpoint",
+        "observed": "The source loses detail through grey plateaux and reaches exactly black RGB at ticks 24\u201339. Reconstruction begins with sparse square islands at 40\u201341, becomes a checkerboard around 45\u201354, nearly reassembles near 90\u201399, and breaks into directional, repeatedly eroded remnants through 159.",
+        "control_legibility": "All 160 chronological frames show a genuine collapse/reconstruction/relapse trajectory. The 16-tick blank plateau and late damage are properties of this authored system, rather than missing exports.",
+        "weakness": "The blank interval removes spatial information for a tenth of the sequence, and the late dense texture weakens the photograph\u2019s focal structure. It is less compelling as a lead work than 05 or 07.",
+        "recovery": "Source-identical only at ticks 0\u20133. The final 69673 changed RGB pixels and mean absolute RGB byte error 25.6493 confirm that the apparent near-recovery in the middle is temporary.",
+        "further_change": "Retain unchanged as a documented counterexample to assuming that a recovery envelope guarantees final source recovery."
+      },
+      "selected_frame_witnesses": [
+        {
+          "tick": 0,
+          "output_identity": "0dfddb8f2ad35e5a0d8b5983363fa21e939a8730663b1209e4388a27e4f971a0",
+          "frame_identity": "0feba340b678c83a5d688b277b210a73d5ce01aff898cfabb8582554dd9b49c9",
+          "same_as_source": true,
+          "changed_rgb_pixels": 0,
+          "mean_absolute_source_rgb_error": 0.0,
+          "all_black_rgb": false
+        },
+        {
+          "tick": 24,
+          "output_identity": "c0d9a672d0c60dbd5ccd78c3a664d2a3e71ca6dbdc966289895d29a621e64cfe",
+          "frame_identity": "8266e1bd0c4a3f41fa7d16278a818bed6543eb35bfd2114f42e82f42c6c2aed3",
+          "same_as_source": false,
+          "changed_rgb_pixels": 69098,
+          "mean_absolute_source_rgb_error": 48.518520779079864,
+          "all_black_rgb": true
+        },
+        {
+          "tick": 39,
+          "output_identity": "c0d9a672d0c60dbd5ccd78c3a664d2a3e71ca6dbdc966289895d29a621e64cfe",
+          "frame_identity": "6d05a44381fd914b7178838adcf026a84c5f2cec95ac9bb2b3f7a4fae8201da1",
+          "same_as_source": false,
+          "changed_rgb_pixels": 69098,
+          "mean_absolute_source_rgb_error": 48.518520779079864,
+          "all_black_rgb": true
+        },
+        {
+          "tick": 40,
+          "output_identity": "e5e5a61465b19043e8ef19fb133d09743817349ac93980e7e4fd840d491fc489",
+          "frame_identity": "a52676988ea73273dcc0b418f8942e09ef86d065d4f2ba021ae6d015ffaa0eb9",
+          "same_as_source": false,
+          "changed_rgb_pixels": 69098,
+          "mean_absolute_source_rgb_error": 48.28624131944444,
+          "all_black_rgb": false
+        },
+        {
+          "tick": 100,
+          "output_identity": "c688f63e01e616efbbfaa93e86fcc1182d275d503e29f98aa078a18b6ab450fb",
+          "frame_identity": "4f2b4a7d7b766dbcd74371c0c71c78b1250d7aae62395ed41c6002dc71374a77",
+          "same_as_source": false,
+          "changed_rgb_pixels": 69348,
+          "mean_absolute_source_rgb_error": 7.922288682725695,
+          "all_black_rgb": false
+        },
+        {
+          "tick": 158,
+          "output_identity": "7d17cd1879a405a172286316137e8f1dd005fb8196ef241f0f35b2ddca6d6ae7",
+          "frame_identity": "fbba578603350e0cbf86ca1cbc6da0f8a47840c48eea10c6629a6ecf672fd244",
+          "same_as_source": false,
+          "changed_rgb_pixels": 70573,
+          "mean_absolute_source_rgb_error": 26.14984130859375,
+          "all_black_rgb": false
+        },
+        {
+          "tick": 159,
+          "output_identity": "49168e332d5e70538db734fa7368b4367878540d1bd71181388d32f1af3bccb3",
+          "frame_identity": "a6b609e0b30afc6ac2c3a1f965e7a205e679def9c91a2572f73dab999f3d6e01",
+          "same_as_source": false,
+          "changed_rgb_pixels": 69673,
+          "mean_absolute_source_rgb_error": 25.649332682291668,
+          "all_black_rgb": false
+        }
+      ]
+    },
+    {
+      "work": "07-photograph-reconstruction",
+      "source_identity": "0dfddb8f2ad35e5a0d8b5983363fa21e939a8730663b1209e4388a27e4f971a0",
+      "score_identity": "1c1c1b0e7b74ae7b756f3ce79d41b0737cf5bab20ee682f86bfb691ce1cf0e59",
+      "frame_count": 160,
+      "independent_output_identity_matches": 160,
+      "distinct_output_identities": 141,
+      "exact_source_ticks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        159
+      ],
+      "all_black_ticks": [],
+      "alpha_changes": 0,
+      "maximum_changed_rgb_pixels": 34466,
+      "max_change_tick": 64,
+      "largest_adjacent_change_tick": 100,
+      "final_output_identity": "0dfddb8f2ad35e5a0d8b5983363fa21e939a8730663b1209e4388a27e4f971a0",
+      "output_and_frame_sequence_sha256": "3b812bf8c25a5051d37715f94708e52cd4424a93d369dd0530a690c093f9857f",
+      "photo_bmp_sha256": "30ccd41fb61d2244c2a4c62559bcfcda8dc526ac0ab958c23b8649feab291356",
+      "visual_inspection": {
+        "original_contact_ticks": [
+          0,
+          14,
+          28,
+          43,
+          57,
+          72,
+          86,
+          101,
+          115,
+          130,
+          144,
+          159
+        ],
+        "chronological_half_size_all_frames": true,
+        "half_size_method": "192x128 nearest-neighbour pixels, every frame, chronological pages of 20; labels outside image cells",
+        "full_resolution_adjacent_ticks": [
+          40,
+          41,
+          42,
+          62,
+          63,
+          64,
+          98,
+          99,
+          100,
+          157,
+          158,
+          159
+        ],
+        "full_resolution_review_sheet_sha256": "ec92c13cbb4546f93553931f9e1da75decdd528bcd02a900d1208a46683b185e",
+        "chronological_half_size_range_inclusive": [
+          0,
+          159
+        ]
+      },
+      "judgment": {
+        "recommendation": "primary photographic selection; clearest controlled recovery",
+        "observed": "Ticks 0\u201315 hold the exact source. Faint changes precede a sharply bounded dark elliptical region around 40\u201362. Individual reconstruction patches appear at 63\u201364, the Earth returns through tiles, and a broken central tower develops around 96\u2013115. The failure boundary and displaced remnants withdraw through 120\u2013158; tick 159 is exactly the original photograph.",
+        "control_legibility": "The ellipse visibly defines the intervention region while the surrounding landscape provides comparison. The packet grid, persistent remnants and late reconstruction are distinguishable phases, and the endpoint is independently checkable.",
+        "weakness": "The imposed elliptical mask remains conspicuous; this is authored regional composition, not evidence that a circular boundary emerged unaided. Early holds and the initial dark plateau need physical playback review for pacing.",
+        "recovery": "After disturbance, the only exact source return is tick 159. Tick 158 still changes 3988 RGB pixels; the final endpoint is a real canonical return rather than visual approximation.",
+        "further_change": "No changes. Prefer this work when demonstrating explicit recovery, meaningful masks and compositional control."
+      },
+      "selected_frame_witnesses": [
+        {
+          "tick": 0,
+          "output_identity": "0dfddb8f2ad35e5a0d8b5983363fa21e939a8730663b1209e4388a27e4f971a0",
+          "frame_identity": "4d7def06f8a481098fbcd32fbc7e8791b048d78cd71912e6505b7cc2f363941b",
+          "same_as_source": true,
+          "changed_rgb_pixels": 0,
+          "mean_absolute_source_rgb_error": 0.0,
+          "all_black_rgb": false
+        },
+        {
+          "tick": 40,
+          "output_identity": "cbbdf0814bfdab82fe6adce3d457b36217342c274aa0a7af526f159dc5559c1e",
+          "frame_identity": "37458b2c835a503ebcb6d68be6c886097f65865324667b1d5b57e44f6b97a806",
+          "same_as_source": false,
+          "changed_rgb_pixels": 34273,
+          "mean_absolute_source_rgb_error": 3.037322998046875,
+          "all_black_rgb": false
+        },
+        {
+          "tick": 63,
+          "output_identity": "990a0b7a750fde7cc321fa70a3e4f7d3461633026babc73528a0a586d9f37875",
+          "frame_identity": "559d6ae4bfc5c7de1aae68904e52e68e0a50212b3842dd216cc56f77ae204fba",
+          "same_as_source": false,
+          "changed_rgb_pixels": 34464,
+          "mean_absolute_source_rgb_error": 15.474900987413195,
+          "all_black_rgb": false
+        },
+        {
+          "tick": 64,
+          "output_identity": "f62469fa76c9a5264bf31280a987d3bdc3212371ed1585fd519446eca5e64821",
+          "frame_identity": "fd917c14c587e581ee151eac1e22a68517ddd314dcfd744af6f7d69234fbb54e",
+          "same_as_source": false,
+          "changed_rgb_pixels": 34466,
+          "mean_absolute_source_rgb_error": 16.022145589192707,
+          "all_black_rgb": false
+        },
+        {
+          "tick": 100,
+          "output_identity": "c2d94385be5296b1e2bfd274539d2c1144c877c08069da5bb9b4d7f38292d242",
+          "frame_identity": "3f0768505466f195752551769b222ef4963f59d6a2a82a78ef34f2597d9181ab",
+          "same_as_source": false,
+          "changed_rgb_pixels": 24733,
+          "mean_absolute_source_rgb_error": 5.505496554904514,
+          "all_black_rgb": false
+        },
+        {
+          "tick": 158,
+          "output_identity": "0da17e4089d872dfbe33cf3f14b66ea6e2d1011b637eccfb01bee0852ca5e5db",
+          "frame_identity": "c8bbe4be8f767ab62faea371ddf4ea13c879ea51b09d163676cf5b3f1b5261c9",
+          "same_as_source": false,
+          "changed_rgb_pixels": 3988,
+          "mean_absolute_source_rgb_error": 0.4850294325086806,
+          "all_black_rgb": false
+        },
+        {
+          "tick": 159,
+          "output_identity": "0dfddb8f2ad35e5a0d8b5983363fa21e939a8730663b1209e4388a27e4f971a0",
+          "frame_identity": "1b6bdbdc99ee33383f890bae5321ecc27c7b2ad3b8645e0bfaee6408050c782a",
+          "same_as_source": true,
+          "changed_rgb_pixels": 0,
+          "mean_absolute_source_rgb_error": 0.0,
+          "all_black_rgb": false
+        }
+      ]
+    },
+    {
+      "work": "08-photograph-bitplane-morph",
+      "source_identity": "0dfddb8f2ad35e5a0d8b5983363fa21e939a8730663b1209e4388a27e4f971a0",
+      "score_identity": "3115b94f6530e77e22f49d60b8caad421f6298669af453b409c5d2c326b7fa7e",
+      "frame_count": 160,
+      "independent_output_identity_matches": 160,
+      "distinct_output_identities": 160,
+      "exact_source_ticks": [
+        0
+      ],
+      "all_black_ticks": [],
+      "alpha_changes": 0,
+      "maximum_changed_rgb_pixels": 73328,
+      "max_change_tick": 159,
+      "largest_adjacent_change_tick": 159,
+      "final_output_identity": "4f599b53d31ad3e82fbc2c91a770d4958c9b17145aa661ab4520c72cdd83daa6",
+      "output_and_frame_sequence_sha256": "e453a05113e82a16c680da90698e4f812c8a6381376b8322cf7c80dfe0d40351",
+      "photo_bmp_sha256": "30ccd41fb61d2244c2a4c62559bcfcda8dc526ac0ab958c23b8649feab291356",
+      "visual_inspection": {
+        "original_contact_ticks": [
+          0,
+          14,
+          28,
+          43,
+          57,
+          72,
+          86,
+          101,
+          115,
+          130,
+          144,
+          159
+        ],
+        "chronological_half_size_all_frames": false,
+        "half_size_method": "192x128 nearest-neighbour pixels, every frame, chronological pages of 20; labels outside image cells",
+        "full_resolution_adjacent_ticks": [
+          39,
+          40,
+          41,
+          79,
+          80,
+          81,
+          98,
+          99,
+          100,
+          157,
+          158,
+          159
+        ],
+        "full_resolution_review_sheet_sha256": "c8aede134f917f3fb848fd053347699bbd84506fe75d4ed871e26371c072bd9e"
+      },
+      "judgment": {
+        "recommendation": "reserve / comparative negative",
+        "observed": "Colour speckle spreads over the Earth and broad foreground regions, followed by a triangular fracture around the focal object. At 79\u201381 and 98\u2013100 the temporal geometry is visible, but much of the photograph continues to read as coloured surface noise. The Earth darkens markedly between 158 and 159.",
+        "control_legibility": "The final high-significance-plane endpoint and temporal triangle are visible. On this grayscale photographic field, the bitplane donor structure is less legible than in the retained spectral source study.",
+        "weakness": "The largest adjacent RGB change occurs at the final tick: 67674 pixels change, with mean absolute adjacent RGB byte error 8.0492. Having 160 distinct outputs does not make this the strongest artwork.",
+        "recovery": "This is a one-way morph, not a recovery study. Tick 159 remains different from the source.",
+        "parameter_inference": "Accepted ranged-integer morphing from plane_mask 149 at tick 107 to 224 at tick 159 gives 222 at tick 158 and 224 at 159. Binary mask membership therefore changes discontinuously at this endpoint; this is consistent with the observed jump and is not a request to change historical morph semantics.",
+        "further_change": "Keep this frozen negative. A future child could hold the chosen plane mask while changing donor displacement, but that hypothesis has not been rendered in this review."
+      },
+      "selected_frame_witnesses": [
+        {
+          "tick": 0,
+          "output_identity": "0dfddb8f2ad35e5a0d8b5983363fa21e939a8730663b1209e4388a27e4f971a0",
+          "frame_identity": "68894ae95dbc7033ef348a8d4cd4025c65a4002000db8b2505e4001c6f89cdf0",
+          "same_as_source": true,
+          "changed_rgb_pixels": 0,
+          "mean_absolute_source_rgb_error": 0.0,
+          "all_black_rgb": false
+        },
+        {
+          "tick": 40,
+          "output_identity": "327d1eda22316474b6b7e25d52bf50084505ce9a2beab2c1f43c0081825ece38",
+          "frame_identity": "a84a27595140d15227e5f523dba2efcad6eb3a799bddd731784f1e95bf259076",
+          "same_as_source": false,
+          "changed_rgb_pixels": 60128,
+          "mean_absolute_source_rgb_error": 3.5359429253472223,
+          "all_black_rgb": false
+        },
+        {
+          "tick": 100,
+          "output_identity": "d4f0be27cc67ad59b54f3bfe931b2fdcbb73840263ee587a4a25de37849a162a",
+          "frame_identity": "7314160e6bb4dd643e834f856b22fa30ce8f21e2829ffa585dac02633a8ddf98",
+          "same_as_source": false,
+          "changed_rgb_pixels": 63661,
+          "mean_absolute_source_rgb_error": 3.9228278266059027,
+          "all_black_rgb": false
+        },
+        {
+          "tick": 158,
+          "output_identity": "0ce35b74dc90e0accb070ed647da8bb5a2bd6a76989ea3687052e2a54a1535dc",
+          "frame_identity": "fc6654c0e1d920a444e9421d228761f4a965b1fa217ee267483ae423bbf5c106",
+          "same_as_source": false,
+          "changed_rgb_pixels": 73328,
+          "mean_absolute_source_rgb_error": 7.373301188151042,
+          "all_black_rgb": false
+        },
+        {
+          "tick": 159,
+          "output_identity": "4f599b53d31ad3e82fbc2c91a770d4958c9b17145aa661ab4520c72cdd83daa6",
+          "frame_identity": "6f0d2f029bce312a5b51fdff7f2ff094604f9852fe8be9029402fc54fc32a267",
+          "same_as_source": false,
+          "changed_rgb_pixels": 54265,
+          "mean_absolute_source_rgb_error": 7.621161566840278,
+          "all_black_rgb": false
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Half-size chronological contact inspection is not cadence-dependent playback.",
+    "No claim of physical Windows responsiveness, final owner acceptance or production admission.",
+    "Source licensing attribution is delegated to the parent-provided source provenance; this review independently checked byte and normalized-pixel custody only.",
+    "No recipes or canonical evidence were edited."
+  ]
+}

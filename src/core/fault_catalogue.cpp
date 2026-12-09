@@ -5,7 +5,12 @@
 #include "faultmine/representation_bit_operators.hpp"
 #include "faultmine/starter_operators.hpp"
 #include "faultmine/temporal.hpp"
+#include "faultmine/renaissance_structural.hpp"
+#include "faultmine/renaissance_temporal.hpp"
+#include "faultmine/renaissance_wave2_structural.hpp"
 #include "faultmine/temporal_timeline.hpp"
+#include "faultmine/temporal_corruption_structural.hpp"
+#include "faultmine/temporal_corruption_temporal.hpp"
 
 #include <cstdint>
 #include <stdexcept>
@@ -113,6 +118,11 @@ FaultRegistry make_default_fault_registry() {
     register_colour_faults(registry);
     register_temporal_timeline_fault(registry);
     register_temporal_faults(registry);
+    register_renaissance_structural(registry);
+    register_renaissance_temporal(registry);
+    register_renaissance_wave2_structural(registry);
+    register_temporal_corruption_structural(registry);
+    register_temporal_corruption_temporal(registry);
     return registry;
 }
 

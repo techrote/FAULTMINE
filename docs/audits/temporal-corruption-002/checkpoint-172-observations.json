@@ -1,0 +1,31 @@
+{
+  "source_commit": "17287dbb6bc039b317d5d173fa81858b5ea38db9",
+  "source_tree": "f2d10f3cbc35bd46cca770e1b2a2b8d00d4fa2df",
+  "workflow_run": 48193235097,
+  "artifact_id": 16232403532,
+  "zip_bytes": 170434946,
+  "zip_sha256": "9c7f2f64dec5e153ad3eee1359a8fb5dcd1a7fe0b8e884f08d0adbeb6ae9855f",
+  "zip_members": 4249,
+  "all_zip_crc_passed": true,
+  "full_edition2_native_replay_before_executor_restart": {
+    "works": 20,
+    "frames": 1920,
+    "milliseconds": 60515,
+    "status": "PASS",
+    "scope": "Observed parent replay of local edition2, including all artifacts, before volatile host restarted; archived campaign has the same independent evidence identity."
+  },
+  "downloaded_independent_evidence": {
+    "sha256": "dfcbee5ad5c730ff0947b1a1c7c34ca577feb86b9c16a058492d737dea7288c8",
+    "file_count": 4153,
+    "stored_bytes": 871034725
+  },
+  "global_unique_pixel_identities": 1576,
+  "sum_of_per_work_unique_pixel_identities": 1628,
+  "timed_sweep_seconds": [
+    11.705825,
+    11.701811,
+    11.710899
+  ],
+  "benchmark_scope": "source validation, plan evaluation, operators, state transitions, canonical hashes and receipts; excludes file IO and descriptor analysis",
+  "benchmark_followup": "Read-only audit found standalone benchmark accepted incomplete campaigns. Package already ran full verification first; subsequent source fix requires an untimed full verification before the three timed trials. This historical timing record does not claim the earlier standalone command rejected incomplete data."
+}

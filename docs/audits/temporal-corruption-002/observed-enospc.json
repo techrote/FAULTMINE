@@ -1,0 +1,18 @@
+{
+  "format": "faultmine-observed-io-failure",
+  "version": 1,
+  "operation": "canonical frame write",
+  "cause": "host/tmp filesystem ENOSPC",
+  "edition": 2,
+  "work": "19-spectral-front-excavation",
+  "frame": 80,
+  "temporary_bytes": 376832,
+  "temporary_sha256": "443ff69b6d83466d69de0248226d720b5cfcdb4b72ee8679a69f72f65c480500",
+  "expected_bmp_bytes": 393338,
+  "final_file_published": false,
+  "writer_leases_remaining": 0,
+  "campaign_complete_manifest": false,
+  "resume_outcome": "refused pre-existing incomplete temporary reservation; no completed bytes rewritten",
+  "recovery": "inspected owned temporary quarantined outside campaign; fresh identical resume requested",
+  "scope": "real infrastructure failure; not a decoder or canonical arithmetic failure"
+}

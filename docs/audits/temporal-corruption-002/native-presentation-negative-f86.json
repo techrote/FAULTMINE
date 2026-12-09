@@ -1,0 +1,67 @@
+{
+  "format": "faultmine-native-presentation-review",
+  "version": 1,
+  "source_commit": "f86a11842e67954b73480d153a43b0412608be73",
+  "workflow_run": 48199543891,
+  "windows_job": 147948018295,
+  "native_control_gate": "passed",
+  "overall_windows_job": "failed during temporal package generation or verification; separate parent investigation",
+  "artifact": {
+    "id": 16237092062,
+    "name": "FAULTMINE-research-failure-diagnostics",
+    "bytes": 738067,
+    "sha256": "c4236cefc314d22bab7404a9005e761c74e8415309ef34aba5bc8a7dddf42a0f",
+    "independently_downloaded_and_digest_checked": true
+  },
+  "captures": [
+    {
+      "file": "temporal-native-Release-contact.bmp",
+      "width": 992,
+      "height": 688,
+      "bytes": 2730106,
+      "sha256": "6ecddf90c7540d7a8220c090e29370a24ef3b4512d18e2716a2e8007347a8ec9",
+      "debug_capture_byte_identical": true,
+      "visually_inspected": true,
+      "observations": [
+        "Actual D3D artwork is visible in the Win32 PrintWindow capture.",
+        "The fourth contact column is covered by the right inspector.",
+        "The bottom contact row and captions extend behind or below the transport controls.",
+        "The score is paused at exact frame 10 of 36, with completed 36-frame analysis; comparison pixels are explicitly labelled presentation thumbnails."
+      ]
+    },
+    {
+      "file": "temporal-native-Release-editable-draft.bmp",
+      "width": 992,
+      "height": 688,
+      "bytes": 2730106,
+      "sha256": "0416d4537585658eb439c15e96246d2326acae02370cc40b7ea0e4292bc99aa5",
+      "debug_capture_byte_identical": true,
+      "visually_inspected": true,
+      "observations": [
+        "Actual D3D source/operator preview and ordinary typed editor controls are visible.",
+        "The inherited ordinary-editor image also continues underneath its inspector and exploration tray.",
+        "The correction is scoped to research-score presentation and preserves ordinary-editor behavior."
+      ]
+    }
+  ],
+  "finding": "Confirmed research-score canvas occlusion, requiring a presentation viewport correction.",
+  "correction": {
+    "status": "prepared; awaiting new Windows qualification",
+    "scope": "Research score only: reserve inspector and transport/status area; fit contact/A-B/canonical presentation inside the visible canvas; restore zero insets on Close.",
+    "native_assertions": [
+      "Compare actual last draw image/viewport bounds with actual Win32 inspector and band rectangles.",
+      "Exercise 1024x768 resize and the computed minimum window size; keep every score control inside client and tray/status bounds.",
+      "Open a score from a 640x420 ordinary editor and require expansion to its computed minimum.",
+      "After Close, require the ordinary editor's previous full viewport and minimum tracking behavior.",
+      "Retain exact CPU frame identities and existing export/replay assertions."
+    ],
+    "separate_gpu_evidence": "Bounded readback of actual D3D backbuffer before Present, separately named -gpu.bmp; no Win32 controls are composited."
+  },
+  "limitations": [
+    "These are automated native fixture captures, not physical owner interaction or selected-work aesthetic admission.",
+    "Screenshot pixels are presentation evidence, never canonical CPU replay proof.",
+    "A nonuniform window capture alone cannot prove D3D artwork is present; the actual images were inspected here."
+  ],
+  "physical_owner_acceptance": false,
+  "production_admission": false
+}

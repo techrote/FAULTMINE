@@ -1,0 +1,28 @@
+{
+  "format": "faultmine-windows-package-negative",
+  "version": 1,
+  "source_commit": "f86a11842e67954b73480d153a43b0412608be73",
+  "workflow_run": 48199543891,
+  "windows_job": 147948018295,
+  "observed_utc": "2026-12-09T01:08:00Z",
+  "qualification_passed_before_failure": [
+    "Debug and Release builds and contract tests",
+    "native score/campaign controls including manual edit-save-reopen-export",
+    "exhibition workflow adversarial checks",
+    "11 shipped inventory adversarial checks",
+    "staged base1920 and exhibition1600 frame native and independent replay",
+    "fresh extracted inventory:8631 files",
+    "fresh extracted1920 baseframe replay and independent inspection"
+  ],
+  "failed_gate": "Fresh extracted exhibition canonical replay",
+  "error": "missing exhibition source at an absolute path of260 characters",
+  "failing_relative_path": "exhibition/02-vault-attrition-extended/sources/8af757e1a0a22da23a714c178e53eda73015bd39e7e976ed44314e4fa537af6e.bmp",
+  "interpretation": "The complete extracted inventory passed before native lookup failed at the Win32 path boundary. This is delivery/path handling negative evidence, not a passed final evaluator. A new Windows qualification is required.",
+  "failed_artifact_promoted": false,
+  "native_controls_artifact": {
+    "id": 16237092062,
+    "bytes": 738067,
+    "sha256": "c4236cefc314d22bab7404a9005e761c74e8415309ef34aba5bc8a7dddf42a0f"
+  },
+  "physical_owner_acceptance": false
+}

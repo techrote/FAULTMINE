@@ -1,0 +1,49 @@
+{
+  "format": "faultmine-parent-portable-artifact-custody",
+  "version": 1,
+  "source_commit": "b25224ec6ceded84c5fa9ca22cefa599362bac97",
+  "source_tree": "ca28a2f6c1285ded9058e9d8185b258c79c8d0f3",
+  "workflow_run": 48206338515,
+  "kind": "portable",
+  "archive_bytes": 347528195,
+  "archive_sha256": "e7430e29cb24d5e9a33c6ebd7207daa87bc2447a6a285877f992559a39ff494b",
+  "zip_members": 8394,
+  "files": 8394,
+  "stored_bytes": 1709688352,
+  "all_zip_crc": "PASS",
+  "path_and_alias_checks": "PASS",
+  "executable_headers": [],
+  "evidence": [
+    {
+      "scope": "temporal",
+      "sha256": "dfcbee5ad5c730ff0947b1a1c7c34ca577feb86b9c16a058492d737dea7288c8",
+      "file_count": 4153,
+      "stored_bytes": 871034725,
+      "status": "PASS"
+    },
+    {
+      "scope": "exhibition",
+      "sha256": "ba8c38a1b87eedf7438c9c0c8755687be2c3bd80b4e5e272a29047881dc19324",
+      "file_count": 3380,
+      "stored_bytes": 689836012,
+      "status": "PASS"
+    },
+    {
+      "scope": "exploration/01-bitplane-threshold-morph",
+      "sha256": "24d35c873a0b9cf4a6f65657728bab1a6c25f0ea8b762ed7ff5dc4734b96d40b",
+      "file_count": 210,
+      "stored_bytes": 43534954,
+      "status": "PASS"
+    },
+    {
+      "scope": "exploration/02-boundary-clamp-morph",
+      "sha256": "7668e0f02fba8e336ba17a0826bc2ca963fdba0663b8ee194e5caaf6a64426ed",
+      "file_count": 210,
+      "stored_bytes": 43534968,
+      "status": "PASS"
+    }
+  ],
+  "seconds": 7.335256,
+  "fresh_native_replay_in_this_inspection": false,
+  "full_frames_extracted": false
+}

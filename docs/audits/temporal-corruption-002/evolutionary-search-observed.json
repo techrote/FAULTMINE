@@ -1,0 +1,114 @@
+{
+  "format": "faultmine-temporal-search-observed-receipt",
+  "version": 1,
+  "status": "search_completed_actual_promotions_pending",
+  "campaign_identity": "d4a11e3945033f39358eaf0b65dcefcdce7c918406779a88ebb99067098a9be6",
+  "source_identity": "0dfddb8f2ad35e5a0d8b5983363fa21e939a8730663b1209e4388a27e4f971a0",
+  "source_file_sha256": "30ccd41fb61d2244c2a4c62559bcfcda8dc526ac0ab958c23b8649feab291356",
+  "anchor_genome_identity": "dbaeb0bf65b9a56b3bd3549c10c9879074de9d6973a3ca2cb08124540465b932",
+  "anchor_origin": "05-photograph-ignition/key-02.fmgenome; fresh constant-stack history from tick0, not exhibition frame100 state",
+  "explore_executable_sha256": "4d53d9b36aa9a8190d9e99169f50f29a80f3259e49a80b15cd9b565d8a9d9878",
+  "started_utc": "2026-12-09T00:40:35.841076+00:00",
+  "elapsed_seconds": 56.795916087998194,
+  "returncode": 0,
+  "stdout": "completed 24 / 24 candidates / 0 / 64 cells / 56780 ms\ncampaign d4a11e3945033f39358eaf0b65dcefcdce7c918406779a88ebb99067098a9be6\n",
+  "stderr": "",
+  "request": {
+    "candidate_budget": 24,
+    "epoch_size": 8,
+    "family": "temporal",
+    "radius": "low",
+    "adaptive_radius": false,
+    "seed": "2026120902",
+    "first_ordinal": 8192,
+    "anchor_refresh_interval": 8,
+    "frame": 95,
+    "reference_frame": 63,
+    "intent": "directional",
+    "direction_axis": "temporal-change",
+    "direction": "up",
+    "minimum_progress": 64,
+    "constraints": [
+      "brightness:2000:30000"
+    ],
+    "x_axis": "temporal-change",
+    "y_axis": "edge-energy",
+    "x_min": 0,
+    "x_max": 8192,
+    "y_min": 0,
+    "y_max": 16384,
+    "bins": 8,
+    "workers": 1,
+    "memory_mib": 128,
+    "max_output_mib": 48,
+    "max_work_mpix": 512,
+    "locked_operators": [
+      "d1f9dfa2aeaecf95d9cdc9689769fab6"
+    ],
+    "locked_parameters": [
+      "493c5921ea89d0763e88de7c897a9ca9:clock_frames",
+      "493c5921ea89d0763e88de7c897a9ca9:seed_mode",
+      "493c5921ea89d0763e88de7c897a9ca9:seed_radius",
+      "493c5921ea89d0763e88de7c897a9ca9:seed_threshold",
+      "493c5921ea89d0763e88de7c897a9ca9:seed_x_256",
+      "493c5921ea89d0763e88de7c897a9ca9:seed_y_256"
+    ]
+  },
+  "pixel_operator_visit_bound": 471859200,
+  "worker_memory_bound_bytes": 32899072,
+  "epochs": [
+    {
+      "epoch": 0,
+      "admissible": 0,
+      "rejected": 8,
+      "new_unique_admissible_pixels": 0
+    },
+    {
+      "epoch": 1,
+      "admissible": 1,
+      "rejected": 7,
+      "new_unique_admissible_pixels": 1
+    },
+    {
+      "epoch": 2,
+      "admissible": 4,
+      "rejected": 4,
+      "new_unique_admissible_pixels": 1
+    }
+  ],
+  "negative_evidence": [
+    "The archive temporal-change range0..8192 did not cover the observed values around28000, so occupied cells remained0/64. The immutable request was not altered.",
+    "Many candidates retained the same target pixel identity as the anchor.",
+    "The two artistically retained endpoints reduce the directional temporal-change objective; no scalar is claimed to certify aesthetic quality."
+  ],
+  "review_scope": "Actually viewed all25 target thumbnails and full-resolution tick63/tick95 comparisons for anchor,8203,8212,8213. Playback and new morph sequences were not yet inspected.",
+  "selections": [
+    {
+      "directory": "01-bitplane-threshold-morph",
+      "ordered_parent_ordinals": [
+        8203,
+        8212
+      ],
+      "ordered_parent_genome_identities": [
+        "405a4e6273db298a90849796f425718fcf552beced716937b623c1d685315109",
+        "d7530f7ca9cb0efb8324221fa0bb4908d4e375aa8d433673fc698387bdb05613"
+      ],
+      "changed_gene": "xor_mask64->63",
+      "reason": "A one-step bitmask boundary visibly changes the texture/geometry while retaining the same active duration and seed. Counter-directional artistic retention."
+    },
+    {
+      "directory": "02-boundary-clamp-morph",
+      "ordered_parent_ordinals": [
+        8203,
+        8213
+      ],
+      "ordered_parent_genome_identities": [
+        "405a4e6273db298a90849796f425718fcf552beced716937b623c1d685315109",
+        "33f380aa590539fd1d08d92ac75665ca438c6b19e1095ffcfda59ec721dbab1e"
+      ],
+      "changed_gene": "boundary wrap->clamp",
+      "reason": "A distinct triangular footprint and striped Earth echo survive at tick95. Counter-directional artistic retention."
+    }
+  ],
+  "recovery_note": "This receipt is reconstructed from already retrieved actual tool output. The executor disconnected before the full campaign checkpoint/manifest could be retrieved or archived. Their complete bytes are not claimed saved here; exact request can be replayed."
+}

@@ -1,0 +1,104 @@
+{
+  "format": "faultmine-independent-temporal-admission-audit",
+  "version": 1,
+  "reviewed_source_commit": "17287dbb6bc039b317d5d173fa81858b5ea38db9",
+  "reviewer": "specialist-A",
+  "reviewed_paths": [
+    "src/tools/temporal_cli.cpp",
+    "scripts/package-temporal-review.ps1",
+    "src/core/temporal_corruption_structural.cpp",
+    "src/core/pipeline.cpp",
+    "src/core/score.cpp",
+    "src/core/temporal_analysis.cpp",
+    "src/io/research_io.cpp",
+    "src/io/score_review.cpp"
+  ],
+  "findings": [
+    {
+      "id": "benchmark-incomplete-campaign",
+      "severity": "medium",
+      "status": "reproduced; fix supplied; fixed runtime pending",
+      "cause": "Benchmark returned before the existing full read-only verification path; it checked only the immutable plan and source bank.",
+      "reproduction": {
+        "binary_sha256": "bb89dd831698fe226c4ef1e6d8c522a85ba0bef5f7b76a3eb544b2c7c9a9db1e",
+        "arguments": [
+          "--count",
+          "1",
+          "--frames",
+          "12",
+          "--width",
+          "40",
+          "--height",
+          "32",
+          "--seed",
+          "20261208",
+          "--edition",
+          "1"
+        ],
+        "create_arguments": [
+          "--stop-after",
+          "5"
+        ],
+        "create_exit": 0,
+        "retained_frames": 5,
+        "campaign_manifest_present": false,
+        "benchmark_arguments": [
+          "--benchmark"
+        ],
+        "benchmark_exit": 0,
+        "files_unchanged": true,
+        "score_identity": "d698b7f19e8ac388bb0b32b3ac3499794e4b9f71e272bb39043b7c70915d5705",
+        "output_and_receipt_sequence_sha256": "47f50cef269411afc056799862ece17b641317ca28d435874312ba6678ee535f",
+        "canonical_replay_us": [
+          8291,
+          6881,
+          23807
+        ]
+      },
+      "fix": {
+        "source_blob": "bedb8695c7faa27ef7178cf39614d8033490823b",
+        "test_blob": "bfb6090d054bb7df41fc33e0f019d51730e7e365",
+        "description": "Complete existing read-only verification before three separately timed trials; explicit untimed verification and total command visit bounds."
+      }
+    },
+    {
+      "id": "inventory-path-alias-set",
+      "severity": "medium",
+      "status": "source-proven; fix supplied; Windows runtime pending",
+      "cause": "Raw path spellings were dictionary keys, '.' and empty path components were accepted, and only actual/listed counts were compared.",
+      "minimal_counterexample": {
+        "actual_files": [
+          "A.txt",
+          "B.txt"
+        ],
+        "listed_paths": [
+          "A.txt",
+          "./A.txt"
+        ],
+        "payloads": "Both entries carry A.txt's length and SHA-256; B.txt is never hashed.",
+        "executed": false
+      },
+      "fix": {
+        "packager_blob": "7138ad0ca3ac9656e914706b6590b772762da8a4",
+        "verifier_blob": "799b1fff47217458e95612b9628993bf90b4db7b",
+        "test_blob": "b4db090b0aa50bebc6c99a3027e87b9782d14084",
+        "description": "Ship a shared verifier; require canonical path components, reject linked ancestors, compare actual path set, refuse directory links before descent.",
+        "fixture_count": 11,
+        "fixture_runtime_status": "not executed: no local PowerShell runtime"
+      }
+    }
+  ],
+  "no_additional_concrete_defects_found": [
+    "Edition-1 serializer branches remain unchanged by the fixes.",
+    "Packaging checks exact current source commit and tree before reusing the Renaissance stage.",
+    "Fresh-extraction and owner verification routes use read-only canonical verification.",
+    "Structural dynamic scratch estimates match all owned page/packet maps; bitplane coupling has no dynamic scratch.",
+    "Private-field bytes remain a retained-history subset; transitions and working images are separately accounted.",
+    "The contact/analysis bound includes three simultaneous twelve-frame contact payloads."
+  ],
+  "limits": [
+    "No additional build was launched in this specialist audit.",
+    "New fixed runtime and Windows fixture outcomes must come from parent qualification.",
+    "This focused review is not physical Windows or artistic owner admission."
+  ]
+}

@@ -2,6 +2,7 @@
 
 #include "faultmine/colour.hpp"
 #include "faultmine/determinism.hpp"
+#include "faultmine/renaissance.hpp"
 
 #include <algorithm>
 #include <charconv>
@@ -400,6 +401,10 @@ EditResult EditorModel::add_operator(const std::string_view type_id, const std::
         instance.parameters.emplace(parameter.name, std::move(value));
     }
 
+    // New research operators have useful authored defaults; old defaults stay exact.
+    if (auto research = core::make_renaissance_operator(type_id, instance.instance_id)) {
+        instance = std::move(*research);
+    }
     core::Genome candidate = genome_;
     candidate.operators.insert(
         candidate.operators.begin() + static_cast<std::ptrdiff_t>(std::min(insert_index, candidate.operators.size())),

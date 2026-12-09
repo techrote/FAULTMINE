@@ -1,0 +1,214 @@
+{
+  "curation_source_blob": "240f28af9ff36c0472ec1c06b441a2afb28f603c",
+  "edition": 2,
+  "reviewed_frame_identity_checks": 22,
+  "sequence_frame_checks": [
+    {
+      "directory": "04-woven-refractory",
+      "family": "woven-garden",
+      "score_identity": "89d36dbf8766281e5c46d70739186209c45486357067217f18c4f42b99590c22",
+      "frames": 96,
+      "distinct_pixel_identities": 93,
+      "observed_frames": [
+        {
+          "tick": 31,
+          "output_identity": "a41e8f1605c490a485ef58622e53ab33d47716bceb77ce64152a9810208a599a",
+          "frame_identity": "c65891872e8df5b2bf7aaa560769e0874e8cf748a243b07dff149c9baa240e56",
+          "source_identity": "f2660518dbecb7a3b520953ae50a803bda806fc179892ee0c98dfcd5288d2fcf"
+        },
+        {
+          "tick": 32,
+          "output_identity": "8f49ca57582767cee4c35ec6ed93ff760f8fe3f0804edfafbe05be7b11f287ed",
+          "frame_identity": "840cd99078477934cd929126f068f95fdf0f0ad4fbcccadb6665ba2de7de3724",
+          "source_identity": "f2660518dbecb7a3b520953ae50a803bda806fc179892ee0c98dfcd5288d2fcf"
+        },
+        {
+          "tick": 33,
+          "output_identity": "ef1ac5dedc89158eae3414d9b6ec6dc20df689778f56fd744ae1fa930b96f8a5",
+          "frame_identity": "4abcaa5f269059cfc683c8f7857cf5938637c0e7c4dfb28cd2e36738c519b2a8",
+          "source_identity": "f2660518dbecb7a3b520953ae50a803bda806fc179892ee0c98dfcd5288d2fcf"
+        }
+      ]
+    },
+    {
+      "directory": "08-ramp-reconstruction",
+      "family": "spectral-ramp",
+      "score_identity": "d490e278f56547b1bd0d9647c626dd5bd5212a569d92494188694e759553bb3f",
+      "frames": 96,
+      "distinct_pixel_identities": 84,
+      "observed_frames": [
+        {
+          "tick": 58,
+          "output_identity": "d3d51f81ebb38f8981f92d8666fdaecbad8debffa3452421f6d88ccce33b7297",
+          "frame_identity": "e3068ec1b935704d955421b92a6bcb1ad7977316629b7d0cba9a880c445a3fd5",
+          "source_identity": "80ef21911785c4b6c89d4542dc6d097e25e249c03e1b6ab1a20a3735273864b8"
+        },
+        {
+          "tick": 59,
+          "output_identity": "ab2a77797644061a93694d7f28933002ec53dad3941b145d82677916b7a5020a",
+          "frame_identity": "85a2f7597699c8e506701313363dbede8b3b543cc05a961149cfc5858e204219",
+          "source_identity": "80ef21911785c4b6c89d4542dc6d097e25e249c03e1b6ab1a20a3735273864b8"
+        },
+        {
+          "tick": 60,
+          "output_identity": "f9e79e4b1c06fa52808d3257b8f9aa6ac72d1006f6c92da23c142633ee9342f4",
+          "frame_identity": "53059d4060c842dbac24b095f06c8bba45dca5d750f3d67baa96d1865d0c35fc",
+          "source_identity": "80ef21911785c4b6c89d4542dc6d097e25e249c03e1b6ab1a20a3735273864b8"
+        },
+        {
+          "tick": 95,
+          "output_identity": "80ef21911785c4b6c89d4542dc6d097e25e249c03e1b6ab1a20a3735273864b8",
+          "frame_identity": "2aa4d74d07aae03c2a243dbc2529d74de13711690eab8bc41ea619b05145e30d",
+          "source_identity": "80ef21911785c4b6c89d4542dc6d097e25e249c03e1b6ab1a20a3735273864b8"
+        }
+      ]
+    },
+    {
+      "directory": "10-woven-bitplanes",
+      "family": "woven-garden",
+      "score_identity": "7af0360fa8d0431c1da1e4e012590bb76668d971b4ffb5ed44015502e56e0699",
+      "frames": 96,
+      "distinct_pixel_identities": 96,
+      "observed_frames": [
+        {
+          "tick": 60,
+          "output_identity": "db8dcf3bec5ef4934e2562547a091cb3571a2957c74d42d7f4fcda43c5c34207",
+          "frame_identity": "1a793ea029a67a2024db0f741a854c4114171cf201cd7523942c52ebbf81ef83",
+          "source_identity": "f2660518dbecb7a3b520953ae50a803bda806fc179892ee0c98dfcd5288d2fcf"
+        }
+      ]
+    },
+    {
+      "directory": "15-spectral-bitplane-morph",
+      "family": "spectral-ramp",
+      "score_identity": "4aaea22fb54c8f3a4ddde6d7add371e3b1c78b5f938c44ce3d53ab4b25d07cfc",
+      "frames": 96,
+      "distinct_pixel_identities": 96,
+      "observed_frames": [
+        {
+          "tick": 58,
+          "output_identity": "14471f24dad1e25e11f6d0e5fbeff8cef0791b7c6bb646674bf7ff319cfb606c",
+          "frame_identity": "ff3406532728bac31d517aac49d873828a70dc8fc668965b151f27c9957690c2",
+          "source_identity": "80ef21911785c4b6c89d4542dc6d097e25e249c03e1b6ab1a20a3735273864b8"
+        },
+        {
+          "tick": 59,
+          "output_identity": "601d7629372a444d1309d389fc053001ad8e2518f28e4103214b0d9911b00a0a",
+          "frame_identity": "c2873673be892841f5c338defb9bfc51e3c92ea730a280fbf83ce1dcf1ef276b",
+          "source_identity": "80ef21911785c4b6c89d4542dc6d097e25e249c03e1b6ab1a20a3735273864b8"
+        },
+        {
+          "tick": 60,
+          "output_identity": "2063b9db2d9c0bfb6a3160c4d0e62099fc96861bda4eb30a5c9ac4fd00bdd726",
+          "frame_identity": "14e155ecfe2c1963d5360364bfcdde9672d29d5695adfcb2f37b96f1a6d3ffa7",
+          "source_identity": "80ef21911785c4b6c89d4542dc6d097e25e249c03e1b6ab1a20a3735273864b8"
+        },
+        {
+          "tick": 61,
+          "output_identity": "8a0c491bae9b89734ca4ee52c50798a2723b4b2008b42ea6e7a479c768c5c67c",
+          "frame_identity": "972f4d561f96e5e6e65b939e6d9ba2022ce6f111762a361c2c22160ff0c2171b",
+          "source_identity": "80ef21911785c4b6c89d4542dc6d097e25e249c03e1b6ab1a20a3735273864b8"
+        }
+      ]
+    },
+    {
+      "directory": "16-contour-relapse-morph",
+      "family": "tidal-contours",
+      "score_identity": "3f129b15996800fd94dabbf8343471d7d0548c1d937e601b61cbc556fbc19062",
+      "frames": 96,
+      "distinct_pixel_identities": 86,
+      "observed_frames": [
+        {
+          "tick": 60,
+          "output_identity": "af51bf764d4f235914f715443c2e0310337fead4fab3672b97ebcea25e2c1973",
+          "frame_identity": "d2bd01e0dd9668803cf138934d093166937e80d3557724f3d1f20e651020b54f",
+          "source_identity": "9aa5bcc87b9ff2465d03342b8204a66ce43fc0fa6e1a3496153df747f8442913"
+        }
+      ]
+    },
+    {
+      "directory": "17-vault-excavation",
+      "family": "vault",
+      "score_identity": "855fc094900e8289fc7e5413bc881efa1458b5365a241c91bd507fc8201c6ee5",
+      "frames": 96,
+      "distinct_pixel_identities": 48,
+      "observed_frames": [
+        {
+          "tick": 59,
+          "output_identity": "2e9c0a2a95106ffd3e3829424df457263c687f0c5c1d310b2fc141865f0cc451",
+          "frame_identity": "8c0fd5f35ac717fba1871fd419465753762d4c99b3c88ed1871d99537faafb66",
+          "source_identity": "8af757e1a0a22da23a714c178e53eda73015bd39e7e976ed44314e4fa537af6e"
+        },
+        {
+          "tick": 60,
+          "output_identity": "d742348f2ad4abed2a72bd478ffa4af46ef5b573319d7d60ce9deeb5bf4742ab",
+          "frame_identity": "d5a0d3fb8d5a001f8f5c6723cdd0be0fdba9e593753eeba23743be36b7da7373",
+          "source_identity": "8af757e1a0a22da23a714c178e53eda73015bd39e7e976ed44314e4fa537af6e"
+        },
+        {
+          "tick": 61,
+          "output_identity": "d742348f2ad4abed2a72bd478ffa4af46ef5b573319d7d60ce9deeb5bf4742ab",
+          "frame_identity": "eeb514b8696aeec096785dbf51eac5f75d3a5f8c2556498a28faa8313258403d",
+          "source_identity": "8af757e1a0a22da23a714c178e53eda73015bd39e7e976ed44314e4fa537af6e"
+        }
+      ]
+    },
+    {
+      "directory": "19-spectral-front-excavation",
+      "family": "spectral-ramp",
+      "score_identity": "6608e9d2e9a73b5b7c94809a2ffa9081e9baaa5aadc02d6c5265f0a3f4f71e35",
+      "frames": 96,
+      "distinct_pixel_identities": 96,
+      "observed_frames": [
+        {
+          "tick": 31,
+          "output_identity": "cfcb4068b707446b60e7200a72feb7625f9cd58f7d18fd0b021595fe7af1bc98",
+          "frame_identity": "a4bf67ab308b03fdbe67fda0a39c4fc4d932a111dde812482ffb126bad80f1c9",
+          "source_identity": "80ef21911785c4b6c89d4542dc6d097e25e249c03e1b6ab1a20a3735273864b8"
+        },
+        {
+          "tick": 32,
+          "output_identity": "7643c36cfd3662353ed06dbb21765575136d9dc41b6fa3b7d1b6708f6365a766",
+          "frame_identity": "ef9ccda94faec259481e9737e68273663a4a55366583c8013ba0de4da6a090c5",
+          "source_identity": "80ef21911785c4b6c89d4542dc6d097e25e249c03e1b6ab1a20a3735273864b8"
+        },
+        {
+          "tick": 33,
+          "output_identity": "0f7902af34f6ea3d4d94deee18e210544abc2c131a4c198c25c2bc188f43257a",
+          "frame_identity": "0f0e36a9edaf6aacb57987a68ef57958e00b00ffb07d8fa7df8a7676d66f39be",
+          "source_identity": "80ef21911785c4b6c89d4542dc6d097e25e249c03e1b6ab1a20a3735273864b8"
+        }
+      ]
+    },
+    {
+      "directory": "20-contour-excavation",
+      "family": "tidal-contours",
+      "score_identity": "055ba403ce089dce7a74b42a2a0aab1b90037977930eb869e23cd1fa4f2e36c7",
+      "frames": 96,
+      "distinct_pixel_identities": 96,
+      "observed_frames": [
+        {
+          "tick": 58,
+          "output_identity": "f357996ecf5f445631ec764545dd5ba118497e5d45c50399cccbff7fe1f4b8bf",
+          "frame_identity": "19b3d05367b34dabc72be869aea1928be1c5597ee5a1871f1761590af48be380",
+          "source_identity": "9aa5bcc87b9ff2465d03342b8204a66ce43fc0fa6e1a3496153df747f8442913"
+        },
+        {
+          "tick": 59,
+          "output_identity": "32b18385d36980a756b67c184056577c2a7e440c4eefc57972c4bbd3241ad527",
+          "frame_identity": "a8782438f37e3e89b9d2fc8730056ca36142984e1d1d914d19194d0914cf805e",
+          "source_identity": "9aa5bcc87b9ff2465d03342b8204a66ce43fc0fa6e1a3496153df747f8442913"
+        },
+        {
+          "tick": 60,
+          "output_identity": "f6cb97db6f0fb53fe55a027a4102a20c0a7f5ae6703aa1676ad4019555e62c7f",
+          "frame_identity": "62290f58d7e50f538b6580eb218ba56f712e4b475472f3ae8812b60da9576f04",
+          "source_identity": "9aa5bcc87b9ff2465d03342b8204a66ce43fc0fa6e1a3496153df747f8442913"
+        }
+      ]
+    }
+  ],
+  "review_scope": "All eight refined contact sheets; nineteen full-resolution adjacent frames, plus three contact-sampled frames checked independently against their output receipts. This is not complete 96-frame playback or native Windows interaction.",
+  "campaign_reports_complete": true,
+  "contacts_reviewed": 8
+}
