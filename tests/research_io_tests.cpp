@@ -195,11 +195,48 @@ void manual_origins(const fs::path& directory) {
     fs::copy(directory,relocated,fs::copy_options::recursive);
     expect(research::load_score_bundle(relocated/child_path.filename(),registry).manual_origin.has_value(), "manual history and exact sources survive relocation");
 }
+void physical_path_contract(const fs::path& directory) {
+#ifdef _WIN32
+    const auto logical = directory / fs::path{u8"long-path-λ-雪"} /
+        std::string(96U, 'a') / std::string(96U, 'b') / std::string(64U, 'c') / "canonical.bmp";
+    const auto native = research::filesystem_path(logical);
+    expect(logical.native().size() > 320U, "long-path fixture exceeds MAX_PATH before its source filename");
+    expect(native.native().starts_with(L"\\\\?\\"), "physical access uses explicit extended Unicode paths");
+    expect(research::filesystem_path(native) == native, "extended physical paths are idempotent");
+    const auto owned = research::filesystem_path(directory / fs::path{u8"long-path-λ-雪"});
+    struct Cleanup {
+        fs::path path;
+        ~Cleanup() { std::error_code ignored; fs::remove_all(path, ignored); }
+    } cleanup{owned};
+    fs::create_directories(native.parent_path());
+    const auto image = fixture();
+    const auto encoded = research::encode_bmp(image);
+    research::write_file(logical, encoded, research::WriteMode::create);
+    const auto before = fs::last_write_time(native);
+    expect(research::read_file(logical, 1024U) == encoded, "unprefixed long logical input reads exact bytes");
+    expect(research::load_bmp(logical) == image, "long Unicode source preserves every RGBA byte");
+    research::write_file(logical, encoded, research::WriteMode::verify);
+    expect(fs::last_write_time(native) == before, "long-path verification does not rewrite source");
+    expect(research::filesystem_path(logical.parent_path() / "." / "unused" / ".." / logical.filename()) == native,
+        "dot components are resolved before extended path access");
+    expect(research::filesystem_path(fs::path{L"\\\\server\\share\\folder\\..\\file.bmp"}).native() ==
+        L"\\\\?\\UNC\\server\\share\\file.bmp", "UNC extended syntax retains its server and share");
+    rejects([] { (void)research::filesystem_path(fs::path{L"\\\\.\\PhysicalDrive0"}); },
+        "device namespaces are not admitted as research files");
+    rejects([] { (void)research::filesystem_path(fs::path{std::wstring{L"C:\\"} + std::wstring(32767U, L'x')}); },
+        "extended-length limit is explicit rather than truncated");
+#else
+    const auto relative = fs::path{"unchanged"} / ".." / "logical";
+    expect(research::filesystem_path(relative) == relative, "POSIX logical paths are unchanged");
+    (void)directory;
+#endif
+}
+
 }
 int main() {
     const auto nonce=std::chrono::steady_clock::now().time_since_epoch().count();
     const auto directory=fs::temp_directory_path()/("faultmine-research-io-"+std::to_string(nonce));
-    try { fs::create_directory(directory); bmp_contract(); files_and_bundle(directory); manual_origins(directory/"manual"); }
+    try { fs::create_directory(directory); bmp_contract(); physical_path_contract(directory); files_and_bundle(directory); manual_origins(directory/"manual"); }
     catch (const std::exception& error) { ++failures; std::cerr<<error.what()<<'\n'; }
     std::error_code ignored; fs::remove_all(directory,ignored);
     if(failures==0) std::cout<<"Research bundle, collision, alpha and identity contracts passed\n";

@@ -31,7 +31,7 @@ bool capture_temporal_native_window(MainWindow& owner,const char* stage,std::ost
         const auto pixel_bytes=static_cast<std::size_t>(actual_width)*static_cast<std::size_t>(actual_height)*4U;
         const auto peak_payload=pixel_bytes*3U+122U; // DIB, RGBA conversion, exact BMP.
         constexpr std::size_t capture_limit=16U*1024U*1024U;
-        if(peak_payload>capture_limit) throw std::runtime_error("native capture exceeds its16MiB pixel-buffer bound");
+        if(peak_payload>capture_limit) throw std::runtime_error("native capture exceeds its 16 MiB pixel-buffer bound");
         if(g_score_ui.analysis.analyzer&&g_score_ui.analysis.combined_peak_bytes>kScoreStudioMemoryLimit-peak_payload) throw std::runtime_error("capture would exceed combined studio admission");
         CaptureSurface capture; capture.dc=CreateCompatibleDC(nullptr);
         if(!capture.dc) throw std::runtime_error("native capture device context is unavailable");
@@ -69,10 +69,56 @@ bool capture_temporal_native_window(MainWindow& owner,const char* stage,std::ost
         research::write_file(path,research::encode_bmp(*made.image),research::WriteMode::create);
         report<<"CAPTURE PASS: "<<research::path_utf8(path)<<" | actual Win32 PrintWindow | "
               <<actual_width<<"x"<<actual_height<<" | pixel working bound "<<peak_payload
-              <<" bytes | D3D canvas capture is presentation evidence, never canonical pixel qualification\n";
+              <<" bytes | window/control evidence; D3D artwork presence requires image inspection; never canonical pixel qualification\n";
         return true;
     } catch(const std::exception& error) {
         report<<"CAPTURE UNAVAILABLE: "<<stage<<" | "<<error.what()<<'\n';
+        return false;
+    }
+}
+
+bool capture_temporal_native_gpu(MainWindow& owner,const char* stage,std::ostream& report) {
+    try {
+        const auto width=owner.renderer_.width(),height=owner.renderer_.height();
+        if(width>1280U||height>900U) throw std::runtime_error("GPU evidence exceeds its 1280x900 surface bound");
+        const auto pixel_bytes=static_cast<std::size_t>(width)*static_cast<std::size_t>(height)*4U;
+        // One staging surface, one CPU readback and one BMP; no other capture
+        // remains alive when this separate helper is called.
+        const auto peak_payload=pixel_bytes*3U+122U;
+        constexpr std::size_t capture_limit=16U*1024U*1024U;
+        if(peak_payload>capture_limit) throw std::runtime_error("GPU evidence exceeds its 16 MiB pixel-payload bound");
+        if(g_score_ui.analysis.analyzer&&g_score_ui.analysis.combined_peak_bytes>kScoreStudioMemoryLimit-peak_payload) {
+            throw std::runtime_error("GPU evidence would exceed combined studio admission");
+        }
+        core::ImageBuffer captured;
+        if(const auto error=owner.renderer_.capture_presentation(owner.session_.view_state(),captured)) throw std::runtime_error(*error);
+        const auto geometry=owner.renderer_.presentation_geometry();
+        if(!geometry.image_present) throw std::runtime_error("GPU presentation did not draw an uploaded image");
+        bool varied=false;
+        constexpr std::size_t first=0U;
+        for(std::uint32_t row=0U;row<geometry.viewport_height&&!varied;++row) {
+            for(std::uint32_t column=0U;column<geometry.viewport_width;++column) {
+                const auto at=static_cast<std::size_t>(row)*static_cast<std::size_t>(captured.row_stride)+static_cast<std::size_t>(column)*4U;
+                if(captured.bytes[at]!=captured.bytes[first]||captured.bytes[at+1U]!=captured.bytes[first+1U]||captured.bytes[at+2U]!=captured.bytes[first+2U]) {
+                    varied=true; break;
+                }
+            }
+        }
+        if(!varied) throw std::runtime_error("GPU viewport readback is uniform; no artwork capture is claimed");
+#if defined(_DEBUG)
+        constexpr std::string_view configuration="Debug";
+#else
+        constexpr std::string_view configuration="Release";
+#endif
+        const auto path=std::filesystem::path{"artifacts"}/("temporal-native-"+std::string{configuration}+"-"+stage+"-gpu.bmp");
+        research::write_file(path,research::encode_bmp(captured),research::WriteMode::create);
+        report<<"GPU CAPTURE PASS: "<<research::path_utf8(path)<<" | actual GPU backbuffer before Present | "
+              <<width<<"x"<<height<<" | viewport "<<geometry.viewport_width<<"x"<<geometry.viewport_height
+              <<" | pixel payload bound "<<peak_payload
+              <<" bytes | separate D3D presentation; no Win32 controls; never canonical pixel qualification\n";
+        return true;
+    } catch(const std::exception& error) {
+        report<<"GPU CAPTURE UNAVAILABLE: "<<stage<<" | "<<error.what()<<'\n';
         return false;
     }
 }

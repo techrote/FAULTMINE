@@ -1,0 +1,38 @@
+{
+  "format": "faultmine-parent-portable-artifact-custody",
+  "version": 1,
+  "source_commit": "f86a11842e67954b73480d153a43b0412608be73",
+  "workflow_run": 48199543891,
+  "artifact_id": 16236975096,
+  "artifact_bytes": 304026032,
+  "artifact_sha256": "b418340398a4bb102d84406a16930974d41ce79e0687f337e9714810da3c2159",
+  "zip_members": 7635,
+  "all_zip_crc": "PASS",
+  "evidence": [
+    {
+      "scope": "temporal-studies",
+      "status": "PASS",
+      "evidence": {
+        "sha256": "dfcbee5ad5c730ff0947b1a1c7c34ca577feb86b9c16a058492d737dea7288c8",
+        "file_count": 4153,
+        "stored_bytes": 871034725
+      },
+      "method": "Parent independently streamed every downloaded ZIP member and used explicit UTF-8 component ordering."
+    },
+    {
+      "scope": "temporal-exhibition",
+      "status": "PASS",
+      "evidence": {
+        "sha256": "ba8c38a1b87eedf7438c9c0c8755687be2c3bd80b4e5e272a29047881dc19324",
+        "file_count": 3380,
+        "stored_bytes": 689836012
+      },
+      "method": "Parent independently streamed every downloaded ZIP member and used explicit UTF-8 component ordering."
+    }
+  ],
+  "elapsed_hash_seconds": 6.429789,
+  "fresh_native_replay_in_this_inspection": false,
+  "full_frames_extracted": false,
+  "selected_metadata_sources_contacts_and_heroes_extracted": true,
+  "executor_disconnected_after_completed_inspection": true
+}

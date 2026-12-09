@@ -1,0 +1,14 @@
+{
+  "format": "faultmine-complete-exploration-recovery-archive",
+  "version": 1,
+  "path": "/tmp/faultmine-e638023a1316/FAULTMINE-TEMPORAL-002-exploration-complete.zip",
+  "bytes": 42384581,
+  "sha256": "7ec839d91e11e6ccd38f2754c7820bab937e92fb138d8503ded296a5332a9f13",
+  "files": 752,
+  "uncompressed_bytes": 128662692,
+  "all_crc": "PASS",
+  "complete_exported_frames": 192,
+  "canonical_source_commit": "f86a11842e67954b73480d153a43b0412608be73",
+  "scope": "Complete recovered search and paired-morph delivery; no Windows application. Original failed/recovery attempts remain separately in repository audit.",
+  "elapsed_seconds": 7.582573847001186
+}

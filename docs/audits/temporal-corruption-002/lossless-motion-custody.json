@@ -1,0 +1,47 @@
+{
+  "format": "faultmine-parent-lossless-motion-custody",
+  "version": 1,
+  "canonical_source_commit": "f86a11842e67954b73480d153a43b0412608be73",
+  "artifact_id": 16236975096,
+  "artifact_sha256": "b418340398a4bb102d84406a16930974d41ce79e0687f337e9714810da3c2159",
+  "presentation_only": true,
+  "total_frames": 512,
+  "works": [
+    {
+      "work": "02-vault-attrition-extended",
+      "frames": 192,
+      "fps": 10,
+      "sha256": "e289305e8c44d347f147969ddd486798287468226514cb4793ee7b2fe2809b5c",
+      "bytes": 10362587,
+      "canonical_pixel_roundtrips": 192
+    },
+    {
+      "work": "05-photograph-ignition",
+      "frames": 160,
+      "fps": 10,
+      "sha256": "f2e506839724365f52f16df9287037bda451a54a13248a4aa797d86b77236080",
+      "bytes": 20304976,
+      "canonical_pixel_roundtrips": 160
+    },
+    {
+      "work": "07-photograph-reconstruction",
+      "frames": 160,
+      "fps": 10,
+      "sha256": "f1e3a42c8c564c03229bd3341c7f5987f76db8a93b111c06a62df6b0258d3fea",
+      "bytes": 16221299,
+      "canonical_pixel_roundtrips": 160
+    }
+  ],
+  "preparation_attempts": [
+    {
+      "result": "rejected",
+      "reason": "Selective extraction initially omitted frame receipt sidecars; generator rejected missing frame0 receipt without completing a preview."
+    },
+    {
+      "result": "PASS",
+      "reason": "Restored complete sidecars from the hash-verified ZIP. All512 APNG frames independently decoded and matched canonical pixels and cadence."
+    }
+  ],
+  "matches_prior_completed_preview_hashes": true,
+  "physical_playback_review": false
+}

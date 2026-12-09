@@ -128,11 +128,54 @@ void parent_directory(const fs::path& path) {
 }
 }
 
+std::filesystem::path filesystem_path(const std::filesystem::path& path) {
+#ifdef _WIN32
+    if (path.empty()) return path;
+    const auto plain = [](std::wstring text) {
+        std::replace(text.begin(), text.end(), L'/', L'\\');
+        if (text.find(L'\0') != std::wstring::npos) throw std::runtime_error("research filesystem path contains a null character");
+        if (text.starts_with(L"\\\\.\\") || text.starts_with(L"\\??\\"))
+            throw std::runtime_error("research filesystem paths do not admit device namespaces");
+        if (text.starts_with(L"\\\\?\\")) {
+            if (text.size() >= 8U && (text[4U] == L'U' || text[4U] == L'u') &&
+                (text[5U] == L'N' || text[5U] == L'n') && (text[6U] == L'C' || text[6U] == L'c') && text[7U] == L'\\')
+                return std::wstring{L"\\\\"} + text.substr(8U);
+            if (text.size() >= 7U && ((text[4U] >= L'A' && text[4U] <= L'Z') ||
+                (text[4U] >= L'a' && text[4U] <= L'z')) && text[5U] == L':' && text[6U] == L'\\')
+                return text.substr(4U);
+            throw std::runtime_error("research filesystem paths require an absolute drive or UNC share");
+        }
+        return text;
+    };
+    auto absolute = std::filesystem::path{plain(path.native())};
+    if (!absolute.is_absolute()) {
+        const auto current = std::filesystem::path{plain(std::filesystem::current_path().native())};
+        if (absolute.has_root_name()) {
+            // Resolve only the short drive-relative prefix, never a long raw path.
+            const auto drive = std::filesystem::absolute(absolute.root_name() / std::filesystem::path{L"."});
+            absolute = std::filesystem::path{plain(drive.native())} / absolute.relative_path();
+        } else if (absolute.has_root_directory()) absolute = current.root_name() / absolute;
+        else absolute = current / absolute;
+    }
+    absolute = absolute.lexically_normal();
+    absolute.make_preferred();
+    auto text = absolute.native();
+    if (!absolute.is_absolute()) throw std::runtime_error("could not resolve research filesystem path to an absolute drive or UNC share");
+    if (text.starts_with(L"\\\\")) text = std::wstring{L"\\\\?\\UNC\\"} + text.substr(2U);
+    else text = std::wstring{L"\\\\?\\"} + text;
+    if (text.size() >= 32767U) throw std::runtime_error("research filesystem path exceeds the Windows extended-length Unicode limit");
+    return std::filesystem::path{std::move(text)};
+#else
+    return path;
+#endif
+}
+
 std::string path_utf8(const fs::path& path) {
     const auto text = path.u8string(); return {text.begin(), text.end()};
 }
 
-std::string read_file(const fs::path& path, const std::size_t ceiling) {
+std::string read_file(const fs::path& requested_path, const std::size_t ceiling) {
+    const auto path = filesystem_path(requested_path);
     reject_link(path);
     const auto size = fs::file_size(path);
     if (size > ceiling || size > static_cast<std::uintmax_t>(std::numeric_limits<std::streamsize>::max())) {
@@ -183,7 +226,8 @@ core::ImageBuffer decode_bmp(const std::string_view bytes) {
 
 core::ImageBuffer load_bmp(const fs::path& path) { return decode_bmp(read_file(path, kMaximumBmpBytes + 122U)); }
 
-void write_file(const fs::path& path, const std::string_view bytes, const WriteMode mode) {
+void write_file(const fs::path& requested_path, const std::string_view bytes, const WriteMode mode) {
+    const auto path = filesystem_path(requested_path);
     reject_link(path);
     if (fs::exists(path)) {
         if (mode == WriteMode::create) throw std::runtime_error("refusing to overwrite research output: " + path_utf8(path));
@@ -202,7 +246,8 @@ void write_file(const fs::path& path, const std::string_view bytes, const WriteM
 }
 
 
-void replace_checkpoint(const fs::path& path, const std::string_view bytes) {
+void replace_checkpoint(const fs::path& requested_path, const std::string_view bytes) {
+    const auto path = filesystem_path(requested_path);
     reject_link(path); parent_directory(path); auto temporary = path; temporary += ".part";
     const auto owned = write_temporary(temporary, bytes);
 #ifdef _WIN32
@@ -355,10 +400,11 @@ void save_manual_origin(const fs::path& score_path, const core::Score& child,
 }
 } // namespace
 
-ScoreBundle load_score_bundle(const fs::path& score_path, const core::FaultRegistry& registry) {
+ScoreBundle load_score_bundle(const fs::path& requested_score_path, const core::FaultRegistry& registry) {
+    const auto score_path = filesystem_path(requested_score_path);
     auto parsed = core::parse_score(read_file(score_path, core::kMaximumScoreJsonBytes), registry.schema_registry());
     if (!parsed.ok()) throw std::runtime_error("invalid score: " + (parsed.error ? parsed.error->path + ": " + parsed.error->message : "parse failed"));
-    ScoreBundle bundle; bundle.score = std::move(*parsed.score); bundle.score_path = score_path;
+    ScoreBundle bundle; bundle.score = std::move(*parsed.score); bundle.score_path = requested_score_path;
     const auto derivation_path=score_trajectory_path(score_path);
     if(fs::symlink_status(derivation_path).type()!=fs::file_type::not_found) {
         auto derivation=core::parse_score_trajectory(read_file(derivation_path,core::kMaximumScoreTrajectoryJsonBytes),bundle.score,registry.schema_registry());
@@ -380,9 +426,10 @@ ScoreBundle load_score_bundle(const fs::path& score_path, const core::FaultRegis
     return bundle;
 }
 
-void save_score_bundle(const fs::path& score_path, const core::Score& score,
+void save_score_bundle(const fs::path& requested_score_path, const core::Score& score,
     const std::span<const core::ImageBuffer> sources, const core::FaultRegistry& registry, const WriteMode mode,
     const core::ScoreTrajectoryDerivation* trajectory, const ManualScoreOrigin* manual_origin) {
+    const auto score_path = filesystem_path(requested_score_path);
     if (const auto error = core::validate_score(score, registry.schema_registry())) throw std::runtime_error(error->path + ": " + error->message);
     if (const auto error = core::validate_score_sources(score, sources)) throw std::runtime_error(error->path + ": " + error->message);
     for (const auto& source : sources) if (source.bytes.size() > kMaximumBmpBytes) throw std::runtime_error("score source exceeds 64 MiB bundle image ceiling");

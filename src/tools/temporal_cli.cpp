@@ -66,7 +66,7 @@ Options options(const std::vector<fs::path>& arguments) {
         }
         if(++index==arguments.size()) throw std::runtime_error("missing value: "+key);
         const auto value=path_utf8(arguments[index]);
-        if(key=="--out") result.out=arguments[index];
+        if(key=="--out") result.out=filesystem_path(arguments[index]);
         else if(key=="--count") result.count=number(value,20U);
         else if(key=="--frames") result.frames=number(value,192U);
         else if(key=="--width") result.width=static_cast<std::uint32_t>(number(value,1024U));

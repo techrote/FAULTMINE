@@ -74,7 +74,7 @@ def build(root, selection_path):
     rows = []
     for entry in selection["works"]:
         relative = entry["path"]
-        if not re.fullmatch(r"(?:temporal|exhibition)/[A-Za-z0-9_-]+", relative):
+        if not re.fullmatch(r"(?:temporal|exhibition|exploration)/[A-Za-z0-9_-]+", relative):
             raise ValueError("Unsafe study path")
         work = root / relative
         manifest = review.parse_json((work / "frames.json").read_bytes())

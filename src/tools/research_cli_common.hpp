@@ -34,7 +34,7 @@ inline core::Genome load_genome(const fs::path& path,const core::OperatorRegistr
 }
 inline core::ImageBuffer load_source(const fs::path& path) {
 #ifdef FAULTMINE_NATIVE_WIC
-    auto loaded=io::load_wic_image(path);
+    auto loaded=io::load_wic_image(filesystem_path(path));
     if(!loaded.ok()) throw std::runtime_error("source normalization failed: "+path_utf8(path));
     if(loaded.source->image.bytes.size()>kMaximumBmpBytes) throw std::runtime_error("normalized source exceeds 64 MiB research ceiling");
     return std::move(loaded.source->image);
@@ -48,8 +48,8 @@ inline std::string padded(const std::uint64_t value,const std::size_t width=6U) 
 // Atomic directory reservation serializes writers of an output campaign.
 class OutputLease {
 public:
-    explicit OutputLease(const fs::path& directory) : path_(directory/".faultmine-writing") {
-        fs::create_directories(directory);
+    explicit OutputLease(const fs::path& directory) : path_(filesystem_path(directory)/".faultmine-writing") {
+        fs::create_directories(path_.parent_path());
         if(!fs::create_directory(path_)) throw std::runtime_error("output has an active writer or interrupted lease: "+path_utf8(path_));
     }
     ~OutputLease() { std::error_code ignored; fs::remove(path_,ignored); }

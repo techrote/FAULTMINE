@@ -15,6 +15,10 @@ namespace faultmine::research {
 inline constexpr std::size_t kMaximumBmpBytes = 64U * 1024U * 1024U;
 enum class WriteMode { create, resume, verify };
 
+// Physical access only: Windows absolute, normalized extended-length Unicode paths.
+// Logical document/source path serialization is unchanged; POSIX paths pass through.
+[[nodiscard]] std::filesystem::path filesystem_path(const std::filesystem::path& path);
+
 // Checked BITMAPV4 adapter. Normalized RGBA8 pixels remain identity authority.
 // The old R1 foundry adapter and its 4MP admission remain unchanged.
 [[nodiscard]] std::string encode_bmp(const core::ImageBuffer& image);

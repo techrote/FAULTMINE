@@ -69,8 +69,43 @@ void score_status(MainWindow& owner,const std::wstring& extra={}) {
     if(g_score_ui.analysis.running&&g_score_ui.analysis.analyzer) status+=L" | Analysis "+std::to_wstring(g_score_ui.analysis.analyzer->report().frames.size())+L"/"+std::to_wstring(score.frame_count)+L"; Stop or Esc pauses";
     SetWindowTextW(owner.status_,status.c_str());
 }
+int score_button_width(const std::size_t index) noexcept {
+    return (index==5U||index==7U||index==12U)?110:70;
+}
+POINT score_minimum_outer_size(MainWindow& owner) {
+    // Next-fit packing uses the actual created button widths and the same
+    // fixed gaps as score_layout. Three rows fit wholly inside the tray.
+    std::array<int,13U> widths{};
+    int largest=0,total=20;
+    for(std::size_t index=0U;index<widths.size();++index) {
+        RECT button{};
+        widths[index]=GetWindowRect(g_score_ui.buttons[index],&button)?
+            static_cast<int>(std::max<LONG>(1L,button.right-button.left)):score_button_width(index);
+        largest=std::max(largest,widths[index]); total+=widths[index]+8;
+    }
+    int canvas=largest+20;
+    for(;canvas<total;++canvas) {
+        int x=12,rows=1;
+        for(const auto width:widths) {
+            if(x>12&&x+width>canvas-8) { x=12; ++rows; }
+            x+=width+8;
+        }
+        if(rows<=3) break;
+    }
+    RECT inspector{};
+    const auto inspector_width=GetWindowRect(g_score_ui.inspector,&inspector)?
+        std::max<LONG>(1L,inspector.right-inspector.left)+24L:static_cast<LONG>(kEditorWidth);
+    RECT bounds{0L,0L,static_cast<LONG>(canvas)+inspector_width,
+        static_cast<LONG>(kTrayHeight+kStatusHeight+128)};
+    if(!AdjustWindowRectEx(&bounds,static_cast<DWORD>(GetWindowLongPtrW(owner.hwnd_,GWL_STYLE)),
+        GetMenu(owner.hwnd_)!=nullptr,static_cast<DWORD>(GetWindowLongPtrW(owner.hwnd_,GWL_EXSTYLE)))) {
+        throw std::runtime_error("could not compute native score minimum window bounds");
+    }
+    return {bounds.right-bounds.left,bounds.bottom-bounds.top};
+}
 void score_layout(MainWindow& owner) {
     if(!g_score_ui.cursor) return;
+    owner.renderer_.set_presentation_insets(static_cast<std::uint32_t>(kEditorWidth),static_cast<std::uint32_t>(kTrayHeight+kStatusHeight));
     RECT client{}; GetClientRect(owner.hwnd_,&client);
     const int width=std::max<LONG>(1L,client.right),height=std::max<LONG>(1L,client.bottom);
     const int canvas=std::max(1,width-kEditorWidth),top=std::max(0,height-kTrayHeight-kStatusHeight);
@@ -79,7 +114,7 @@ void score_layout(MainWindow& owner) {
     MoveWindow(g_score_ui.scroll,12,top+96,std::max(1,canvas-24),22,TRUE);
     int x=12,y=top+128;
     for(std::size_t i=0U;i<g_score_ui.buttons.size();++i) {
-        const int button_width=(i==5U||i==7U||i==12U)?110:70;
+        const int button_width=score_button_width(i);
         if(x>12&&x+button_width>canvas-8) { x=12; y+=34; }
         MoveWindow(g_score_ui.buttons[i],x,y,button_width,28,TRUE); x+=button_width+8;
     }
@@ -201,9 +236,20 @@ void score_create_controls(MainWindow& owner) {
     const std::array<const wchar_t*,13U> labels{L"Frame 0",L"-1",L"+1",L"Play",L"Source",L"Export frame",L"Close",L"Analyze/resume",L"Stop",L"Pin A",L"A/B",L"Strip",L"Edit draft"};
     for(std::size_t i=0U;i<commands.size();++i) g_score_ui.buttons[i]=make(L"BUTTON",labels[i],BS_PUSHBUTTON,commands[i]);
     score_layout(owner);
+    const auto minimum=score_minimum_outer_size(owner);
+    RECT current{};
+    if(!GetWindowRect(owner.hwnd_,&current)) throw std::runtime_error("score window bounds are unavailable");
+    const auto width=current.right-current.left,height=current.bottom-current.top;
+    if(width<minimum.x||height<minimum.y) {
+        if(!SetWindowPos(owner.hwnd_,nullptr,0,0,std::max(width,minimum.x),std::max(height,minimum.y),
+            SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE)) {
+            throw std::runtime_error("could not expand the score window to show its controls");
+        }
+    }
 }
 void close_score_document(MainWindow& owner) {
     if(!g_score_ui.cursor) return;
+    owner.renderer_.set_presentation_insets(0U,0U);
     score_analysis_stop(owner);
     g_temporal_ui.playing=false; update_timer(owner);
     DestroyWindow(g_score_ui.inspector); DestroyWindow(g_score_ui.band); DestroyWindow(g_score_ui.scroll);
@@ -357,14 +403,14 @@ void continue_score_as_draft(MainWindow& owner) {
 }
 void save_score_draft_bundle(MainWindow& owner,const std::filesystem::path& path) {
     if(!g_score_draft.score()) throw std::runtime_error("start or continue an editable score draft first");
-    if(std::filesystem::symlink_status(path).type()!=std::filesystem::file_type::not_found) throw std::runtime_error("manual draft save requires a new score filename");
+    if(std::filesystem::symlink_status(research::filesystem_path(path)).type()!=std::filesystem::file_type::not_found) throw std::runtime_error("manual draft save requires a new score filename");
     if(const auto invalid=core::validate_score(*g_score_draft.score(),owner.session_.registry().schema_registry())) throw std::runtime_error(invalid->message);
     if(const auto invalid=core::validate_score_sources(*g_score_draft.score(),g_score_draft.sources())) throw std::runtime_error(invalid->message);
     if(g_score_draft_origin) if(const auto invalid=research::validate_manual_score_origin(*g_score_draft.score(),*g_score_draft_origin,owner.session_.registry())) throw std::runtime_error(*invalid);
     if(g_score_draft_source_provenance) {
         research::save_generated_source_provenance(path.parent_path(),*g_score_draft_source_provenance,research::WriteMode::resume);
-    } else if(std::filesystem::symlink_status(path.parent_path()/"source-provenance.json").type()!=std::filesystem::file_type::not_found||
-        std::filesystem::symlink_status(path.parent_path()/"origins").type()!=std::filesystem::file_type::not_found) {
+    } else if(std::filesystem::symlink_status(research::filesystem_path(path.parent_path()/"source-provenance.json")).type()!=std::filesystem::file_type::not_found||
+        std::filesystem::symlink_status(research::filesystem_path(path.parent_path()/"origins")).type()!=std::filesystem::file_type::not_found) {
         throw std::runtime_error("target directory contains source provenance absent from this draft; choose a fresh directory");
     }
     research::save_score_bundle(path,*g_score_draft.score(),g_score_draft.sources(),owner.session_.registry(),research::WriteMode::create,nullptr,g_score_draft_origin?&*g_score_draft_origin:nullptr);
@@ -426,7 +472,7 @@ void generated_source_ui(MainWindow& owner,const std::size_t index) {
     dialog.lpstrFile=filename.data(); dialog.nMaxFile=static_cast<DWORD>(filename.size()); dialog.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
     if(GetSaveFileNameW(&dialog)==FALSE) return;
     const std::filesystem::path path{filename.data()}; auto recipe_path=path; recipe_path+=L".source.json";
-    if(std::filesystem::exists(path)||std::filesystem::exists(recipe_path)) throw std::runtime_error("choose a new source filename; generated source creation never overwrites files");
+    if(std::filesystem::exists(research::filesystem_path(path))||std::filesystem::exists(research::filesystem_path(recipe_path))) throw std::runtime_error("choose a new source filename; generated source creation never overwrites files");
     research::write_file(path,research::encode_bmp(*generated.image),research::WriteMode::create);
     research::write_file(recipe_path,core::serialize_generated_source_spec(spec),research::WriteMode::create);
     std::string error;
@@ -589,6 +635,15 @@ bool intercept_score_message(const HWND window,const UINT message,const WPARAM w
         if(message==WM_COMMAND&&score_research_command(*owner,static_cast<UINT>(LOWORD(w_param)))) return true;
         if(!g_score_ui.cursor) return false;
         if(message==WM_DESTROY) { score_analysis_stop(*owner); g_score_ui={}; return false; }
+        if(message==WM_GETMINMAXINFO) {
+            auto* limits=reinterpret_cast<MINMAXINFO*>(l_param);
+            if(limits) {
+                const auto minimum=score_minimum_outer_size(*owner);
+                limits->ptMinTrackSize.x=std::max(limits->ptMinTrackSize.x,minimum.x);
+                limits->ptMinTrackSize.y=std::max(limits->ptMinTrackSize.y,minimum.y);
+            }
+            return true;
+        }
         if(message==WM_SIZE) { score_layout(*owner); return false; }
         if(message==kRenderMessage) { owner->render_message_pending_=false; score_seek(*owner,g_score_ui.frame); return true; }
         if(message==WM_TIMER&&g_score_ui.analysis.running&&w_param==g_score_ui.analysis.timer_id) {
@@ -667,10 +722,29 @@ bool intercept_score_message(const HWND window,const UINT message,const WPARAM w
 int run_score_ui_self_test(const HINSTANCE instance) {
     std::ofstream report("score-ui-self-test.txt",std::ios::trunc);
     MainWindow window{instance};
-    std::filesystem::path temporary;
+    std::filesystem::path temporary,temporary_root;
     const auto require=[](const bool condition,const char* message) { if(!condition) throw std::runtime_error(message); };
+    const auto require_score_fit=[&]() {
+        RECT inspector{},band{};
+        require(GetWindowRect(g_score_ui.inspector,&inspector)&&GetWindowRect(g_score_ui.band,&band),
+            "native score presentation controls have no real window bounds");
+        POINT inspector_corner{inspector.left,inspector.top},band_corner{band.left,band.top};
+        require(ScreenToClient(window.hwnd_,&inspector_corner)&&ScreenToClient(window.hwnd_,&band_corner),
+            "native score presentation bounds did not map to the client");
+        const auto geometry=window.renderer_.presentation_geometry();
+        require(geometry.image_present&&geometry.viewport_width>0U&&geometry.viewport_height>0U&&
+            static_cast<double>(geometry.viewport_width)<=static_cast<double>(inspector_corner.x)&&
+            static_cast<double>(geometry.viewport_height)<=static_cast<double>(band_corner.y),
+            "score GPU viewport extends behind the actual inspector or transport controls");
+        require(geometry.image_left>=-0.001&&geometry.image_top>=-0.001&&
+            geometry.image_right<=static_cast<double>(geometry.viewport_width)+0.001&&
+            geometry.image_bottom<=static_cast<double>(geometry.viewport_height)+0.001,
+            "fit-mode score image extends outside the visible GPU viewport");
+    };
     try {
         require(window.create(),"native window creation failed");
+        MINMAXINFO original_tracking{};
+        SendMessageW(window.hwnd_,WM_GETMINMAXINFO,0U,reinterpret_cast<LPARAM>(&original_tracking));
         ExplorerTrayPanel tray{window}; std::string error;
         require(tray.attach(&error),"native tray attachment failed");
         install_temporal_ui(window);
@@ -679,6 +753,7 @@ int run_score_ui_self_test(const HINSTANCE instance) {
         const auto original_genome=window.session_.genome_identity(),original_source=window.session_.source_identity();
         const auto original_locks=window.session_.locks();
         core::GeneratedSourceSpec source_spec; source_spec.width=64U; source_spec.height=48U;
+        const auto first_source_spec=source_spec;
         auto first_source=core::generate_source(source_spec); source_spec.pattern="glyph-grid";
         auto second_source=core::generate_source(source_spec);
         require(first_source.ok()&&second_source.ok(),"score test sources failed");
@@ -691,12 +766,49 @@ int run_score_ui_self_test(const HINSTANCE instance) {
         score.source_cues={{0U,{0U},1U,core::ScoreSourceMode::hold,true},{12U,{1U},1U,core::ScoreSourceMode::hold,false},{24U,{0U},1U,core::ScoreSourceMode::hold,true}};
         score.reset_cues={{18U,{genome.operators.back().instance_id}}};
         const auto registry=window.session_.registry();
-        temporary=std::filesystem::temp_directory_path()/(L"faultmine-score-ui-"+std::to_wstring(GetCurrentProcessId())+L"-"+std::to_wstring(GetTickCount64()));
+        temporary_root=std::filesystem::temp_directory_path()/(L"faultmine-score-ui-"+std::to_wstring(GetCurrentProcessId())+L"-"+std::to_wstring(GetTickCount64()));
+        temporary=temporary_root;
+        while(temporary.native().size()<350U) temporary/=L"native-long-\u03bb-directory-component";
+        require(!temporary.native().starts_with(L"\\\\?\\")&&research::filesystem_path(temporary).native().starts_with(L"\\\\?\\"),
+            "native long-path fixture must retain logical paths and use the explicit Unicode filesystem adapter");
+        std::string source_ledger="{\"source_provenance_version\":1,\"origins\":[";
+        for(std::size_t source_index=0U;source_index<bank.size();++source_index) {
+            if(source_index!=0U) source_ledger+=',';
+            const auto& recipe=source_index==0U?first_source_spec:source_spec;
+            const auto identity=core::source_identity_hex(bank[source_index]);
+            source_ledger+="{\"identity\":\""+identity+"\",\"recipe\":"+core::serialize_generated_source_spec(recipe)+",\"transforms\":[]}";
+            research::write_file(temporary/"origins"/(identity+".bmp"),research::encode_bmp(bank[source_index]),research::WriteMode::create);
+        }
+        source_ledger+="]}\n";
+        research::write_file(temporary/"source-provenance.json",source_ledger,research::WriteMode::create);
+        const auto wic_path=temporary/L"native-wic-\u03bb.png";
+        require(!io::save_wic_png(*first_source.image,wic_path),"native WIC long logical path save failed");
+        const auto wic_roundtrip=io::load_wic_image(wic_path);
+        require(wic_roundtrip.ok()&&wic_roundtrip.source->path==wic_path&&wic_roundtrip.source->image==*first_source.image&&
+            wic_roundtrip.source->source_identity==core::source_identity_hex(*first_source.image),
+            "native WIC long logical path changed source pixels or stored a physical prefix as provenance");
+        const auto text_path=temporary/L"native-text-\u03bb.json";
+        require(write_text_file(text_path,source_ledger,&error)&&read_text_file(text_path)==source_ledger,
+            "native project text streams did not preserve long-path bytes");
         research::save_score_bundle(temporary/L"piece.fmscore",score,bank,registry);
         auto loaded=research::load_score_bundle(temporary/L"piece.fmscore",registry);
+        require(loaded.score_path==temporary/L"piece.fmscore","native score bundle replaced its logical source path");
+        auto loaded_provenance=research::load_generated_source_provenance(temporary,loaded.sources);
+        require(loaded_provenance&&loaded_provenance->ledger_bytes()==source_ledger,
+            "native score open silently omitted or changed its long-path source ledger");
         auto cursor=core::create_score_cursor(std::move(loaded.score),std::move(loaded.sources),registry);
         require(cursor.ok(),"native score cursor admission failed");
-        open_score_cursor(window,std::move(cursor.cursor),temporary/L"piece.fmscore");
+        require(SetWindowPos(window.hwnd_,nullptr,0,0,640,420,SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE)!=FALSE,
+            "could not establish a small ordinary editor before opening score");
+        RECT small_editor{}; require(GetWindowRect(window.hwnd_,&small_editor)!=FALSE,"small editor bounds are unavailable");
+        open_score_cursor(window,std::move(cursor.cursor),temporary/L"piece.fmscore",std::move(loaded_provenance));
+        RECT expanded_score{}; require(GetWindowRect(window.hwnd_,&expanded_score)!=FALSE,"opened score bounds are unavailable");
+        const auto opening_minimum=score_minimum_outer_size(window);
+        require(expanded_score.right-expanded_score.left>=opening_minimum.x&&expanded_score.bottom-expanded_score.top>=opening_minimum.y&&
+            expanded_score.right-expanded_score.left>small_editor.right-small_editor.left,
+            "opening score from a small editor did not expand to its required control bounds");
+        require(!window.renderer_.draw(window.session_.view_state()),"small-editor score opening did not present");
+        require_score_fit();
         for(const std::uint64_t frame:{0U,3U,15U,4U,27U}) {
             score_seek(window,frame);
             const auto reference=core::render_score_at_frame(score,bank,registry,frame);
@@ -746,9 +858,42 @@ int run_score_ui_self_test(const HINSTANCE instance) {
         const auto comparison_frame_identity=g_score_ui.rendered->receipt->frame_identity;
         SendMessageW(window.hwnd_,WM_COMMAND,kScoreCompare,0U);
         require(g_score_ui.show_comparison&&g_score_ui.comparison_a->frame==3U&&!window.renderer_.draw(window.session_.view_state()),"native A/B comparison did not present");
+        require_score_fit();
+        require(SetWindowPos(window.hwnd_,nullptr,0,0,1024,768,SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE)!=FALSE,
+            "native compact score window resize failed");
+        require(!window.renderer_.draw(window.session_.view_state()),"resized native A/B presentation failed");
+        require_score_fit();
         SendMessageW(window.hwnd_,WM_COMMAND,kScoreContact,0U);
         require(g_score_ui.show_contact&&!g_score_ui.show_comparison&&g_score_ui.rendered->receipt->frame_identity==comparison_frame_identity&&!window.renderer_.draw(window.session_.view_state()),"native contact presentation changed the authoritative frame");
+        require_score_fit();
+        MINMAXINFO score_tracking{};
+        SendMessageW(window.hwnd_,WM_GETMINMAXINFO,0U,reinterpret_cast<LPARAM>(&score_tracking));
+        require(score_tracking.ptMinTrackSize.x>0L&&score_tracking.ptMinTrackSize.y>0L&&
+            SetWindowPos(window.hwnd_,nullptr,0,0,score_tracking.ptMinTrackSize.x,score_tracking.ptMinTrackSize.y,
+                SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE)!=FALSE,"native minimum score window resize failed");
+        require(!window.renderer_.draw(window.session_.view_state()),"minimum native score presentation failed");
+        require_score_fit();
+        RECT minimum_client{}; require(GetClientRect(window.hwnd_,&minimum_client)!=FALSE,"minimum score client is unavailable");
+        const auto control_bounds=[&](const HWND control) {
+            RECT bounds{}; require(GetWindowRect(control,&bounds)!=FALSE,"minimum score control has no window bounds");
+            POINT first{bounds.left,bounds.top},last{bounds.right,bounds.bottom};
+            require(ScreenToClient(window.hwnd_,&first)&&ScreenToClient(window.hwnd_,&last),"minimum score control bounds did not map");
+            require(first.x>=0L&&first.y>=0L&&last.x<=minimum_client.right&&last.y<=minimum_client.bottom,
+                "minimum score control falls outside its actual client");
+            return RECT{first.x,first.y,last.x,last.y};
+        };
+        const auto minimum_inspector=control_bounds(g_score_ui.inspector);
+        const auto minimum_band=control_bounds(g_score_ui.band);
+        const auto minimum_status=control_bounds(window.status_);
+        (void)control_bounds(g_score_ui.scroll);
+        for(const auto button:g_score_ui.buttons) {
+            const auto bounds=control_bounds(button);
+            require(bounds.top>=minimum_band.top&&bounds.bottom<=minimum_status.top&&bounds.right<=minimum_inspector.left,
+                "minimum score transport button overlaps the inspector or status area");
+        }
         (void)capture_temporal_native_window(window,"contact",report);
+        require_score_fit();
+        (void)capture_temporal_native_gpu(window,"contact",report);
         require(g_score_ui.rendered->receipt->frame_identity==comparison_frame_identity,"native capture altered canonical score state");
         const auto analysis_text=score_analysis_json();
         const auto analysis_path=temporary/L"measurements-\u03bb.json";
@@ -761,12 +906,26 @@ int run_score_ui_self_test(const HINSTANCE instance) {
         SendMessageW(window.hwnd_,WM_COMMAND,kScoreThresholdFirst+2U,0U);
         require(!g_score_ui.analysis.analyzer&&g_score_ui.analysis_spec.recurrence_lag==8U&&g_score_ui.analysis_spec.change_threshold==16U,"analysis cache clear or native metric controls failed");
         research::ScoreReviewRequest output; output.directory=temporary/L"review"; output.frame_begin=2U; output.frame_end_exclusive=5U;
+        output.source_provenance=score_source_provenance();
         const auto exported=research::export_score_review(score,bank,registry,output);
         require(exported.ok()&&exported.complete&&exported.delivered_frames==3U,"native shared score review export failed");
+        const auto exported_provenance=research::load_generated_source_provenance(output.directory,bank);
+        require(exported_provenance&&exported_provenance->ledger_bytes()==source_ledger,
+            "native long-path score export lost its exact source provenance");
         output.mode=research::WriteMode::verify;
         require(research::export_score_review(score,bank,registry,output).ok(),"native exported review replay failed");
         close_score_document(window);
         require(!research_score_active()&&window.session_.genome_identity()==original_genome&&window.session_.source_identity()==original_source&&window.session_.current_frame()==7U&&window.session_.proxy_enabled()&&window.session_.locks()==original_locks,"closing native score did not restore editor state");
+        SendMessageW(window.hwnd_,kRenderMessage,0U,0U);
+        require(!window.renderer_.draw(window.session_.view_state()),"restored ordinary editor presentation failed");
+        const auto editor_geometry=window.renderer_.presentation_geometry();
+        require(editor_geometry.viewport_width==window.renderer_.width()&&editor_geometry.viewport_height==window.renderer_.height(),
+            "closing research score changed the ordinary editor viewport");
+        MINMAXINFO restored_tracking{};
+        SendMessageW(window.hwnd_,WM_GETMINMAXINFO,0U,reinterpret_cast<LPARAM>(&restored_tracking));
+        require(restored_tracking.ptMinTrackSize.x==original_tracking.ptMinTrackSize.x&&
+            restored_tracking.ptMinTrackSize.y==original_tracking.ptMinTrackSize.y,
+            "closing research score changed the ordinary editor minimum tracking size");
         for(UINT family=0U;family<4U;++family) {
             require(score_research_command(window,kScoreTrajectoryFirst+family),"native trajectory command was not handled");
             require(research_score_active()&&g_score_ui.trajectory.has_value()&&g_score_ui.cursor->score().keyframes.size()==8U,"native trajectory did not retain its explicit derivation and keys");
@@ -860,6 +1019,7 @@ int run_score_ui_self_test(const HINSTANCE instance) {
         };
         edit_native_fracture();
         (void)capture_temporal_native_window(window,"editable-draft",report);
+        (void)capture_temporal_native_gpu(window,"editable-draft",report);
         const auto manual_path=temporary/L"manual-\u03bb"/"edited.fmscore";
         save_score_draft_bundle(window,manual_path);
         const auto manual_identity=core::score_identity_hex(*g_score_draft.score());
@@ -891,14 +1051,16 @@ int run_score_ui_self_test(const HINSTANCE instance) {
             "second native edit/save/reopen lost durable manual history");
         SendMessageW(window.hwnd_,kRenderMessage,0U,0U);
         DestroyWindow(window.hwnd_);
-        std::filesystem::remove_all(temporary);
-        report<<"PASS: native score open, shuffled seek, read-only guard, source toggle, step, scrollbar, CPU export/replay, four typed trajectory previews with retained proof, exact editor restoration, incremental analysis pause/resume/stale timers, independent measurement replay, contact/A-B presentation, Unicode receipts, new temporal macro/parameter/morph/reset controls and reopened exact sequence export; saved typed trajectory continuation, exact-key editing, durable manual ancestry, two-generation save/reopen and byte-exact manual export\n";
+        std::filesystem::remove_all(research::filesystem_path(temporary_root));
+        report<<"PASS: native score open, shuffled seek, read-only guard, source toggle, step, scrollbar, CPU export/replay, four typed trajectory previews with retained proof, exact editor restoration, incremental analysis pause/resume/stale timers, independent measurement replay, contact/A-B presentation fitted above and beside actual controls across small-editor entry, native resize and minimum control geometry, ordinary editor viewport/tracking restoration, Unicode receipts and >350-character logical native score/WIC/text/provenance/export/manual-origin paths, new temporal macro/parameter/morph/reset controls and reopened exact sequence export; saved typed trajectory continuation, exact-key editing, durable manual ancestry, two-generation save/reopen and byte-exact manual export\n";
         return EXIT_SUCCESS;
     } catch(const std::exception& error) {
         report<<"FAIL: "<<error.what()<<'\n';
         if(g_score_ui.cursor) close_score_document(window);
         if(IsWindow(window.hwnd_)) DestroyWindow(window.hwnd_);
-        std::error_code ignored; if(!temporary.empty()) std::filesystem::remove_all(temporary,ignored);
+        std::error_code ignored;
+        try { if(!temporary_root.empty()) std::filesystem::remove_all(research::filesystem_path(temporary_root),ignored); }
+        catch(const std::exception&) {}
         return EXIT_FAILURE;
     }
 }

@@ -74,7 +74,9 @@ jobs:
           artifacts/structural-probe artifacts/structural-studies
           python3 tests/reference/package_temporal_corruption_structural_probe.py artifacts/structural-studies
           mkdir -p artifacts/tools
-          cp build-portable/FAULTMINE-temporal build-portable/FAULTMINE-temporal-exhibition build-portable/FAULTMINE-score build-portable/FAULTMINE-explore artifacts/tools/
+          cp build-portable/FAULTMINE-temporal build-portable/FAULTMINE-temporal-exhibition build-portable/FAULTMINE-score build-portable/FAULTMINE-explore build-portable/FAULTMINE-foundry artifacts/tools/
+          mkdir -p artifacts/independent-verifiers
+          cp scripts/verify-research-review.py scripts/verify-temporal-review.py scripts/verify-temporal-exhibition.py scripts/verify-renaissance-foundry.py scripts/run-temporal-exploration.py artifacts/independent-verifiers/
       - name: Generate extended temporal exhibition and exact replay
         if: matrix.mode == 'release'
         run: |
@@ -82,6 +84,11 @@ jobs:
           build-portable/FAULTMINE-temporal-exhibition --campaign artifacts/temporal-studies --photo docs/audits/temporal-corruption-002/sources/nasa-earthrise-as11-44-6550.bmp --out artifacts/temporal-exhibition --resume | tee artifacts/exhibition-generation.txt
           build-portable/FAULTMINE-temporal-exhibition --campaign artifacts/temporal-studies --photo docs/audits/temporal-corruption-002/sources/nasa-earthrise-as11-44-6550.bmp --out artifacts/temporal-exhibition --verify | tee artifacts/exhibition-replay.txt
           python3 scripts/verify-temporal-exhibition.py artifacts/temporal-exhibition --campaign artifacts/temporal-studies --report artifacts/exhibition-independent-verification.json
+      - name: Reproduce bounded directional search and ordered morphs
+        if: matrix.mode == 'release'
+        run: |
+          python3 -B scripts/run-temporal-exploration.py --tools build-portable --out artifacts/temporal-exploration --source docs/audits/temporal-corruption-002/sources/nasa-earthrise-as11-44-6550.bmp --anchor artifacts/temporal-studies/01-vault-ignition/key-02.fmgenome --origin-score artifacts/temporal-studies/01-vault-ignition/piece.fmscore --source-revision "$(git rev-parse HEAD)"
+          python3 -B tests/test_temporal_exploration_readonly.py --tools build-portable --root artifacts/temporal-exploration --report artifacts/temporal-exploration-readonly.json
       - name: Upload temporal study witnesses
         if: matrix.mode == 'release'
         uses: actions/upload-artifact@v4
@@ -97,9 +104,12 @@ jobs:
             artifacts/temporal-independent-verification.json
             artifacts/structural-studies
             artifacts/tools
+            artifacts/independent-verifiers
             artifacts/temporal-exhibition
             artifacts/exhibition-*.txt
             artifacts/exhibition-independent-verification.json
+            artifacts/temporal-exploration
+            artifacts/temporal-exploration-readonly.json
           if-no-files-found: error
           retention-days: 30
       - name: Upload portable qualification receipts
@@ -112,6 +122,11 @@ jobs:
             artifacts/portable-temporal-tools.json
             artifacts/portable-temporal-verifier.json
             artifacts/portable-temporal-exhibition.json
+            artifacts/temporal-exploration-readonly.json
+            artifacts/temporal-exploration/attempts/*.json
+            artifacts/temporal-exploration/*.json
+            artifacts/temporal-exploration/campaign*/campaign.plan.json
+            artifacts/temporal-exploration/campaign*/campaign.checkpoint.json
             build-portable/Testing/Temporary/LastTest.log
           if-no-files-found: warn
           retention-days: 30
@@ -219,6 +234,12 @@ jobs:
           .\tests\test_temporal_inventory.ps1 -ReportPath artifacts/temporal-inventory-tests.json
           Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed | ConvertTo-Json | Set-Content artifacts/temporal-cpu-platform.json
 
+      - name: Qualify long Unicode research paths without machine policy changes
+        shell: pwsh
+        run: |
+          python tests/test_windows_long_paths.py --temporal build/Release/FAULTMINE-temporal.exe --exhibition build/Release/FAULTMINE-temporal-exhibition.exe --score build/Release/FAULTMINE-score.exe --explore build/Release/FAULTMINE-explore.exe --foundry build/Release/FAULTMINE-foundry.exe --report artifacts/temporal-long-paths.json
+          if ($LASTEXITCODE -ne 0) { throw 'Long Unicode research path qualification failed' }
+
       - name: Verify canonical render CLI Release
         shell: pwsh
         run: .\scripts\test-render-verify.ps1 -Configuration Release
@@ -286,6 +307,8 @@ jobs:
             artifacts/temporal-verifier-Release.json
             artifacts/exhibition-extracted-verification.json
             artifacts/temporal-inventory-tests.json
+            artifacts/exploration-extracted-verification.json
+            artifacts/temporal-long-paths.json
           if-no-files-found: error
           retention-days: 30
 
@@ -303,6 +326,7 @@ jobs:
             artifacts/temporal-exhibition-*.json
             artifacts/temporal-inventory-tests.json
             artifacts/temporal-native-*.bmp
+            artifacts/temporal-long-paths.json
           if-no-files-found: error
           retention-days: 30
 
@@ -321,6 +345,12 @@ jobs:
             artifacts/temporal-exhibition-*.json
             artifacts/temporal-inventory-tests.json
             artifacts/temporal-native-*.bmp
+            artifacts/temporal-long-paths.json
+            artifacts/FAULTMINE-TEMPORAL-CORRUPTION-002-win64-review/qualification/temporal-exploration-readonly.json
+            artifacts/FAULTMINE-TEMPORAL-CORRUPTION-002-win64-review/exploration/attempts/*.json
+            artifacts/FAULTMINE-TEMPORAL-CORRUPTION-002-win64-review/exploration/*.json
+            artifacts/FAULTMINE-TEMPORAL-CORRUPTION-002-win64-review/exploration/campaign*/campaign.plan.json
+            artifacts/FAULTMINE-TEMPORAL-CORRUPTION-002-win64-review/exploration/campaign*/campaign.checkpoint.json
             build/Testing/Temporary/LastTest.log
           if-no-files-found: ignore
           retention-days: 7

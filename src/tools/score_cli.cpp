@@ -75,11 +75,11 @@ Options parse(const std::vector<fs::path>& args) {
         }
         if(++i>=args.size()) throw std::runtime_error("option needs a value: "+key);
         const auto& value=args[i]; const auto text=path_utf8(value);
-        if(key=="--out") result.out=value;
-        else if(key=="--score") result.score=value;
-        else if(key=="--genome") result.genome=value;
-        else if(key=="--toward") result.toward=value;
-        else if(key=="--source") { if(result.sources.size()>=kMaximumScoreSources) throw std::runtime_error("at most64 source inputs"); result.sources.push_back(value); }
+        if(key=="--out") result.out=filesystem_path(value);
+        else if(key=="--score") result.score=filesystem_path(value);
+        else if(key=="--genome") result.genome=filesystem_path(value);
+        else if(key=="--toward") result.toward=filesystem_path(value);
+        else if(key=="--source") { if(result.sources.size()>=kMaximumScoreSources) throw std::runtime_error("at most64 source inputs"); result.sources.push_back(filesystem_path(value)); }
         else if(key=="--recipe") result.recipe=text;
         else if(key=="--pattern") result.pattern=text;
         else if(key=="--frames") result.frames=number(text,4096U);

@@ -27,7 +27,7 @@ static_assert(core::kSourceLabVersion == 1U,
 
 fs::file_status checked_status(const fs::path& path) {
     std::error_code error;
-    const auto status = fs::symlink_status(path, error);
+    const auto status = fs::symlink_status(filesystem_path(path), error);
     if (error == std::errc::no_such_file_or_directory) return fs::file_status{fs::file_type::not_found};
     if (error) throw fs::filesystem_error("cannot inspect source provenance path", path, error);
     if (fs::is_symlink(status)) invalid(path_utf8(path), "symbolic links are not followed");
@@ -195,7 +195,7 @@ void check_inventory(const fs::path& directory, const std::set<std::string>& ide
     }
     if (!fs::is_directory(status)) invalid(path_utf8(directory), "expected an origins directory");
     std::size_t present = 0U;
-    for (const auto& entry : fs::directory_iterator(directory)) {
+    for (const auto& entry : fs::directory_iterator(filesystem_path(directory))) {
         const auto name = path_utf8(entry.path().filename());
         if (name.size() != 68U || name.substr(64U) != ".bmp" || !identities.contains(name.substr(0U, 64U))) {
             invalid(path_utf8(entry.path()), "unexpected file in the origins namespace");

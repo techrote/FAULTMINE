@@ -187,7 +187,7 @@ endif()
 add_executable(faultmine_foundry src/tools/foundry_cli.cpp)
 set_target_properties(faultmine_foundry PROPERTIES OUTPUT_NAME "FAULTMINE-foundry")
 target_include_directories(faultmine_foundry PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(faultmine_foundry PRIVATE faultmine_core faultmine_session)
+target_link_libraries(faultmine_foundry PRIVATE faultmine_core faultmine_session faultmine_research_io)
 faultmine_project_defaults(faultmine_foundry)
 
 add_executable(faultmine_score src/tools/score_cli.cpp)
@@ -246,6 +246,7 @@ target_link_libraries(faultmine_wic
     PUBLIC
         faultmine_core
     PRIVATE
+        faultmine_research_io
         ole32
         windowscodecs
 )

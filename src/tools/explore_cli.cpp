@@ -64,9 +64,9 @@ Options parse(const std::vector<fs::path>& args) {
         const auto text=path_utf8(args[i]);
         const bool runtime=key=="--out"||key=="--workers"||key=="--stop-after"||key=="--max-output-mib"||key=="--memory-mib"||key=="--max-work-mpix";
         if(options.command!="start"&&!runtime) throw std::runtime_error("resume/verify use the retained request; cannot override "+key);
-        if(key=="--out") options.out=args[i];
-        else if(key=="--source") options.source=args[i];
-        else if(key=="--genome") options.genome=args[i];
+        if(key=="--out") options.out=filesystem_path(args[i]);
+        else if(key=="--source") options.source=filesystem_path(args[i]);
+        else if(key=="--genome") options.genome=filesystem_path(args[i]);
         else if(key=="--macro") options.macro=text;
         else if(key=="--pattern") options.pattern=text;
         else if(key=="--workers") options.workers=static_cast<std::uint32_t>(number(text,4U));

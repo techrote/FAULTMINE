@@ -17,6 +17,13 @@ namespace faultmine::render::d3d11 {
 
 class CanvasRenderer {
 public:
+    // Native presentation geometry only; canonical CPU images are unchanged.
+    struct PresentationGeometry {
+        std::uint32_t viewport_width{}, viewport_height{};
+        double image_left{}, image_top{}, image_right{}, image_bottom{};
+        bool image_present{};
+    };
+
     CanvasRenderer() = default;
     CanvasRenderer(const CanvasRenderer&) = delete;
     CanvasRenderer& operator=(const CanvasRenderer&) = delete;
@@ -25,6 +32,11 @@ public:
     [[nodiscard]] std::optional<std::string> resize(std::uint32_t width, std::uint32_t height);
     [[nodiscard]] std::optional<std::string> upload_image(const core::ImageBuffer& image);
     [[nodiscard]] std::optional<std::string> draw(const app::CanvasViewState& view);
+    void set_presentation_insets(std::uint32_t right, std::uint32_t bottom) noexcept;
+    [[nodiscard]] PresentationGeometry presentation_geometry() const noexcept;
+    // Test evidence: bounded, actual GPU backbuffer readback before Present.
+    [[nodiscard]] std::optional<std::string> capture_presentation(
+        const app::CanvasViewState& view, core::ImageBuffer& output);
 
     [[nodiscard]] std::uint32_t width() const noexcept;
     [[nodiscard]] std::uint32_t height() const noexcept;
@@ -43,12 +55,16 @@ private:
     [[nodiscard]] std::optional<std::string> create_pipeline_objects();
     [[nodiscard]] std::optional<std::string> recreate_device();
     [[nodiscard]] std::optional<std::string> create_texture_from_cached_image();
-    [[nodiscard]] std::optional<std::string> draw_once(const app::CanvasViewState& view, HRESULT* present_result);
+    [[nodiscard]] std::optional<std::string> draw_once(const app::CanvasViewState& view,
+        HRESULT* present_result, core::ImageBuffer* capture = nullptr);
+    [[nodiscard]] std::optional<std::string> read_backbuffer(core::ImageBuffer& output);
 
     HWND window_{};
     std::uint32_t width_{1U};
     std::uint32_t height_{1U};
     bool using_warp_{};
+    std::uint32_t presentation_right_inset_{}, presentation_bottom_inset_{};
+    PresentationGeometry presentation_geometry_;
 
     Microsoft::WRL::ComPtr<ID3D11Device> device_;
     Microsoft::WRL::ComPtr<ID3D11DeviceContext> context_;

@@ -1,7 +1,7 @@
 {
   "selection_version": 1,
   "disposition": "Experimental / Draft / HOLD",
-  "status": "Frozen selection after actual edition2 and1600-frame exhibition review; fifteen selected works, four retained shorter lineage parents, controls and negative studies remain available.",
+  "status": "Frozen selection after actual edition2,1600-frame exhibition and192-frame promoted-morph review; fifteen selected works, four retained shorter lineage parents, controls and negative studies remain available.",
   "metrics_are_not_aesthetic_fitness": true,
   "works": [
     {
@@ -243,6 +243,22 @@
       "hero_tick": 64,
       "reason": "Disabling memory leaves one unchanged pixel identity across all 96 ticks. Motion, damage and drift are zero; damage-dependent persistence and recovery are unavailable, not fabricated zeros.",
       "review_scope": "twelve-tick contacts; photographic chronological and adjacent-frame scope is recorded in photographic-review.json"
+    },
+    {
+      "path": "exploration/01-bitplane-threshold-morph",
+      "decision": "control",
+      "title": "Earthrise / Mask boundary",
+      "hero_tick": 72,
+      "reason": "Paired lineage/control study, not an additional primary selection. The expanding striped diamond remains the same parent genome through tick94; xor_mask64 changes to63 only at95. Its final endpoint is not held long enough to judge sustained evolution.",
+      "review_scope": "all96 chronological half-size frames and nine full-resolution transition/ending ticks; exact scope and receipts in promoted-morph-review.json"
+    },
+    {
+      "path": "exploration/02-boundary-clamp-morph",
+      "decision": "control",
+      "title": "Earthrise / Edge policy",
+      "hero_tick": 72,
+      "reason": "Paired lineage/control study, not an additional primary selection. Wrap changes to clamp at tick36, creating bounded edge differences. Its central diamond and Earth echoes remain too close to the companion and photograph05 for a separate primary selection.",
+      "review_scope": "all96 chronological half-size frames and nine full-resolution transition/ending ticks; exact scope and receipts in promoted-morph-review.json"
     }
   ],
   "physical_playback_review": false,

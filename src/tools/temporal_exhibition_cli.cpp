@@ -61,9 +61,9 @@ Options options(const std::vector<fs::path>& arguments) {
             continue;
         }
         if (++i == arguments.size()) throw std::runtime_error("missing value: " + key);
-        if (key == "--campaign") result.campaign = arguments[i];
-        else if (key == "--photo") result.photo = arguments[i];
-        else if (key == "--out") result.out = arguments[i];
+        if (key == "--campaign") result.campaign = filesystem_path(arguments[i]);
+        else if (key == "--photo") result.photo = filesystem_path(arguments[i]);
+        else if (key == "--out") result.out = filesystem_path(arguments[i]);
         else if (key == "--stop-after") result.stop_after = number(path_utf8(arguments[i]), 512U);
         else throw std::runtime_error("unknown option: " + key);
     }

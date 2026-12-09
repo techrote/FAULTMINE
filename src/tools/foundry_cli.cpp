@@ -2,6 +2,7 @@
 #include "faultmine/fault_catalogue.hpp"
 #include "faultmine/project.hpp"
 #include "faultmine/renaissance.hpp"
+#include "faultmine/research_io.hpp"
 #include "faultmine/renaissance_structural.hpp"
 #include "faultmine/renaissance_temporal.hpp"
 #include "faultmine/source_lab.hpp"
@@ -44,7 +45,7 @@ Options options(int argc,ArgumentChar** argv) {
         if(arg=="--verify") {o.verify=true;continue;}
         if(i+1==argc) throw std::runtime_error("missing value for "+arg);
         ++i;
-        if(arg=="--out") {o.out=fs::path(argv[i]);continue;}
+        if(arg=="--out") {o.out=research::filesystem_path(fs::path(argv[i]));continue;}
         const std::string value=ascii_argument(argv[i]);
         if(arg=="--pattern") o.pattern=value;
         else if(arg=="--macro") o.macro=value;

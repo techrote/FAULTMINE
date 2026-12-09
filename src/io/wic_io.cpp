@@ -1,4 +1,5 @@
 #include "faultmine/wic_io.hpp"
+#include "faultmine/research_io.hpp"
 
 #include <windows.h>
 #include <objbase.h>
@@ -6,6 +7,7 @@
 #include <wrl/client.h>
 
 #include <algorithm>
+#include <exception>
 #include <limits>
 #include <sstream>
 #include <utility>
@@ -77,6 +79,12 @@ private:
 }  // namespace
 
 WicLoadResult load_wic_image(const std::filesystem::path& path) {
+    std::filesystem::path physical_path;
+    try { physical_path = research::filesystem_path(path); }
+    catch (const std::exception& error) {
+        return WicLoadResult{std::nullopt, make_wic_error(WicErrorCode::open_failed,
+            "filesystem path", E_INVALIDARG, error.what())};
+    }
     const ComScope com;
     if (!com.usable()) {
         return WicLoadResult{
@@ -95,7 +103,7 @@ WicLoadResult load_wic_image(const std::filesystem::path& path) {
 
     ComPtr<IWICBitmapDecoder> decoder;
     HRESULT result = factory->CreateDecoderFromFilename(
-        path.c_str(),
+        physical_path.c_str(),
         nullptr,
         GENERIC_READ,
         WICDecodeMetadataCacheOnLoad,
@@ -188,6 +196,11 @@ std::optional<WicError> save_wic_png(
     if (!dimensions_supported_by_wic_rows(image.width, image.height)) {
         return make_wic_error(WicErrorCode::invalid_dimensions, "WIC dimensions", E_INVALIDARG, "image dimensions exceed the supported PNG row-write contract");
     }
+    std::filesystem::path physical_path;
+    try { physical_path = research::filesystem_path(path); }
+    catch (const std::exception& error) {
+        return make_wic_error(WicErrorCode::encode_failed, "filesystem path", E_INVALIDARG, error.what());
+    }
 
     const ComScope com;
     if (!com.usable()) {
@@ -208,7 +221,7 @@ std::optional<WicError> save_wic_png(
     if (FAILED(result)) {
         return make_wic_error(WicErrorCode::encode_failed, "IWICImagingFactory::CreateStream", result, "failed to create WIC output stream");
     }
-    result = stream->InitializeFromFilename(path.c_str(), GENERIC_WRITE);
+    result = stream->InitializeFromFilename(physical_path.c_str(), GENERIC_WRITE);
     if (FAILED(result)) {
         return make_wic_error(WicErrorCode::encode_failed, "IWICStream::InitializeFromFilename", result, "failed to open PNG destination");
     }
